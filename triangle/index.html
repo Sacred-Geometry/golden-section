@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Page shell: the same in every page folder. When you copy it, change only the lines marked EDIT. -->
+  <title>The golden midline: a triangle in a circle · Golden Section</title><!-- EDIT -->
+  <meta name="description" content="An equilateral triangle in a circle: the line through two midpoints, carried on to the circle, is cut in the golden ratio. Ten golden cuts, each checked exactly, with a step-by-step construction."><!-- EDIT -->
+  <link rel="canonical" href="https://sacred-geometry.github.io/golden-section/triangle/"><!-- EDIT -->
+  <meta name="author" content="Giacomo Aureo">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sacred Geometry">
+  <meta property="og:title" content="The golden midline: a triangle in a circle"><!-- EDIT -->
+  <meta property="og:description" content="An equilateral triangle in a circle and ten golden cuts, each checked exactly."><!-- EDIT -->
+  <meta property="og:url" content="https://sacred-geometry.github.io/golden-section/triangle/"><!-- EDIT -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Ccircle r='8.5' fill='none' stroke='%23a8741a' stroke-width='1.5'/%3E%3Cpath d='M0 -8.5L7.36 4.25H-7.36Z M-3.68 -2.1H8.2' fill='none' stroke='%231f1c17' stroke-width='1.2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/golden-section.css">
+  <script type="module" src="../js/figure-page.js"></script>
+</head>
+<body>
+  <a class="skip" href="#explorer">Skip to the figure</a>
+
+  <header class="site-header">
+    <a class="brand" href="../">Sacred Geometry <span>· Golden Section</span></a>
+    <nav aria-label="Sections">
+      <a href="../">Constructions</a>
+      <a href="#phi">Φ and φ</a>
+      <a href="#explorer">Figure</a>
+      <a href="#checked">Checked</a>
+      <a href="#points">Points</a>
+      <a href="#sources">Sources</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero page-hero">
+      <div class="page-hero-text">
+        <p class="eyebrow"><a href="../">Golden Section</a></p>
+        <h1 id="page-title">The golden midline: a triangle in a circle</h1><!-- EDIT -->
+        <p id="page-lede" class="lede"></p>
+        <p id="page-credit" class="credit"></p>
+      </div>
+      <svg id="hero-figure" class="hero-thumb" role="img" aria-label="The finished figure"></svg>
+    </section>
+
+    <section id="phi" class="phi" aria-labelledby="phi-title">
+      <div class="phi-bar">
+        <h2 id="phi-title">Φ and φ: two golden numbers</h2>
+        <button type="button" id="phi-toggle" class="phi-toggle" aria-expanded="false" aria-controls="phi-body">Click to expand</button>
+      </div>
+      <div id="phi-body" class="phi-body" hidden>
+        <div class="section-head">
+          <p>Capital <strong>Φ</strong> is the larger number, about 1.618; small <strong>φ</strong> is its reciprocal, about 0.618. A point cuts a segment in the golden ratio when the longer part <span class="key-a">a</span> is Φ times the shorter part <span class="key-b">b</span>. Golden-ratio calipers show it: wherever you open them, the middle tip splits the span into <span class="key-a">a</span> and <span class="key-b">b</span> in the same ratio.</p>
+        </div>
+        <div class="phi-grid">
+          <figure class="phi-card calipers-card">
+            <svg id="calipers" class="calipers" role="img" aria-label="Golden-ratio calipers"></svg>
+            <figcaption>
+              <label for="calipers-open">Open the calipers</label>
+              <input type="range" id="calipers-open">
+              <span id="calipers-readout" class="num small" aria-live="polite"></span>
+            </figcaption>
+          </figure>
+          <dl class="phi-defs">
+            <div>
+              <dt><span class="sym">Φ</span> capital phi</dt>
+              <dd><span class="num">(1 + √5) / 2 = 1.6180339887…</span><br>The golden ratio: longer part to shorter, <span class="key-a">a</span> / <span class="key-b">b</span>, and also the whole to the longer part, (<span class="key-a">a</span> + <span class="key-b">b</span>) / <span class="key-a">a</span>.</dd>
+            </div>
+            <div>
+              <dt><span class="sym">φ</span> small phi</dt>
+              <dd><span class="num">(√5 − 1) / 2 = 0.6180339887…</span><br>Shorter part to longer, <span class="key-b">b</span> / <span class="key-a">a</span>. It equals 1 / Φ and also Φ − 1.</dd>
+            </div>
+            <div>
+              <dt><span class="sym">φ²</span> small phi squared</dt>
+              <dd><span class="num">1 − φ = 0.3819660112…</span><br>The shorter part's share of the whole, <span class="key-b">b</span> / (<span class="key-a">a</span> + <span class="key-b">b</span>). So a golden cut splits a whole of length 1 into φ and φ².</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="explorer" class="explorer" aria-labelledby="explorer-title">
+      <div class="section-head">
+        <h2 id="explorer-title">The figure</h2>
+        <p id="page-unit"></p>
+      </div>
+      <noscript><p class="error">The interactive figure needs JavaScript. Its data is in <a href="figure.json">figure.json</a>.</p></noscript>
+      <div id="data-errors" class="error" hidden></div>
+      <div class="explorer-layout">
+        <div class="stage">
+          <div class="figure-wrap">
+            <svg id="figure" class="figure" role="group" aria-label="The construction. Tab to a point to read its exact coordinates."></svg>
+            <div class="figure-tools">
+              <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+              <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+              <button type="button" id="zoom-fit" aria-label="Fit to view">Fit</button>
+            </div>
+            <output id="readout" class="readout num" aria-hidden="true"></output>
+          </div>
+          <p id="info" class="info muted" aria-live="polite"></p>
+        </div>
+        <aside class="side" aria-label="Figure options, steps and golden cuts">
+          <div class="layers" role="group" aria-label="Show on the figure">
+            <label class="switch"><input type="checkbox" id="show-labels" checked> Point labels</label>
+            <label class="switch"><input type="checkbox" id="show-grid"> Coordinate grid</label>
+          </div>
+          <p class="stage-hint muted small">Drag to pan. Pinch or Ctrl + scroll to zoom. Hover, tap or Tab to a point for its exact coordinates.</p>
+          <div class="tabs" role="tablist" aria-label="Steps or golden cuts">
+            <button type="button" role="tab" id="tab-recipe" aria-controls="recipe" aria-selected="true">Steps</button>
+            <button type="button" role="tab" id="tab-cuts" aria-controls="cuts" aria-selected="false" tabindex="-1">Golden cuts</button>
+          </div>
+          <div id="recipe" class="recipe" role="tabpanel" aria-labelledby="tab-recipe"></div>
+          <div id="cuts" class="cuts" role="tabpanel" aria-labelledby="tab-cuts" hidden>
+            <div id="cuts-body" class="cuts-body"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="checked" class="checked" aria-labelledby="checked-title">
+      <div class="section-head">
+        <h2 id="checked-title">What was checked</h2>
+      </div>
+      <ul id="checks" class="checks"></ul>
+    </section>
+
+    <section id="points" class="points" aria-labelledby="points-title">
+      <div class="section-head">
+        <h2 id="points-title">Points and letters</h2>
+        <p id="points-intro"></p>
+      </div>
+      <div class="points-wrap">
+        <table class="points-table">
+          <thead><tr><th scope="col">letter</th><th scope="col">exact coordinates</th><th scope="col" class="r">decimal</th><th scope="col">where</th><th scope="col" id="points-was">source letter</th></tr></thead>
+          <tbody id="points-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sources" class="sources" aria-labelledby="sources-title">
+      <div class="section-head">
+        <h2 id="sources-title">Sources and credits</h2>
+        <p>These pages credit the people who found each construction, as their sources report them. Each claim is checked again here before it is shown.</p>
+      </div>
+      <ul id="sources-list" class="source-list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>By Giacomo Aureo. Part of <a href="https://github.com/Sacred-Geometry">Sacred Geometry</a>: <a href="../">Golden Section</a> · <a href="https://sacred-geometry.github.io/golden-angle/">Golden Angle</a> · <a href="https://sacred-geometry.github.io/nine-square/">Nine Square</a>. Source on <a href="https://github.com/Sacred-Geometry/golden-section">GitHub</a>.</p>
+    <p class="muted small">Notation: Φ = 1.618…, φ = 0.618…. Decimals are computed from the exact values in the data.</p>
+  </footer>
+</body>
+</html>

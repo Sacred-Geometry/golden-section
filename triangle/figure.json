@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "id": "triangle",
+  "title": "The golden midline: a triangle in a circle",
+  "short": "Triangle in a circle",
+  "lede": "Draw an equilateral triangle in a circle, join the midpoints of two sides and carry the line on to the circle: the second midpoint cuts it in the golden ratio. A few more straight lines find nine more golden cuts.",
+  "summary": "Odom's midline and Dettmer's figure: an equilateral triangle in a circle, ten golden cuts, one corrected claim.",
+  "unit": "Coordinates: the circle has centre O = (0, 0) and radius 4, so each side of the triangle is 4√3 ≈ 6.928. A ratio of two lengths has no unit, so the same cuts hold at any size.",
+  "credit": "Page by Giacomo Aureo, part of the Sacred Geometry project.",
+  "sources": [
+    {
+      "label": "George Odom's construction",
+      "text": "The midline cut (F on EJ here) is credited to George Odom. H. S. M. Coxeter posed it as Problem E3007 in the American Mathematical Monthly 90 (1983), p. 482, as both pages below report.",
+      "url": "https://www.cut-the-knot.org/do_you_know/GoldenRatio.shtml#Odom",
+      "link": "cut-the-knot.org: Golden Ratio, Odom's construction"
+    },
+    {
+      "label": "goldennumber.net: Circles",
+      "text": "Gary Meisner's page (2012) shows the enhanced figure and its table of six golden sections, credited there to Hans J. Dettmer, who found the construction independently of Odom. This page's figure is rebuilt from that one, with new letters.",
+      "url": "https://www.goldennumber.net/circles/",
+      "link": "goldennumber.net/circles"
+    },
+    {
+      "label": "cut-the-knot.org: Golden Ratio",
+      "text": "Alexander Bogomolny's list of golden-ratio constructions. The next pages of this site come from it.",
+      "url": "https://www.cut-the-knot.org/do_you_know/GoldenRatio.shtml",
+      "link": "cut-the-knot.org/do_you_know/GoldenRatio.shtml"
+    }
+  ],
+  "checks": [
+    "Every cut on this page was checked exactly: each point has exact coordinates (square roots), and long ÷ short simplifies to Φ (or to Φ² or Φ³ where the row says so). The page also recomputes each ratio from the coordinates; the gap from Φ is at the level of computer rounding, about 10⁻¹⁶.",
+    "Five of the six rows in goldennumber.net's table hold as written. The arc row needs a correction: its golden point (G there, J here) does not split the arc in the golden ratio, because the arcs are 75.52° and 44.48° (ratio 1.698). It splits the chords: AJ ÷ JD = Φ. The ratio the table gives for that row, \"EF to EG\" (AD to AJ here), is √2 ≈ 1.414, not Φ.",
+    "goldennumber.net finds W and Z (P and M here) as the feet of perpendiculars from Y (K here). The same points come from straight lines alone: GJ crosses ED at M, and the line from K through N crosses AC at P. After the triangle and its midpoints, the figure needs only a straightedge.",
+    "Four more golden cuts turned up in the check: E cuts FH (the mirror image of Odom's cut), N cuts the whole chord HJ, N cuts AM, and M cuts JG. They are listed under \"Also golden\". The quadrilateral EPKM is a rectangle, since ED is perpendicular to AC."
+  ],
+  "legend": {
+    "intro": "O is the centre. The other letters follow the order the steps draw the points, skipping I so it is not read as 1. A cut reads along its segment, from one end through the cut point to the other. The last column gives each point's letter on goldennumber.net's figure.",
+    "was": "Source letter"
+  },
+  "construction": {
+    "id": "triangle",
+    "name": "Equilateral triangle in a circle",
+    "originLabelAt": "w",
+    "result": {"vertex": "O", "from": "A", "to": "D"},
+    "overview": "The circle, the triangle and its midpoints, Odom's midline, five straight lines that find the other golden cuts, and the two chords to J.",
+    "completed": "One circle, one equilateral triangle and a handful of straight lines give ten golden cuts. Open Golden cuts to light each one on the figure.",
+    "steps": [
+      {
+        "text": "Draw a circle with centre O and radius 4.",
+        "draw": [{"circle": "c", "center": "O", "radius": 4, "style": "ring"}]
+      },
+      {
+        "text": "Draw the vertical diameter. It meets the circle at A, the top, and B, the bottom.",
+        "draw": [
+          {"line": "v", "x": 0, "style": "hidden"},
+          {"point": "A", "on": ["v", "c"], "pick": "upper", "labelAt": "n"},
+          {"point": "B", "on": ["v", "c"], "pick": "lower", "labelAt": "s"},
+          {"segment": "AB", "from": "A", "to": "B", "style": "light"}
+        ]
+      },
+      {
+        "text": "Keep the compass at the radius. An arc centred on B through O cuts the circle at C and D.",
+        "draw": [
+          {"circle": "cB", "center": "B", "through": "O", "style": "compass", "arc": {"around": "O", "sweep": 140}},
+          {"point": "C", "on": ["cB", "c"], "pick": "left", "labelAt": "sw"},
+          {"point": "D", "on": ["cB", "c"], "pick": "right", "labelAt": "se"}
+        ]
+      },
+      {
+        "text": "Join A, C and D. ACD is an equilateral triangle: each side is 4√3 ≈ 6.928 and each angle is 60°.",
+        "draw": [
+          {"segment": "AC", "from": "A", "to": "C"},
+          {"segment": "AD", "from": "A", "to": "D"},
+          {"segment": "CD", "from": "C", "to": "D"}
+        ]
+      },
+      {
+        "text": "Draw lines from D and from C through the centre O. They cross the opposite sides at their midpoints, E on AC and F on AD. The diameter crosses CD at its midpoint G. These three lines are the medians.",
+        "draw": [
+          {"line": "lineDO", "through": ["D", "O"], "style": "hidden"},
+          {"point": "E", "on": ["lineDO", "AC"], "labelAt": "w"},
+          {"line": "lineCO", "through": ["C", "O"], "style": "hidden"},
+          {"point": "F", "on": ["lineCO", "AD"], "labelAt": "ne"},
+          {"point": "G", "on": ["AB", "CD"], "labelAt": "s"},
+          {"segment": "medianD", "from": "D", "to": "E", "style": "light"},
+          {"segment": "medianC", "from": "C", "to": "F", "style": "light"}
+        ]
+      },
+      {
+        "text": "Draw the line through the midpoints E and F and carry it on both ways to the circle, at H and J. This is Odom's golden section: F cuts EJ so that EF ÷ FJ = Φ. By symmetry E cuts FH the same way.",
+        "draw": [
+          {"line": "midline", "through": ["E", "F"], "style": "hidden"},
+          {"point": "H", "on": ["midline", "c"], "pick": "left", "labelAt": "w"},
+          {"point": "J", "on": ["midline", "c"], "pick": "right", "labelAt": "e"},
+          {"segment": "HJ", "from": "H", "to": "J", "style": "midline"}
+        ]
+      },
+      {
+        "text": "Draw CJ, from the corner C to J. It cuts side AD in the golden ratio at K: AK ÷ KD = Φ.",
+        "draw": [
+          {"segment": "CJ", "from": "C", "to": "J", "style": "red"},
+          {"point": "K", "on": ["CJ", "AD"], "labelAt": "e"}
+        ]
+      },
+      {
+        "text": "Go over the median ED, from the midpoint E to the far corner D. It is perpendicular to AC, and it crosses CJ at L.",
+        "draw": [
+          {"segment": "ED", "from": "E", "to": "D", "style": "red"},
+          {"point": "L", "on": ["ED", "CJ"], "labelAt": "n"}
+        ]
+      },
+      {
+        "text": "Draw GJ, from the midpoint G to J. It crosses ED at M, which cuts ED in the golden ratio: EM ÷ MD = Φ. KM is perpendicular to ED, so M is also the foot of the perpendicular from K, as in Dettmer's figure.",
+        "draw": [
+          {"segment": "GJ", "from": "G", "to": "J", "style": "aux"},
+          {"point": "M", "on": ["GJ", "ED"], "labelAt": "s"},
+          {"segment": "KM", "from": "K", "to": "M", "style": "perp"}
+        ]
+      },
+      {
+        "text": "Draw AM, from the top A to M. It crosses the midline at N, which cuts both AM and the whole chord HJ in the golden ratio: AN ÷ NM = Φ and HN ÷ NJ = Φ.",
+        "draw": [
+          {"segment": "AM", "from": "A", "to": "M", "style": "aux"},
+          {"point": "N", "on": ["AM", "HJ"], "labelAt": "ne"}
+        ]
+      },
+      {
+        "text": "Draw the line from K through N on to side AC, at P. P cuts AE in the golden ratio, AP ÷ PE = Φ, and N cuts PK the same way: PN ÷ NK = Φ. PK is perpendicular to AC.",
+        "draw": [
+          {"line": "lineKN", "through": ["K", "N"], "style": "hidden"},
+          {"point": "P", "on": ["lineKN", "AC"], "labelAt": "w"},
+          {"segment": "PK", "from": "P", "to": "K", "style": "perp"}
+        ]
+      },
+      {
+        "text": "Draw the chords AJ and JD. J splits the arc from A to D so that its chords are golden: AJ ÷ JD = Φ. The arcs themselves are not: they measure 75.52° and 44.48°.",
+        "draw": [
+          {"segment": "AJ", "from": "A", "to": "J", "style": "arcchord"},
+          {"segment": "JD", "from": "J", "to": "D", "style": "arcchord"}
+        ]
+      }
+    ]
+  },
+  "points": [
+    {"id": "O", "exact": ["0", "0"], "where": "centre of the circle, where the three medians meet", "was": ""},
+    {"id": "A", "exact": ["0", "4"], "where": "top of the circle, a corner of the triangle", "was": "E"},
+    {"id": "B", "exact": ["0", "−4"], "where": "bottom of the circle, centre of the compass arc", "was": ""},
+    {"id": "C", "exact": ["−2√3", "−2"], "where": "the arc round B meets the circle (left), a corner", "was": "D"},
+    {"id": "D", "exact": ["2√3", "−2"], "where": "the arc round B meets the circle (right), a corner", "was": "F"},
+    {"id": "E", "exact": ["−√3", "1"], "where": "midpoint of AC", "was": "A"},
+    {"id": "F", "exact": ["√3", "1"], "where": "midpoint of AD", "was": "B"},
+    {"id": "G", "exact": ["0", "−2"], "where": "midpoint of CD", "was": "C"},
+    {"id": "H", "exact": ["−√15", "1"], "where": "the midline meets the circle (left)", "was": ""},
+    {"id": "J", "exact": ["√15", "1"], "where": "the midline meets the circle (right)", "was": "G"},
+    {"id": "K", "exact": ["√15 − √3", "7 − 3√5"], "where": "CJ meets side AD", "was": "Y"},
+    {"id": "L", "exact": ["(3√15 − 5√3)/5", "1 − 3√5/5"], "where": "CJ meets the median ED", "was": "H"},
+    {"id": "M", "exact": ["(3√15 − 5√3)/2", "(5 − 3√5)/2"], "where": "GJ meets ED", "was": "Z"},
+    {"id": "N", "exact": ["5√3 − 2√15", "1"], "where": "AM meets the midline", "was": "X"},
+    {"id": "P", "exact": ["(√3 − √15)/2", "(11 − 3√5)/2"], "where": "the line KN meets side AC", "was": "W"}
+  ],
+  "lengths": {
+    "EF": "2√3", "FJ": "2√3 φ", "EJ": "2√3 Φ", "EH": "2√3 φ", "FH": "2√3 Φ",
+    "AK": "4√3 φ", "KD": "4√3 φ²", "AD": "4√3",
+    "EM": "6φ", "MD": "6φ²", "ED": "6",
+    "AP": "2√3 φ", "PE": "2√3 φ²", "AE": "2√3",
+    "PN": "6φ²", "NK": "6φ³", "PK": "6φ",
+    "HN": "2√15 φ", "NJ": "2√15 φ²", "HJ": "2√15",
+    "AN": "√(66 − 18√5) φ", "NM": "√(66 − 18√5) φ²", "AM": "√(66 − 18√5)",
+    "JM": "2√6 φ", "MG": "2√6 φ²", "JG": "2√6",
+    "AJ": "2√6", "JD": "2√6 φ",
+    "CL": "4√30/5", "LK": "4√30/5 φ²", "CK": "4√6 φ",
+    "EL": "6√5/5", "LM": "6√5/5 φ²",
+    "CE": "2√3", "CP": "2√3 (1 + φ²)",
+    "AF": "2√3", "FK": "2√3 φ³", "FN": "2√3 φ³"
+  },
+  "groups": [
+    {"id": "source", "title": "From the source figure", "intro": "The six rows of goldennumber.net's table, in this page's letters."},
+    {"id": "found", "title": "Also golden", "intro": "Four more golden cuts that turned up while checking the figure for this page."},
+    {"id": "powers", "title": "Powers of Φ", "intro": "Not golden cuts, but ratios that are exact powers of Φ."}
+  ],
+  "cuts": [
+    {
+      "id": "F on EJ", "group": "source", "from": "E", "at": "F", "to": "J", "ratio": "Φ", "was": "AG, point B",
+      "work": "EF = 2√3 and FJ = √15 − √3 = 2√3 φ, so EF ÷ FJ = 1 ÷ φ = Φ.",
+      "note": "Odom's golden section: the line through two midpoints, carried on to the circle."
+    },
+    {
+      "id": "K on AD", "group": "source", "from": "A", "at": "K", "to": "D", "ratio": "Φ", "was": "EF, point Y",
+      "work": "AD = 4√3 and AK = 2√15 − 2√3 = 4√3 φ, so AD ÷ AK = Φ and AK ÷ KD = φ ÷ φ² = Φ."
+    },
+    {
+      "id": "M on ED", "group": "source", "from": "E", "at": "M", "to": "D", "ratio": "Φ", "was": "AF, point Z",
+      "work": "ED = 6 and EM = 3√5 − 3 = 6φ, so EM ÷ MD = φ ÷ φ² = Φ."
+    },
+    {
+      "id": "P on AE", "group": "source", "from": "A", "at": "P", "to": "E", "ratio": "Φ", "was": "EA, point W",
+      "work": "AE = 2√3 and AP = √15 − √3 = 2√3 φ, so AP ÷ PE = φ ÷ φ² = Φ."
+    },
+    {
+      "id": "N on PK", "group": "source", "from": "P", "at": "N", "to": "K", "ratio": "Φ", "was": "WY, point X",
+      "work": "PK = 6φ and PN = 9 − 3√5 = 6φ², so PN ÷ NK = φ² ÷ φ³ = Φ."
+    },
+    {
+      "id": "J on arc AD", "group": "source", "kind": "chords", "from": "A", "at": "J", "to": "D", "ratio": "Φ", "was": "arc EGF, point G",
+      "work": "AJ = 2√6 and JD = 2√(9 − 3√5) = 2√6 φ, so AJ ÷ JD = Φ.",
+      "note": "The chords are golden, not the arcs: arc AJ is 75.52° and arc JD is 44.48°, a ratio of 1.698. The ratio goldennumber.net gives for this row, \"EF to EG\" (AD to AJ here), is √2 ≈ 1.414."
+    },
+    {
+      "id": "E on FH", "group": "found", "from": "F", "at": "E", "to": "H", "ratio": "Φ",
+      "work": "The mirror image of Odom's cut in the diameter AB: FE = 2√3 and EH = 2√3 φ."
+    },
+    {
+      "id": "N on HJ", "group": "found", "from": "H", "at": "N", "to": "J", "ratio": "Φ",
+      "work": "HJ = 2√15 and HN = 5√3 − √15 = 2√15 φ, so HN ÷ NJ = φ ÷ φ² = Φ.",
+      "note": "F cuts EJ and N cuts HJ: one line, two golden cuts."
+    },
+    {
+      "id": "N on AM", "group": "found", "from": "A", "at": "N", "to": "M", "ratio": "Φ",
+      "work": "N is on the midline y = 1. A is 3 above it and M is 3φ below it (M's height is (5 − 3√5)/2 = 1 − 3φ), so AN ÷ NM = 3 ÷ 3φ = Φ."
+    },
+    {
+      "id": "M on JG", "group": "found", "from": "J", "at": "M", "to": "G", "ratio": "Φ",
+      "work": "JG = 2√6 and JM = 2√(9 − 3√5) = 2√6 φ, so JM ÷ MG = φ ÷ φ² = Φ.",
+      "note": "JG = AJ = 2√6: J is as far from G as from A."
+    },
+    {"id": "L on CK", "group": "powers", "from": "C", "at": "L", "to": "K", "ratio": "Φ²", "was": "DY, point H", "work": "CL = 4√30/5 and LK = CL φ², so CL ÷ LK = Φ² ≈ 2.618."},
+    {"id": "L on EM", "group": "powers", "from": "E", "at": "L", "to": "M", "ratio": "Φ²", "was": "AZ, point H", "work": "EL = 6√5/5 and LM = EL φ², so EL ÷ LM = Φ²."},
+    {"id": "E on CP", "group": "powers", "from": "C", "at": "E", "to": "P", "ratio": "Φ²", "work": "CE = 2√3 and EP = 2√3 φ², so CE ÷ EP = Φ²."},
+    {"id": "F on HJ", "group": "powers", "from": "H", "at": "F", "to": "J", "ratio": "Φ²", "work": "HF = √15 + √3 = 2√3 Φ and FJ = √15 − √3 = 2√3 φ, so HF ÷ FJ = Φ ÷ φ = Φ²."},
+    {"id": "F on JN", "group": "powers", "from": "J", "at": "F", "to": "N", "ratio": "Φ²", "work": "JF = 2√3 φ and FN = 2√3 φ³, so JF ÷ FN = Φ²."},
+    {"id": "F on AK", "group": "powers", "from": "A", "at": "F", "to": "K", "ratio": "Φ³", "work": "AF = 2√3 and FK = AK − AF = 4√3 φ − 2√3 = 2√3 φ³, so AF ÷ FK = Φ³ ≈ 4.236."}
+  ]
+}
