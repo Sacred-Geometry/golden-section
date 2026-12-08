@@ -1,0 +1,85 @@
+# Contributing · golden-section
+
+Every construction is a folder with a data file. Adding one needs no change to the code.
+
+1. Copy an existing page folder, for example `triangle/`, to a new name such as `pentagon/`.
+2. In the new `index.html`, change only the lines marked `EDIT` (title, description, canonical and Open Graph URL, the static `h1`).
+3. Rewrite `figure.json` (format below).
+4. Add the page to `data/pages.json` (format below). Use `"status": "draft"` to keep it off the hub while you work.
+5. Run `node tools/validate.mjs`. It also runs on every pull request.
+6. Preview: `python3 -m http.server 8000`, then open `http://localhost:8000/pentagon/`. The pages fetch JSON and use ES modules, so they need a server.
+
+Not comfortable editing JSON? Open an [issue](https://github.com/Sacred-Geometry/golden-section/issues) with the steps in plain words, the golden cuts you claim, a drawing and the credit you want.
+
+All text is plain Unicode: √, Φ, φ, superscripts, ÷, −. There is no maths library. Capital Φ = 1.618… and small φ = 0.618… = 1/Φ.
+
+## `data/pages.json`
+
+| key | meaning |
+| --- | --- |
+| `pages[]` | One entry per construction page, in the order the hub shows them. |
+| `pages[].id` | The page's id; must equal `id` in its `figure.json`. |
+| `pages[].path` | Its folder, ending in `/`, e.g. `triangle/`. |
+| `pages[].title`, `summary` | Card title and one or two sentences. |
+| `pages[].source` | Who the construction is credited to, as the source reports it. |
+| `pages[].status` | `live` (on the hub) or `draft` (checked by the validator, not shown). |
+| `pages[].added` | Date, `YYYY-MM-DD`. |
+| `sisters[]` | `{title, url, summary}` for the Sacred Geometry pages in other repositories. |
+
+The hub draws each card's figure from the page's own `figure.json` and counts its steps and golden cuts, so nothing else needs updating.
+
+## `<page>/figure.json`
+
+Top level: `{version, id, title, short, lede, summary, unit, credit, sources, checks, legend, construction, points, lengths, groups, cuts}`.
+
+| key | meaning |
+| --- | --- |
+| `title`, `lede` | The page heading and the paragraph under it. |
+| `short`, `summary` | Short name and one-line summary. |
+| `unit` | One or two sentences on the coordinates: where the centre is, the radius, which unit lengths use. |
+| `credit` | The page credit, e.g. `Page by Giacomo Aureo, part of the Sacred Geometry project.` |
+| `sources` | `{label, text, url, link}`: who found the construction and where, as the source reports it. |
+| `checks` | Paragraphs for "What was checked": what holds, what was corrected or dropped, what was found. |
+| `legend` | `{intro, was}`: the lettering rule shown above the points table, and the heading of its last column. |
+
+### `construction`
+
+One entry in golden-angle's draw-item format; see [docs/adding-a-construction.md in golden-angle](https://github.com/Sacred-Geometry/golden-angle/blob/main/docs/adding-a-construction.md). In short, each step is `{text, draw: [items]}` and each item has exactly one kind key whose value is its name: `point` (`at` [x, y] or `on` [a, b] with `pick` right/left/upper/lower/{near}/{far}), `circle` (`center` with `radius`, `through` or `compass` [P, Q]; optional `arc` {around, sweep}), `line` (`x`, `y`, `through` with `dir`, or `through` [P, Q]), `segment` (`from`, `to`), `ray` (`from`, `through`). Coordinates and radii may be exact text (`"2√3"`). `O` = (0, 0) is built in.
+
+Added here:
+
+| key | meaning |
+| --- | --- |
+| `name` | Shown above the step player. |
+| `originLabelAt` | Side for O's label: `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`. |
+| `result` | `{vertex, from, to}` naming two drawn points. The engine needs it for its bounds; these pages show no angle. |
+| `overview`, `completed` | The text before step 1 and at Completed. |
+
+Styles an item may name: `ring` (gold circle), `midline` (blue), `red`, `perp` (violet), `aux` (teal), `arcchord` (gold, dashed), and the engine's `main` (default), `light`, `compass`, `hidden`. A new style is one rule in `css/golden-section.css`: `.shape.style-<name>, .thumb-shape.style-<name>`.
+
+### `points` and letters
+
+One entry per drawn point, including `O`: `{id, exact: [x, y], where, was}`. `exact` is text (`"(3√15 − 5√3)/5"`); the page computes the decimals. `where` describes the point; `was` is its letter in the source figure, or `""`.
+
+The rule: `O` is the centre. Other points take one capital letter in the order the steps draw them, skipping `I` so it is not read as 1. The validator checks that every drawn point has an entry and that its exact text matches the construction.
+
+### `lengths`
+
+Segment name (two letters) → exact text, e.g. `"AK": "4√3 φ"`. Either order of the letters finds it. Exact text may use everything `exactValue` reads (`√`, `sqrt(…)`, brackets, `+ − × ÷ / ^`) plus `Φ`, `φ` and the powers `² ³ ⁴ ⁵`. The validator checks each one against its points' coordinates.
+
+### `groups` and `cuts`
+
+`groups` are `{id, title, intro}` headings for the cuts list, in order. Each cut:
+
+| key | meaning |
+| --- | --- |
+| `id` | Row title, e.g. `K on AD`. Also its link: `#cut-k-on-ad`. Keep links unique. |
+| `group` | One of the `groups` ids. |
+| `from`, `at`, `to` | The cut reads along the segment: the long part is `from`→`at`, the short part `at`→`to`. |
+| `ratio` | `Φ` (a golden cut, the default), `Φ²`, `Φ³` or `Φ⁴`. |
+| `kind` | Leave out for a point on a segment. `chords` for a point on the circle (centre O) between `from` and `to`: the parts are the two chords, and the page also measures the arcs. |
+| `was` | Optional: the source's name for the row. |
+| `work` | The exact working, shown as written. |
+| `note` | Optional remark under the card. |
+
+The page computes each ratio from the coordinates and shows its gap from the claim. The validator fails if a cut point is off its segment or the ratio misses its claim by more than 1e-12. Verify a claim before adding it; if a source's claim fails, correct it and say so in `checks` and the cut's `note`.

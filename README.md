@@ -1,1 +1,26 @@
-# golden-section
+# Golden Section
+
+Interactive constructions that find the golden ratio, Φ ≈ 1.618, inside classic figures. Each page draws its figure step by step, lights every golden cut on it, and checks each one exactly before showing it. By Giacomo Aureo, part of [Sacred Geometry](https://github.com/Sacred-Geometry).
+
+Live (once GitHub Pages is on): https://sacred-geometry.github.io/golden-section/
+
+## Pages
+
+| page | what it shows |
+| --- | --- |
+| [The golden midline: a triangle in a circle](https://sacred-geometry.github.io/golden-section/triangle/) | George Odom's midline and Hans J. Dettmer's figure: an equilateral triangle in a circle, ten golden cuts, and one corrected claim from the source. |
+
+Sister pages: [Golden Angle](https://sacred-geometry.github.io/golden-angle/) · [A Golden Ruler: nine squares, one circle](https://sacred-geometry.github.io/nine-square/).
+
+## How it works
+
+- Static HTML, CSS and JavaScript served by GitHub Pages from `main`; no build step.
+- Every page is a folder with the same `index.html` shell and its own `figure.json`. The hub lists pages from `data/pages.json`.
+- The figure engine (`js/geometry.js`, `js/figure.js`), the calipers and `css/style.css` are shared with [golden-angle](https://github.com/Sacred-Geometry/golden-angle).
+- `node tools/validate.mjs` rebuilds every figure and checks every golden cut to twelve decimal places. It runs on every pull request.
+
+Adding a construction needs no code change: see [CONTRIBUTING.md](CONTRIBUTING.md). New pages come from [cut-the-knot.org's list of golden-ratio constructions](https://www.cut-the-knot.org/do_you_know/GoldenRatio.shtml) and from readers.
+
+## Notation
+
+Capital Φ = (1 + √5) / 2 = 1.618…; small φ = (√5 − 1) / 2 = 0.618… = 1 / Φ. A point cuts a segment in the golden ratio when the longer part is Φ times the shorter.

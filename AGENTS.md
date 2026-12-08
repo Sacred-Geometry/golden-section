@@ -1,0 +1,57 @@
+# AGENTS.md · golden-section
+
+Canonical notes for any coding agent. Claude Code reads them through CLAUDE.md. Keep this file short; `/end-session` updates it only when something durable changes. The day-to-day state lives in `docs/HANDOFF.md`.
+
+## Project
+
+**Golden Section**: a hub of interactive pages that find the golden ratio in classic figures (many from cut-the-knot.org's list), one folder per construction, each with a step player and every golden cut checked exactly. By Giacomo Aureo.
+Live: GitHub Pages from `main`, root, once it is turned on: https://sacred-geometry.github.io/golden-section/ (hub) and `…/triangle/` (first page).
+
+Part of the Sacred Geometry pages with [Golden Angle](https://github.com/Sacred-Geometry/golden-angle), [Nine Square](https://github.com/Sacred-Geometry/nine-square). The pages share one page shell, figure engine and step player: a shared feature is built once in the lead page, then ported with the same element ids, CSS classes and function names.
+
+### Page notes (first build, S2)
+
+- **Layout.** `index.html` is the hub. Each construction is a folder (`triangle/`) holding `index.html` (the page shell, identical in every folder apart from the lines marked `EDIT`: title, description, canonical and Open Graph URL) and `figure.json` (all content). `data/pages.json` lists the pages for the hub (`pages[]`: id, path, title, summary, source, status live/draft, added) and the sister sites (`sisters[]`).
+- **Shared engine, copied unchanged from golden-angle `main` after its PR 29:** `css/style.css`, `js/geometry.js` (`buildConstruction`, `exactValue`), `js/figure.js` (`class Figure`), `js/calipers.js` (`initCalipers`). Re-copy all four together when golden-angle changes them; never edit them here.
+- **This site's own files.** `css/golden-section.css` (palette extras, figure styles named in the data, explorer layout, cuts panel, tables, hub cards) · `js/figure-data.js` (pure, shared with the validator: `evalExact` reads exact text with Φ, φ and ², ³; `pointMap`, `segment`, `cutFacts`, `TARGETS`, `slug`) · `js/thumb.js` (`drawThumb(svg, c)`: static drawing of a finished construction for hub cards and the page title) · `js/figure-page.js` (one script for every page: fills the shell from `figure.json`; step player `goStep`, `showOverview`, `startPlay`, `stopPlay` with nine-square's ids and classes; cuts `renderCuts`, `selectCut`, `cutDetail`, `drawCut`; points table; hash `#recipe-n`, `#recipe-done`, `#cuts`, `#cut-<slug>`) · `js/hub.js` (cards from `data/pages.json`, each drawing built from the page's own `figure.json`) · `tools/validate.mjs` + `.github/workflows/validate.yml`.
+- **figure.json.** `{version, id, title, short, lede, summary, unit, credit, sources[], checks[], legend, construction, points[], lengths{}, groups[], cuts[]}`. `construction` is golden-angle's draw-item format (`docs/adding-a-construction.md` there) plus `originLabelAt`, `overview`, `completed`; `result` must name two points so the engine's bounds work (no angle is shown: `fig.drawAngle` is a no-op). `points` carry exact text only (decimals are computed); `lengths` map a two-letter segment to exact text; a cut is `{id, group, from, at, to, ratio: Φ|Φ²|Φ³|Φ⁴, kind?: "chords", was?, work, note?}`: long = from→at, short = at→to. Full format in `CONTRIBUTING.md`.
+- **Figure styles** a draw item may name: `ring` (gold circle), `midline` (blue), `red`, `perp` (violet), `aux` (teal), `arcchord` (gold dashed), plus the engine's `main`, `light`, `compass`, `hidden`. The coordinate grid is off by default (`#show-grid`).
+- **Letters.** O is the centre; other points take one capital letter in drawing order, skipping I. Cuts read along the segment (`AK ÷ KD`), not alphabetically. `points[].was` keeps the source figure's letter.
+- **Check:** `node tools/validate.mjs` rebuilds every page, matches each point's exact text to the construction, each exact length to its points, and each cut's ratio to its claim to 1e-12. Testing: Playwright with `/usr/bin/google-chrome` and `page.route` serving the repo from disk (no local server needed).
+
+## House style (owner's conventions)
+
+- Author: **Giacomo Aureo**. Use this name in credits, READMEs and page text.
+- Capital **Φ = 1.618…** (golden ratio), small **φ = 0.618…** (= 1/Φ). In code, `PHI` is Φ.
+- Links that leave the page open in a new tab (`target="_blank" rel="noopener"`); in-page anchors don't. The page scripts set this on every `http` link.
+- No absolute claims ("no gaps", "never"). Outside sources are reported as the source's claim, not settled fact. Credit the people a source names (e.g. George Odom, Hans J. Dettmer) as that source reports them.
+- Verify every golden section before showing it; correct or drop a claim that doesn't hold, and say so on the page (the triangle page's arc row is the example).
+
+## Ground rules
+
+- No build step. Static HTML, CSS and JavaScript that GitHub Pages serves from the root of `main`. A library only from a CDN, pinned to an exact version.
+- Content lives in data files, not in page code, so adding an item never needs a code change. Document every data format in `CONTRIBUTING.md`.
+- Keep exact values (surds, fractions) in the data and compute decimals from them. Say which unit every number uses.
+- Fast and readable on a 375 px phone and in dark mode; every control works from the keyboard.
+- Search large files and read only the ranges you need. Never read a large file whole.
+
+## Session loop
+
+The owner plans work in a private ledger. Its link is at the top of every brief. One step is one session and one pull request.
+
+- **Start:** the owner pastes `Ledger: <link>`, `/start-session S<n>` and a brief (`.claude/commands/start-session.md`).
+- **End:** `/end-session` rewrites `docs/HANDOFF.md` and prints a `ledger-sync` JSON block. The owner pastes it into the ledger (`.claude/commands/end-session.md`).
+- **Private steps:** the brief only points to the ledger. Read the item there with the claude-artifacts tools: `read_artifact` for the page, then `db_get` on `gs-items/S<n>`. If you can't reach it, stop and ask. Nothing from a private step goes into this repo, a commit message, a branch name or a PR.
+- Step list: `docs/BUILD-PLAN.md` (public steps only). Current state: `docs/HANDOFF.md`.
+
+## Outside audits
+
+Outside audits and readings from NVIDIA and the OpenRouter free tier are set up for this environment. Run them at milestones (the brief says so on the last step of a phase) and before a Pages release, not every session. Use discretion: not every note is correct or relevant. Check each note against the code, fix what holds up, report real problems as new issues in `ledger-sync`, and list dismissed notes with a one-line reason. Send no private ledger content to them.
+
+## Model and effort
+
+The owner sets these before pasting the brief. Opus 5.5 · high: a figure engine or geometry built for the first time, page architecture. Sonnet 5.5 · high: validators, many items at once. Sonnet 5.5 · medium: most features and ports, and a new construction page in the existing format. Haiku 5.5 · low: docs and small text changes.
+
+## Uploads
+
+Changes to two or more files from chat arrive as a zip. `.github/workflows/unpack-zip.yml` unpacks any `*.zip` pushed to the root of `main` into the repo, then deletes it.

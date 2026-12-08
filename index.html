@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Golden Section: where the golden ratio hides in classic figures</title>
+  <meta name="description" content="Interactive constructions that find the golden ratio Φ ≈ 1.618 in classic figures, each drawn step by step with every golden cut checked exactly. By Giacomo Aureo.">
+  <link rel="canonical" href="https://sacred-geometry.github.io/golden-section/">
+  <meta name="author" content="Giacomo Aureo">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sacred Geometry">
+  <meta property="og:title" content="Golden Section: where the golden ratio hides in classic figures">
+  <meta property="og:description" content="Interactive constructions that find the golden ratio in classic figures, each checked exactly.">
+  <meta property="og:url" content="https://sacred-geometry.github.io/golden-section/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Ccircle r='8.5' fill='none' stroke='%23a8741a' stroke-width='1.5'/%3E%3Cpath d='M0 -8.5L7.36 4.25H-7.36Z M-3.68 -2.1H8.2' fill='none' stroke='%231f1c17' stroke-width='1.2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/golden-section.css">
+  <script type="module" src="js/hub.js"></script>
+</head>
+<body>
+  <a class="skip" href="#constructions">Skip to the constructions</a>
+
+  <header class="site-header">
+    <a class="brand" href="#top">Sacred Geometry <span>· Golden Section</span></a>
+    <nav aria-label="Sections">
+      <a href="#constructions">Constructions</a>
+      <a href="#phi">Φ and φ</a>
+      <a href="#sisters">Sister pages</a>
+      <a href="#add">Add one</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero hub-hero">
+      <div>
+        <p class="eyebrow">Sacred Geometry</p>
+        <h1>Golden Section</h1>
+        <p class="lede">Constructions that find the golden ratio, Φ ≈ 1.618, inside classic figures. Each page draws its figure step by step, lights every golden cut on it, and checks each one exactly before showing it.</p>
+        <p class="credit">By Giacomo Aureo.</p>
+      </div>
+      <svg class="hub-logo" viewBox="-112 -112 224 224" role="img" aria-labelledby="logo-title">
+        <title id="logo-title">An equilateral triangle in a circle, with the golden midline through two midpoints</title>
+        <circle class="logo-circle" r="100" pathLength="1"/>
+        <path class="logo-tri" d="M0 -100L86.6 50L-86.6 50Z" pathLength="1"/>
+        <path class="logo-mid" d="M-96.82 -25H96.82"/>
+        <circle class="logo-dot" cx="-43.3" cy="-25" r="5"/>
+        <circle class="logo-dot gold" cx="43.3" cy="-25" r="6"/>
+        <circle class="logo-dot" cx="96.82" cy="-25" r="5"/>
+      </svg>
+    </section>
+
+    <section id="phi" class="phi" aria-labelledby="phi-title">
+      <div class="phi-bar">
+        <h2 id="phi-title">Φ and φ: two golden numbers</h2>
+        <button type="button" id="phi-toggle" class="phi-toggle" aria-expanded="false" aria-controls="phi-body">Click to expand</button>
+      </div>
+      <div id="phi-body" class="phi-body" hidden>
+        <div class="section-head">
+          <p>Capital <strong>Φ</strong> is the larger number, about 1.618; small <strong>φ</strong> is its reciprocal, about 0.618. A point cuts a segment in the golden ratio when the longer part <span class="key-a">a</span> is Φ times the shorter part <span class="key-b">b</span>. Golden-ratio calipers show it: wherever you open them, the middle tip splits the span into <span class="key-a">a</span> and <span class="key-b">b</span> in the same ratio.</p>
+        </div>
+        <div class="phi-grid">
+          <figure class="phi-card calipers-card">
+            <svg id="calipers" class="calipers" role="img" aria-label="Golden-ratio calipers"></svg>
+            <figcaption>
+              <label for="calipers-open">Open the calipers</label>
+              <input type="range" id="calipers-open">
+              <span id="calipers-readout" class="num small" aria-live="polite"></span>
+            </figcaption>
+          </figure>
+          <dl class="phi-defs">
+            <div>
+              <dt><span class="sym">Φ</span> capital phi</dt>
+              <dd><span class="num">(1 + √5) / 2 = 1.6180339887…</span><br>The golden ratio: longer part to shorter, <span class="key-a">a</span> / <span class="key-b">b</span>, and also the whole to the longer part, (<span class="key-a">a</span> + <span class="key-b">b</span>) / <span class="key-a">a</span>.</dd>
+            </div>
+            <div>
+              <dt><span class="sym">φ</span> small phi</dt>
+              <dd><span class="num">(√5 − 1) / 2 = 0.6180339887…</span><br>Shorter part to longer, <span class="key-b">b</span> / <span class="key-a">a</span>. It equals 1 / Φ and also Φ − 1.</dd>
+            </div>
+            <div>
+              <dt><span class="sym">φ²</span> small phi squared</dt>
+              <dd><span class="num">1 − φ = 0.3819660112…</span><br>The shorter part's share of the whole, <span class="key-b">b</span> / (<span class="key-a">a</span> + <span class="key-b">b</span>). So a golden cut splits a whole of length 1 into φ and φ².</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="constructions" aria-labelledby="constructions-title">
+      <div class="section-head">
+        <h2 id="constructions-title">Constructions</h2>
+        <p>Pick a figure. Each page has a step-by-step construction that ends in Completed, the golden cuts with their exact lengths, and a note on what was checked against its sources.</p>
+      </div>
+      <noscript><p class="error">This list needs JavaScript. The pages are folders in the <a href="https://github.com/Sacred-Geometry/golden-section">repository</a>: <a href="triangle/">Triangle in a circle</a>.</p></noscript>
+      <div id="data-errors" class="error" hidden></div>
+      <ul id="page-cards" class="page-cards" aria-live="polite"></ul>
+    </section>
+
+    <section id="sisters" aria-labelledby="sisters-title">
+      <div class="section-head">
+        <h2 id="sisters-title">Sister pages</h2>
+        <p>The first two Sacred Geometry pages live in their own repositories and share this site's figure engine and step player.</p>
+      </div>
+      <ul id="sister-cards" class="page-cards sister-cards"></ul>
+    </section>
+
+    <section id="add" aria-labelledby="add-title">
+      <div class="section-head">
+        <h2 id="add-title">Add a construction</h2>
+        <p>New pages come from <a href="https://www.cut-the-knot.org/do_you_know/GoldenRatio.shtml">cut-the-knot.org's list of golden-ratio constructions</a> and from readers. Each one is a folder with a data file, so adding one needs no change to the code.</p>
+      </div>
+      <ol class="hub-steps">
+        <li>Copy the folder of an existing page, for example <code>triangle/</code>, and rename it.</li>
+        <li>Rewrite its <code>figure.json</code>: the steps, the points with exact coordinates, and the golden cuts.</li>
+        <li>Add the page to <code>data/pages.json</code> so it appears here.</li>
+        <li>Run <code>node tools/validate.mjs</code>: it rebuilds the figure and checks every golden cut to twelve decimal places.</li>
+      </ol>
+      <p class="muted small">The full format is in <a href="https://github.com/Sacred-Geometry/golden-section/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>. Suggestions are welcome as <a href="https://github.com/Sacred-Geometry/golden-section/issues">GitHub issues</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>By Giacomo Aureo. Part of <a href="https://github.com/Sacred-Geometry">Sacred Geometry</a>: <a href="https://sacred-geometry.github.io/golden-angle/">Golden Angle</a> · <a href="https://sacred-geometry.github.io/nine-square/">Nine Square</a>. Source on <a href="https://github.com/Sacred-Geometry/golden-section">GitHub</a>.</p>
+    <p class="muted small">Notation: Φ = 1.618…, φ = 0.618…. Sources are credited on each page as they report them.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,415 @@
+// One construction page of the Golden Section hub. Every page folder (triangle/, …) has the same
+// index.html shell and its own figure.json; this script fills the shell from that file:
+// title, the figure with its step player, the golden cuts, the points table, the checks and the sources.
+// The figure engine (js/geometry.js, js/figure.js) and the calipers are shared with golden-angle.
+
+import { buildConstruction, minus, fmtSci } from './geometry.js';
+import { Figure } from './figure.js';
+import { initCalipers } from './calipers.js';
+import { drawThumb } from './thumb.js';
+import { pointMap, cutFacts, segment, slug, TARGETS } from './figure-data.js';
+
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+const dec = (v, d = 4) => minus(String(Number(v.toFixed(d))));
+const dec12 = (v) => minus(v.toFixed(12));
+function el(name, attrs = {}, parent) {
+  const n = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== null) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+const errorBox = $('data-errors');
+function fail(msg) { errorBox.hidden = false; errorBox.textContent = msg; }
+
+// Links that leave the page open in a new tab, also those added later.
+function outward(root = document) {
+  for (const a of root.querySelectorAll('a[href^="http"]')) { a.target = '_blank'; a.rel = 'noopener'; }
+}
+outward();
+
+// Φ and φ box: collapsed until opened; a link to #phi opens it.
+const phiBody = $('phi-body');
+const phiBtn = $('phi-toggle');
+function setPhi(open) {
+  phiBody.hidden = !open;
+  phiBtn.setAttribute('aria-expanded', String(open));
+  phiBtn.textContent = open ? 'Click to hide' : 'Click to expand';
+}
+phiBtn.addEventListener('click', () => setPhi(phiBody.hidden));
+for (const a of document.querySelectorAll('a[href="#phi"]')) a.addEventListener('click', () => setPhi(true));
+window.addEventListener('hashchange', () => { if (location.hash === '#phi') setPhi(true); });
+if (location.hash === '#phi') setPhi(true);
+initCalipers($('calipers'), $('calipers-open'), $('calipers-readout'));
+
+async function main() {
+  const res = await fetch('figure.json');
+  if (!res.ok) throw new Error(`Could not load figure.json (${res.status}).`);
+  const data = await res.json();
+  const c = buildConstruction(data.construction);
+  const pts = pointMap(data);
+  c.objects.get('O').spec = { labelAt: data.construction.originLabelAt || 'sw' };
+
+  // ----- text from the data -----
+  $('page-title').textContent = data.title;
+  $('page-lede').textContent = data.lede;
+  $('page-unit').textContent = data.unit;
+  $('page-credit').textContent = data.credit;
+  drawThumb($('hero-figure'), c, { pad: 0.04 });
+  $('checks').innerHTML = (data.checks || []).map((t) => `<li>${esc(t)}</li>`).join('');
+  $('sources-list').innerHTML = (data.sources || []).map((s) => `
+    <li><h3>${esc(s.label)}</h3><p>${esc(s.text)}</p>${s.url ? `<p><a href="${esc(s.url)}">${esc(s.link || s.url)} ↗</a></p>` : ''}</li>`).join('');
+  $('points-intro').textContent = data.legend?.intro || '';
+  $('points-was').textContent = data.legend?.was || 'Source letter';
+  $('points-body').innerHTML = [...pts.values()].map((p) => `
+    <tr data-point="${esc(p.id)}"><th scope="row" class="pt-letter">${esc(p.id)}</th>
+    <td class="num">(${esc(p.exact.join(', '))})</td>
+    <td class="num r">(${dec(p.x)}, ${dec(p.y)})</td>
+    <td>${esc(p.where || '')}</td><td class="pt-letter">${esc(p.was || '–')}</td></tr>`).join('');
+  outward();
+
+  // ----- the figure -----
+  const svg = $('figure');
+  const fig = new Figure(svg, { readout: $('readout') });
+  const info = $('info');
+  fig.drawAngle = () => {}; // these pages measure lengths, not an angle: Completed shows no wedge
+  const gMarks = el('g', { class: 'layer-marks' });
+  svg.appendChild(gMarks);
+  const show = { labels: true, grid: false };
+  const recipe = data.construction.steps;
+  const N = recipe.length;
+  let step = null; // null: the finished figure; 0…N-1: a step; N: Completed
+  let cutNow = null; // index into data.cuts while a cut is lit
+  let pointNow = null; // id of a point picked on the figure or in the table
+  const P = (id) => pts.get(id);
+
+  function line(g, A, B, cls) {
+    const [x0, y0] = fig.px(A.x, A.y);
+    const [x1, y1] = fig.px(B.x, B.y);
+    el('path', { d: `M${x0} ${y0}L${x1} ${y1}`, class: cls }, g);
+  }
+  function drawCut() {
+    if (cutNow === null) return;
+    const cut = data.cuts[cutNow];
+    const f = cutFacts(data, pts, cut);
+    const g = el('g', { class: `cut-layer cut-${f.kind}` }, gMarks);
+    if (f.kind === 'chords') {
+      // The arc from one end to the other through the cut point, then the two chords.
+      const O = P('O');
+      const r = Math.hypot(f.long.to.x - O.x, f.long.to.y - O.y) * fig.view.scale;
+      const [x0, y0] = fig.px(f.long.from.x, f.long.from.y);
+      const [x1, y1] = fig.px(f.long.to.x, f.long.to.y);
+      const [x2, y2] = fig.px(f.short.to.x, f.short.to.y);
+      el('path', { d: `M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}`, class: 'cut-arc' }, g);
+    } else line(g, f.whole.from, f.whole.to, 'cut-whole');
+    line(g, f.long.from, f.long.to, 'cut-part cut-long');
+    line(g, f.short.from, f.short.to, 'cut-part cut-short');
+    const [x, y] = fig.px(f.long.to.x, f.long.to.y);
+    el('circle', { cx: x, cy: y, r: 10, class: 'cut-ring' }, g);
+  }
+  function drawMarks() {
+    gMarks.replaceChildren();
+    drawCut();
+    if (pointNow && P(pointNow)) {
+      const [x, y] = fig.px(P(pointNow).x, P(pointNow).y);
+      el('circle', { cx: x, cy: y, r: 11, class: 'mark selected' }, gMarks);
+    }
+  }
+  const pointShown = (id) => { const o = fig.c.objects.get(id); return o && (o.builtin || fig.completed || o.step < fig.shown); };
+  function pointText(id) {
+    const p = P(id);
+    return `<strong>${esc(id)}</strong> = (${esc(p.exact.join(', '))}) ≈ (${dec(p.x)}, ${dec(p.y)})${p.where ? `: ${esc(p.where)}` : ''}${p.was ? ` <span class="muted">(${esc(p.was)} on goldennumber.net)</span>` : ''}.`;
+  }
+  function refreshInfo() {
+    if (pointNow && pointShown(pointNow)) { info.innerHTML = pointText(pointNow); return; }
+    if (cutNow !== null) {
+      const cut = data.cuts[cutNow];
+      const f = cutFacts(data, pts, cut);
+      info.innerHTML = `<strong>${esc(cut.id)}</strong>: ${f.long.name} ≈ ${dec(f.long.value)}, ${f.short.name} ≈ ${dec(f.short.value)}, so ${f.long.name} ÷ ${f.short.name} = ${dec(f.ratio, 6)} = ${esc(f.target)}.`;
+      return;
+    }
+    info.textContent = step === null || step >= N ? 'Hover, tap or Tab to a point for its exact coordinates.' : '';
+  }
+  // Every drawn point takes focus and a pointer: the info bar gives its exact coordinates.
+  function tagPoints() {
+    for (const g of fig.layers.points.querySelectorAll('g.point')) {
+      const id = g.querySelector('title')?.textContent.split(' = ')[0];
+      if (!id || !pts.has(id)) continue;
+      const p = P(id);
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'img');
+      g.setAttribute('aria-label', `${id} = (${p.exact.join(', ')}), about (${dec(p.x, 3)}, ${dec(p.y, 3)}). ${p.where || ''}`);
+      const [x, y] = fig.px(p.x, p.y);
+      el('circle', { cx: x, cy: y, r: 13, class: 'hit' }, g);
+      const pick = () => { pointNow = id; drawMarks(); refreshInfo(); };
+      g.addEventListener('focus', pick);
+      g.addEventListener('pointerenter', pick);
+      g.addEventListener('click', pick);
+    }
+  }
+  const render0 = fig.render.bind(fig);
+  fig.render = (animate) => {
+    render0(animate);
+    drawMarks();
+    tagPoints();
+    svg.classList.toggle('hide-labels', !show.labels);
+    svg.classList.toggle('show-grid', show.grid);
+    svg.classList.toggle('narrow', fig.size.w < 560);
+  };
+  svg.addEventListener('pointerleave', () => { if (pointNow) { pointNow = null; drawMarks(); refreshInfo(); } });
+  fig.set(c);
+
+  $('zoom-in').addEventListener('click', () => fig.zoom(1.4));
+  $('zoom-out').addEventListener('click', () => fig.zoom(1 / 1.4));
+  $('zoom-fit').addEventListener('click', () => { pointNow = null; fig.fit(true); refreshInfo(); });
+  $('show-labels').addEventListener('change', (e) => { show.labels = e.target.checked; fig.render(false); });
+  $('show-grid').addEventListener('change', (e) => { show.grid = e.target.checked; fig.render(false); });
+
+  // ----- tabs: the steps and the golden cuts share the panel beside the figure -----
+  const TABS = ['recipe', 'cuts'];
+  const tabEls = Object.fromEntries(TABS.map((n) => [n, $(`tab-${n}`)]));
+  let tab = 'recipe';
+  function showTab(name, { focus = false } = {}) {
+    tab = name;
+    for (const n of TABS) {
+      const on = n === name;
+      tabEls[n].setAttribute('aria-selected', String(on));
+      tabEls[n].tabIndex = on ? 0 : -1;
+      $(n).hidden = !on;
+    }
+    if (focus) tabEls[name].focus();
+  }
+  for (const n of TABS) {
+    tabEls[n].addEventListener('click', () => { showTab(n); setHash(n === 'cuts' ? (cutNow === null ? '#cuts' : `#cut-${slug(data.cuts[cutNow].id)}`) : hashFor(step)); });
+    tabEls[n].addEventListener('keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault(); e.stopPropagation(); // the step player also listens for the arrow keys
+      const i = e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : (TABS.indexOf(n) + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
+      showTab(TABS[i], { focus: true });
+    });
+  }
+
+  // ----- the step player (same ids, classes and function names as golden-angle and nine-square) -----
+  const panel = $('recipe');
+  const PLAY_MS = 3000;
+  const PLAY_LABEL = '<span aria-hidden="true">▶</span> Play';
+  const PAUSE_LABEL = '<span aria-hidden="true">❚❚</span> Pause';
+  const baseLabel = svg.getAttribute('aria-label');
+  const playing = { on: false, timer: null };
+  const hashFor = (i) => (i === null ? '#recipe' : i >= N ? '#recipe-done' : `#recipe-${i + 1}`);
+  const setHash = (h) => history.replaceState(null, '', location.pathname + location.search + h);
+
+  function stopPlay() {
+    playing.on = false;
+    clearTimeout(playing.timer);
+    const b = $('play');
+    if (b) { b.setAttribute('aria-pressed', 'false'); b.innerHTML = PLAY_LABEL; }
+  }
+  function schedule() {
+    clearTimeout(playing.timer);
+    playing.timer = setTimeout(() => { if (playing.on) goStep(step + 1, { auto: true }); }, PLAY_MS);
+  }
+  function startPlay() {
+    playing.on = true;
+    if (step === null || step >= N) goStep(0, { auto: true }); else schedule();
+    const b = $('play');
+    if (b) { b.setAttribute('aria-pressed', 'true'); b.innerHTML = PAUSE_LABEL; b.focus({ preventScroll: true }); }
+  }
+  const togglePlay = () => (playing.on ? stopPlay() : startPlay());
+
+  function showOverview(animate = false, { hash = true } = {}) {
+    stopPlay();
+    step = null;
+    fig.show(N, false, animate);
+    svg.setAttribute('aria-label', baseLabel);
+    if (hash) setHash('#recipe');
+    const golden = data.cuts.filter((ct) => (ct.ratio || 'Φ') === 'Φ').length;
+    const groups = data.groups.map((g) => ({ ...g, n: data.cuts.filter((ct) => ct.group === g.id).length })).filter((g) => g.n);
+    panel.innerHTML = `
+      <h3 id="recipe-title">${esc(data.construction.name)}</h3>
+      <dl class="stats">
+        <div><dt>Steps</dt><dd class="num">${N}</dd></div>
+        <div><dt>Golden cuts</dt><dd class="num">${golden}</dd></div>
+        ${groups.map((g) => `<div><dt>${esc(g.title)}</dt><dd class="num">${g.n}</dd></div>`).join('')}
+      </dl>
+      <p class="step-text">${esc(data.construction.overview || '')}</p>
+      <div class="step-nav"><button type="button" class="primary" id="start-steps">See steps to construct <span aria-hidden="true">→</span></button></div>
+      <button type="button" class="link" id="to-cuts">Show the golden cuts</button>`;
+    $('start-steps').addEventListener('click', () => goStep(0));
+    $('to-cuts').addEventListener('click', () => { showTab('cuts', { focus: true }); setHash('#cuts'); });
+    refreshInfo();
+  }
+
+  function goStep(i, { auto = false, focus = true, hash = true } = {}) {
+    if (!auto) stopPlay();
+    i = Math.max(0, Math.min(i, N));
+    if (tab !== 'recipe') showTab('recipe');
+    if (i === step) return;
+    const forward = step === null || i > step;
+    step = i;
+    pointNow = null;
+    if (cutNow !== null) { cutNow = null; renderCuts(); }
+    const done = i === N;
+    fig.show(done ? N : i + 1, done, forward);
+    if (hash) setHash(hashFor(i));
+    const dots = recipe.map((_, k) => `<button type="button" class="dot${k < i ? ' past' : ''}${k === i ? ' now' : ''}" data-step="${k}" aria-label="Step ${k + 1}"></button>`).join('')
+      + `<button type="button" class="dot end${done ? ' now' : ''}" data-step="${N}" aria-label="Completed"></button>`;
+    if (!done) {
+      svg.setAttribute('aria-label', `Step ${i + 1} of ${N}: ${c.steps[i].caption}`);
+      panel.innerHTML = `
+        <h3 id="recipe-title">${esc(data.construction.name)}</h3>
+        <p class="eyebrow">Step ${i + 1} of ${N}</p>
+        <p class="step-text" aria-live="polite">${esc(c.steps[i].caption)}</p>
+        <div class="dots">${dots}</div>
+        <div class="step-nav">
+          <button type="button" class="secondary" id="back" ${i === 0 ? 'disabled' : ''}><span aria-hidden="true">←</span> Back</button>
+          <button type="button" class="primary" id="next">${i === N - 1 ? 'Complete' : 'Next'} <span aria-hidden="true">→</span></button>
+          <button type="button" class="secondary play" id="play" aria-pressed="false">${PLAY_LABEL}</button>
+        </div>
+        <button type="button" class="link" id="exit">Show the finished figure</button>
+        <p class="hint">Tip: use the ← → keys; P plays or pauses; Esc shows the finished figure.</p>`;
+      $('next').addEventListener('click', () => goStep(i + 1));
+      $('back').addEventListener('click', () => goStep(i - 1));
+      $('exit').addEventListener('click', () => showOverview());
+      $('play').addEventListener('click', togglePlay);
+      if (playing.on) { const b = $('play'); b.setAttribute('aria-pressed', 'true'); b.innerHTML = PAUSE_LABEL; schedule(); if (focus) b.focus({ preventScroll: true }); }
+      else if (focus) $('next').focus({ preventScroll: true });
+    } else {
+      stopPlay();
+      svg.setAttribute('aria-label', `${baseLabel}: completed.`);
+      panel.innerHTML = `
+        <h3 id="recipe-title">${esc(data.construction.name)}</h3>
+        <p class="completed" aria-live="polite"><span class="check" aria-hidden="true">✓</span> Completed</p>
+        <p class="step-text">${esc(data.construction.completed || '')}</p>
+        <div class="dots">${dots}</div>
+        <div class="step-nav">
+          <button type="button" class="secondary" id="back"><span aria-hidden="true">←</span> Back</button>
+          <button type="button" class="secondary" id="replay">Replay</button>
+          <button type="button" class="primary" id="done">Done</button>
+          <button type="button" class="secondary play" id="play" aria-pressed="false">${PLAY_LABEL}</button>
+        </div>`;
+      $('play').addEventListener('click', () => { step = null; startPlay(); });
+      $('back').addEventListener('click', () => goStep(N - 1));
+      $('replay').addEventListener('click', () => { step = null; goStep(0); });
+      $('done').addEventListener('click', () => showOverview());
+      if (focus) $('done').focus({ preventScroll: true });
+    }
+    panel.querySelectorAll('.dots .dot').forEach((b) => b.addEventListener('click', () => goStep(Number(b.dataset.step))));
+    refreshInfo();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea, select')) return;
+    if (e.key === 'Escape') {
+      if (step !== null && tab === 'recipe') { showOverview(); return; }
+      if (cutNow !== null) { selectCut(null); return; }
+      if (pointNow) { pointNow = null; drawMarks(); refreshInfo(); }
+      return;
+    }
+    if (step === null || tab !== 'recipe') return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); goStep(step + 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(step - 1); }
+    if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('button, a, label')) {
+      e.preventDefault();
+      if (step >= N) step = null;
+      togglePlay();
+    }
+  });
+
+  // ----- golden cuts: pick a row, see the cut on the figure and the ratio worked out -----
+  const cutsBox = $('cuts-body');
+  const facts = data.cuts.map((ct) => cutFacts(data, pts, ct));
+  const exactOf = (s) => (s.exact ? `${esc(s.exact)} ≈ ${dec(s.value)}` : `≈ ${dec(s.value)}`);
+  function cutDetail(k) {
+    const ct = data.cuts[k];
+    const f = facts[k];
+    const gap = f.gap === 0 ? '0' : fmtSci(f.gap, 2);
+    const arcs = f.kind === 'chords'
+      ? `<dt>Arcs</dt><dd class="num">arc ${esc(f.long.name)} = ${dec(f.arcLong, 2)}°, arc ${esc(f.short.name)} = ${dec(f.arcShort, 2)}°, ratio ${dec(f.arcLong / f.arcShort, 3)}: not golden.</dd>` : '';
+    return `
+      <h3 id="cut-title">${esc(ct.id)}</h3>
+      <p class="cut-statement num">${esc(f.long.name)} ÷ ${esc(f.short.name)} = ${esc(f.target)}</p>
+      <dl class="cut-facts">
+        <dt>Where</dt><dd>${f.kind === 'chords' ? `${esc(ct.at)} on the circle, between ${esc(ct.from)} and ${esc(ct.to)}` : `${esc(ct.at)} cuts ${esc(f.whole.name)}`}.</dd>
+        <dt>Long</dt><dd class="num">${esc(f.long.name)} = ${exactOf(f.long)}</dd>
+        <dt>Short</dt><dd class="num">${esc(f.short.name)} = ${exactOf(f.short)}</dd>
+        ${f.kind === 'chords' ? '' : `<dt>Whole</dt><dd class="num">${esc(f.whole.name)} = ${exactOf(f.whole)}</dd>`}
+        ${arcs}
+        <dt>Exactly</dt><dd class="num">${esc(ct.work)}</dd>
+        <dt>Computed</dt><dd class="num">${esc(f.long.name)} ÷ ${esc(f.short.name)} = ${dec12(f.ratio)}<br>${esc(f.target)} = ${dec12(f.targetValue)}<br><span class="muted">gap ${gap}, computer rounding</span></dd>
+        ${ct.was ? `<dt>Source row</dt><dd>${esc(ct.was)} <span class="muted">(goldennumber.net letters)</span></dd>` : ''}
+      </dl>
+      ${ct.note ? `<p class="cut-note">${esc(ct.note)}</p>` : ''}`;
+  }
+  function renderCuts() {
+    const rows = (g) => data.cuts.map((ct, k) => (ct.group !== g.id ? '' : `
+      <li><button type="button" class="cut-row" data-cut="${k}" aria-pressed="${k === cutNow}">
+        <span class="cut-name">${esc(ct.id)}</span><span class="cut-eq num">${esc(facts[k].long.name)} ÷ ${esc(facts[k].short.name)} = ${esc(facts[k].target)}</span>
+      </button></li>`)).join('');
+    cutsBox.innerHTML = `
+      <div id="cut-detail" class="cut-detail" aria-live="polite">${cutNow === null
+        ? '<p class="muted">Pick a row. Its segment and cut point light up on the figure (long part solid, short part dashed), with the exact lengths and the ratio worked out here.</p>'
+        : cutDetail(cutNow)}</div>
+      ${cutNow === null ? '' : '<button type="button" class="link" id="cut-clear">Clear the highlight</button>'}
+      ${data.groups.map((g) => `
+        <h4 class="cut-group">${esc(g.title)}</h4>
+        ${g.intro ? `<p class="cut-group-intro muted small">${esc(g.intro)}</p>` : ''}
+        <ul class="cut-list">${rows(g)}</ul>`).join('')}`;
+    cutsBox.querySelectorAll('.cut-row').forEach((b) => b.addEventListener('click', () => selectCut(Number(b.dataset.cut))));
+    $('cut-clear')?.addEventListener('click', () => selectCut(null));
+  }
+  function showLit() { // keep the figure in view after a row is picked
+    const r = svg.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) svg.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function selectCut(k, { hash = true } = {}) {
+    k = k === cutNow ? null : k;
+    if (k !== null && step !== null) showOverview(false, { hash: false }); // cuts are shown on the finished figure
+    cutNow = k;
+    pointNow = null;
+    showTab('cuts');
+    if (hash) setHash(k === null ? '#cuts' : `#cut-${slug(data.cuts[k].id)}`);
+    drawMarks(); refreshInfo(); renderCuts();
+    if (k !== null) {
+      showLit();
+      cutsBox.querySelector(`.cut-row[data-cut="${k}"]`)?.focus({ preventScroll: true });
+    }
+  }
+  renderCuts();
+
+  // Points table: a row lights its point on the finished figure.
+  $('points-body').addEventListener('click', (e) => {
+    const row = e.target.closest('tr[data-point]');
+    if (!row) return;
+    if (step !== null) showOverview(false);
+    pointNow = row.dataset.point; drawMarks(); refreshInfo();
+    $('explorer').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+
+  // #recipe-4 is step 4; #recipe-done is Completed; #recipe the finished figure; #cuts the cuts tab;
+  // #cut-f-on-ej lights one cut.
+  function fromHash(initial) {
+    const m = /^#cut-([a-z0-9-]+)$/.exec(location.hash.toLowerCase());
+    if (m) {
+      const k = data.cuts.findIndex((ct) => slug(ct.id) === m[1]);
+      if (k >= 0) { if (k !== cutNow) selectCut(k, { hash: false }); $('explorer').scrollIntoView({ block: 'start' }); return; }
+    }
+    if (location.hash === '#cuts') { showTab('cuts'); if (!initial) $('explorer').scrollIntoView({ block: 'start' }); return; }
+    const r = /^#recipe-(\d+|done)$/.exec(location.hash);
+    if (r) {
+      const i = r[1] === 'done' ? N : Number(r[1]) - 1;
+      if (i >= 0 && i <= N) { goStep(i, { focus: false, hash: false }); if (!initial) panel.scrollIntoView({ block: 'nearest' }); return; }
+    }
+    if (!initial && location.hash === '#recipe') { showTab('recipe'); if (step !== null) showOverview(false, { hash: false }); }
+  }
+  window.addEventListener('hashchange', () => fromHash(false));
+  showOverview(false, { hash: false });
+  fromHash(true);
+  void segment; void TARGETS;
+}
+
+main().catch((err) => {
+  console.error(err);
+  fail(`This page could not load its figure: ${err.message}`);
+});
