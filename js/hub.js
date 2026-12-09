@@ -1,5 +1,5 @@
 // The Golden Section hub: one card per page in data/pages.json, each with a drawing of its finished
-// figure built from the page's own figure.json, then the sister pages. Adding a page is a data change only.
+// figure built from the page's own figure.json, then the sibling pages. Adding a page is a data change only.
 
 import { buildConstruction } from './geometry.js';
 import { initCalipers } from './calipers.js';
@@ -62,7 +62,7 @@ async function main() {
   $('sister-cards').innerHTML = (hub.sisters || []).map((s) => `
     <li class="page-card">
       <div class="card-body">
-        <span class="card-tag">Sister page ↗</span>
+        <span class="card-tag">Sibling page ↗</span>
         <h3><a href="${esc(s.url)}">${esc(s.title)}</a></h3>
         <p>${esc(s.summary)}</p>
       </div>

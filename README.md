@@ -10,7 +10,7 @@ Live (once GitHub Pages is on): https://sacred-geometry.github.io/golden-section
 | --- | --- |
 | [The golden midline: a triangle in a circle](https://sacred-geometry.github.io/golden-section/triangle/) | George Odom's midline and Hans J. Dettmer's figure: an equilateral triangle in a circle, ten golden cuts, and one corrected claim from the source. |
 
-Sister pages: [Golden Angle](https://sacred-geometry.github.io/golden-angle/) · [A Golden Ruler: nine squares, one circle](https://sacred-geometry.github.io/nine-square/).
+Sibling pages: [Golden Angle](https://sacred-geometry.github.io/golden-angle/) · [A Golden Ruler: nine squares, one circle](https://sacred-geometry.github.io/nine-square/).
 
 ## How it works
 

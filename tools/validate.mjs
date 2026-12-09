@@ -128,7 +128,7 @@ for (const page of hub?.pages || []) {
 if (hub) {
   const ids = (hub.pages || []).map((p) => p.id);
   if (new Set(ids).size !== ids.length) problems.push('data/pages.json: two pages share an id.');
-  for (const s of hub.sisters || []) if (!/^https:\/\//.test(s.url || '')) problems.push(`data/pages.json, sister "${s.title}": use an https:// link.`);
+  for (const s of hub.sisters || []) if (!/^https:\/\//.test(s.url || '')) problems.push(`data/pages.json, sibling "${s.title}": use an https:// link.`);
 }
 void exactValue; // the engine's reader is exercised through evalExact
 
