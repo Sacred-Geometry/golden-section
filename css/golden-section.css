@@ -168,7 +168,7 @@ main > section.phi + section { border-top: 0; }
 .hub-logo .logo-tri { fill: none; stroke: var(--ink-soft); stroke-width: 2.2; stroke-linejoin: round; }
 .hub-logo .logo-mid { fill: none; stroke: var(--part-a); stroke-width: 3; stroke-linecap: round; }
 .hub-logo .logo-dot { fill: var(--surface); stroke: var(--ink); stroke-width: 1.8; }
-.hub-logo .logo-dot.gold { fill: var(--gold); stroke: var(--surface); }
+.hub-logo .logo-dot.violet { fill: var(--violet); stroke: var(--surface); }
 @media (prefers-reduced-motion: no-preference) {
   .hub-logo .logo-circle, .hub-logo .logo-tri { stroke-dasharray: 1; stroke-dashoffset: 1; animation: thumb-draw 1.4s 0.1s cubic-bezier(0.5, 0, 0.2, 1) forwards; }
   .hub-logo .logo-mid, .hub-logo .logo-dot { animation: thumb-fade 0.8s 1.1s ease both; }
