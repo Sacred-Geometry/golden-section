@@ -28,6 +28,8 @@ Part of the Sacred Geometry pages with [Golden Angle](https://github.com/Sacred-
 - A page that opens with a quick hero animation gets a "↻ Replay" button for it (golden-angle's seed pattern, this hub's logo, each page's title figure); a new page inherits it from the shell.
 - The Φ and φ box opens by saying that phi is the 21st letter of the Greek alphabet; keep that line in every copy of the box.
 - Verify every golden section before showing it; correct or drop a claim that doesn't hold, and say so on the page (the triangle page's arc row is the example).
+- **↻ Replay.** Any page with a landing hero animation or quick opening display gets a `↻ Replay` button beside it, like Golden Angle's seed pattern (`#seeds-replay` in golden-angle: cancel and play each of the element's `getAnimations({subtree: true})`; hide the button where `getAnimations` is missing or reduced motion is set). Future pages include it from their first build.
+- **Fonts.** System font stacks only (`--serif`, `--sans` in `css/style.css`). No Google Fonts or other third-party font, script or tracking requests.
 
 ## Ground rules
 
