@@ -26,6 +26,8 @@ Part of the Sacred Geometry pages with [Golden Angle](https://github.com/Sacred-
 - Links that leave the page open in a new tab (`target="_blank" rel="noopener"`); in-page anchors don't. The page scripts set this on every `http` link.
 - No absolute claims ("no gaps", "never"). Outside sources are reported as the source's claim, not settled fact. Credit the people a source names (e.g. George Odom, Hans J. Dettmer) as that source reports them.
 - Verify every golden section before showing it; correct or drop a claim that doesn't hold, and say so on the page (the triangle page's arc row is the example).
+- **↻ Replay.** Any page with a landing hero animation or quick opening display gets a `↻ Replay` button beside it, like Golden Angle's seed pattern (`#seeds-replay` in golden-angle: cancel and play each of the element's `getAnimations({subtree: true})`; hide the button where `getAnimations` is missing or reduced motion is set). Future pages include it from their first build.
+- **Fonts.** System font stacks only (`--serif`, `--sans` in `css/style.css`). No Google Fonts or other third-party font, script or tracking requests.
 
 ## Ground rules
 
