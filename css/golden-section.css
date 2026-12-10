@@ -58,8 +58,16 @@
 .hero-thumb { width: clamp(150px, 24vw, 280px); aspect-ratio: 1; display: block; overflow: visible; }
 @media (max-width: 620px) {
   .page-hero { grid-template-columns: 1fr; }
-  .hero-thumb { order: -1; width: 140px; }
+  .page-hero .hero-art { order: -1; }
+  .hero-thumb { width: 140px; }
 }
+
+/* ---------- hero drawing with its Replay button ---------- */
+.hero-art { display: grid; justify-items: center; gap: 0.6rem; }
+.hero-replay { font: 600 0.85rem var(--sans); color: var(--ink-soft); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.3rem 0.95rem; min-height: 36px; cursor: pointer; }
+.hero-replay:hover { border-color: var(--gold); color: var(--ink); }
+.hero-replay:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.hero-replay[hidden] { display: none; }
 
 /* ---------- Φ and φ box above the figure (collapsed until opened) ---------- */
 .phi { padding-block: clamp(1rem, 2.4vw, 1.6rem) 0; }
@@ -175,7 +183,8 @@ main > section.phi + section { border-top: 0; }
 }
 @media (max-width: 620px) {
   .hub-hero { grid-template-columns: 1fr; }
-  .hub-logo { order: -1; width: 130px; }
+  .hub-hero .hero-art { order: -1; }
+  .hub-logo { width: 130px; }
 }
 .page-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.1rem; }
 .page-card { position: relative; display: grid; grid-template-rows: auto 1fr; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; transition: border-color 0.15s, transform 0.15s; }

@@ -4,6 +4,7 @@
 import { buildConstruction } from './geometry.js';
 import { initCalipers } from './calipers.js';
 import { drawThumb } from './thumb.js';
+import { initReplay } from './replay.js';
 
 const $ = (id) => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
@@ -27,6 +28,7 @@ for (const a of document.querySelectorAll('a[href="#phi"]')) a.addEventListener(
 window.addEventListener('hashchange', () => { if (location.hash === '#phi') setPhi(true); });
 if (location.hash === '#phi') setPhi(true);
 initCalipers($('calipers'), $('calipers-open'), $('calipers-readout'));
+initReplay();
 
 async function main() {
   const res = await fetch('data/pages.json');
