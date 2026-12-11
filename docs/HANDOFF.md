@@ -13,7 +13,7 @@ New optional, data-driven page features (documented in CONTRIBUTING.md): `layers
 - Point labels near the spiral's eye (O, A, B, C) crowd once the figure zooms out; zoom separates them.
 - On the spiral page the golden arcs lie on the Fibonacci ones from about turn 5, so the blue reads olive; that is the point, but a reader may want a "Fibonacci only" switch.
 - P (play) is ignored while focus is on a player button (same on every page).
-- No export row yet (S6). Shared engine files are copies of golden-angle `main` after its PR 29.
+- No export row yet (S6). Shared engine files are copies of golden-angle `main` (AGENTS.md names the PR they were copied after).
 
 ## Next
 S4 turn on Pages (owner) if not yet done; S7 next construction (ledger D1, default pentagon and pentagram).
