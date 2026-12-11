@@ -1,9 +1,14 @@
 // Draws a built construction into an <svg> on a coordinate grid.
 // Math coordinates have y pointing up; the screen has y pointing down.
 
-import { fmtNum, minus } from './geometry.js';
+import { fmtNum, minus, finaleCircles, GOLDEN_ANGLE } from './geometry.js';
 
 const NS = 'http://www.w3.org/2000/svg';
+// Closing circles: one full turn of the pen takes this long; the next circle starts when the pen has turned G.
+const FINALE_TURN_S = 2.4;
+const FINALE_ZOOM_MS = 700;
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const LABEL_OFFSETS = {
   n: [0, -1], ne: [1, -1], e: [1, 0], se: [1, 1],
   s: [0, 1], sw: [-1, 1], w: [-1, 0], nw: [-1, -1],
@@ -51,6 +56,10 @@ export class Figure {
     this.userMoved = false;
     this.math = false; // true: mirrored so the angle runs counterclockwise from +x
     this.tri = false; // true: triangular (hexagonal) background grid instead of the square one
+    this.finale = []; // circles finished after the last step (finaleCircles in geometry.js)
+    this.finaleOn = false; // shown now: the step player's Completed card
+    this.finaleZooming = false; // while the view eases out to fit them, before they are drawn
+    this.tween = 0;
 
     this.layers = {};
     for (const name of ['grid', 'axes', 'shapes', 'angle', 'points']) {
@@ -74,6 +83,7 @@ export class Figure {
   /** Math convention: reflect in the line y = x, so the angle reads counterclockwise from +x. */
   setMath(on) {
     if (this.math === !!on) return;
+    this.stopTween();
     this.math = !!on;
     this.userMoved = false;
     this.fit(false);
@@ -93,16 +103,61 @@ export class Figure {
 
   /** Show a construction. */
   set(c) {
+    this.stopTween();
     this.c = c;
+    try { this.finale = finaleCircles(c); } catch { this.finale = []; } // the validator reports bad data
+    this.finaleOn = false;
     this.userMoved = false;
     this.fit(false);
   }
 
-  /** Show steps [0, count) ; completed adds the measured angle. */
-  show(count, completed, animate = true) {
+  /**
+   * Show steps [0, count); completed adds the measured angle. With `finale` (the step player's Completed card)
+   * the view zooms out to fit, then the remaining circles are drawn one after another.
+   */
+  show(count, completed, animate = true, { finale = false } = {}) {
+    this.stopTween();
+    const was = this.finaleOn;
     this.shown = count;
     this.completed = completed;
+    this.finaleOn = !!(finale && completed && this.finale.length);
+    if (this.finaleOn && !was) {
+      const target = this.fitView();
+      if (animate && !reducedMotion()) { this.zoomTo(target, () => this.render(true)); return; }
+      this.view = target;
+      this.userMoved = false;
+    } else if (was && !this.finaleOn && !this.userMoved) {
+      this.view = this.fitView(); // back to the drawing's own frame
+    }
     this.render(animate);
+  }
+
+  stopTween() {
+    if (this.tween) cancelAnimationFrame(this.tween);
+    this.tween = 0;
+    this.finaleZooming = false;
+  }
+
+  /** Ease the view to `target` (cx, cy, scale), then call `done`. Nothing new is drawn on the way. */
+  zoomTo(target, done) {
+    const from = { ...this.view };
+    const t0 = performance.now();
+    this.finaleZooming = true;
+    this.userMoved = false;
+    const frame = (now) => {
+      const u = Math.min(1, (now - t0) / FINALE_ZOOM_MS);
+      const e = u < 0.5 ? 2 * u * u : 1 - ((-2 * u + 2) ** 2) / 2; // ease in and out
+      this.view = {
+        cx: from.cx + (target.cx - from.cx) * e,
+        cy: from.cy + (target.cy - from.cy) * e,
+        scale: from.scale * (target.scale / from.scale) ** e,
+      };
+      if (u < 1) { this.render(false); this.tween = requestAnimationFrame(frame); return; }
+      this.tween = 0;
+      this.finaleZooming = false;
+      done();
+    };
+    this.tween = requestAnimationFrame(frame);
   }
 
   // ---------- view ----------
@@ -137,25 +192,34 @@ export class Figure {
         } else { add(o.cx - o.r, o.cy - o.r); add(o.cx + o.r, o.cy + o.r); }
       }
     }
+    if (this.finaleOn) for (const f of this.finale) { add(f.cx - f.r, f.cy - f.r); add(f.cx + f.r, f.cy + f.r); }
     const { F, T } = this.resultRays();
     add(F.x, F.y); add(T.x, T.y);
     return b;
   }
 
-  fit(animate = false) {
+  /** The view that fits everything shown. */
+  fitView() {
     const b = this.bounds();
     const bw = Math.max(b.x1 - b.x0, 1);
     const bh = Math.max(b.y1 - b.y0, 1);
     const pad = 46; // px, room for labels
     const scale = Math.min((this.size.w - 2 * pad) / bw, (this.size.h - 2 * pad) / bh);
-    this.view = { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, scale: Math.max(scale, 0.05) };
+    return { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, scale: Math.max(scale, 0.002) };
+  }
+
+  fit(animate = false) {
+    const zooming = this.finaleZooming;
+    this.stopTween();
+    this.view = this.fitView();
     this.userMoved = false;
-    this.render(animate);
+    this.render(animate || zooming);
   }
 
   zoom(factor, px = this.size.w / 2, py = this.size.h / 2) {
+    if (this.finaleZooming) { this.stopTween(); this.view = this.fitView(); }
     const before = this.fromScreen(px, py);
-    this.view.scale = Math.min(Math.max(this.view.scale * factor, 0.02), 1e6);
+    this.view.scale = Math.min(Math.max(this.view.scale * factor, 0.002), 1e6);
     const after = this.fromScreen(px, py);
     this.view.cx += before.x - after.x;
     this.view.cy += before.y - after.y;
@@ -167,6 +231,7 @@ export class Figure {
     let drag = null;
     this.svg.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch') return; // let touch scroll the page
+      if (this.finaleZooming) { this.stopTween(); this.view = this.fitView(); this.render(false); }
       drag = { x: e.clientX, y: e.clientY, cx: this.view.cx, cy: this.view.cy };
       this.svg.setPointerCapture(e.pointerId);
       this.svg.classList.add('is-dragging');
@@ -215,7 +280,46 @@ export class Figure {
       else this.drawShape(o, cls);
     }
     this.drawPoint(this.c.objects.get('O'), 'shape style-main origin');
-    if (this.completed) this.drawAngle(animate);
+    if (this.finaleOn && !this.finaleZooming) this.drawFinale(animate);
+    if (this.completed && !this.finaleZooming) this.drawAngle(animate);
+  }
+
+  /**
+   * The finale: each remaining circle drawn by a compass, one after another. The pen turns at a steady pace,
+   * and the next circle starts when the pen has turned the golden angle (or when it ends, if that is sooner).
+   */
+  drawFinale(animate) {
+    const play = animate && !reducedMotion();
+    const G = (GOLDEN_ANGLE * Math.PI) / 180;
+    let delay = 0.25; // s, after the angle starts to draw
+    for (const f of this.finale) {
+      const [cx, cy] = this.px(f.cx, f.cy);
+      const r = f.r * this.view.scale;
+      const ccw = f.sweep > 0;
+      const flag = ccw === this.math ? 1 : 0; // SVG sweep flag on screen (the math view is reflected)
+      const n = Math.ceil(Math.abs(f.sweep) / (Math.PI * 0.75));
+      const at = (k) => { const t = f.start + (f.sweep * k) / n; return this.px(f.cx + f.r * Math.cos(t), f.cy + f.r * Math.sin(t)); };
+      const [x0, y0] = at(0);
+      let d = `M${x0} ${y0}`;
+      for (let k = 1; k <= n; k++) { const [x, y] = at(k); d += `A${r} ${r} 0 0 ${flag} ${x} ${y}`; }
+      const dur = (FINALE_TURN_S * Math.abs(f.sweep)) / (2 * Math.PI);
+      const path = el('path', { d, class: `shape style-${f.style} finale${play ? ' play' : ''}`, pathLength: 1 }, this.layers.shapes);
+      if (play) {
+        path.style.setProperty('--d', `${delay.toFixed(3)}s`);
+        path.style.setProperty('--t', `${dur.toFixed(3)}s`);
+        const g = el('g', { class: 'compass finale-compass play' }, this.layers.points);
+        g.style.setProperty('--d', `${delay.toFixed(3)}s`);
+        g.style.setProperty('--t', `${dur.toFixed(3)}s`);
+        el('circle', { cx, cy, r: 6, class: 'compass-needle' }, g);
+        const leg = el('g', { class: 'compass-leg' }, g);
+        const screenTurn = (ccw ? -1 : 1) * (this.math ? -1 : 1); // CSS rotate turns clockwise on screen
+        leg.style.setProperty('--sweep', `${(screenTurn * Math.abs(f.sweep) * 180) / Math.PI}deg`);
+        leg.style.transformOrigin = `${cx}px ${cy}px`;
+        el('line', { x1: cx, y1: cy, x2: x0, y2: y0 }, leg);
+        el('circle', { cx: x0, cy: y0, r: 3.5, class: 'compass-pencil' }, leg);
+      }
+      delay += (FINALE_TURN_S * Math.min(Math.abs(f.sweep), G)) / (2 * Math.PI);
+    }
   }
 
   drawGrid() {
