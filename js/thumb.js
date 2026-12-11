@@ -25,9 +25,10 @@ function boundsOf(c) {
 
 /**
  * Draw construction `c` into `svg`. Options: pad (share of the size, default 0.06), points (true draws
- * the dots), labels (true adds the letters), className (added to every shape: "thumb-shape style-…").
+ * the dots), labels (true adds the letters), clockwise (arcs drawn clockwise, so their draw-in follows a figure
+ * that turns that way, e.g. the spiral page's "arcsClockwise").
  */
-export function drawThumb(svg, c, { pad = 0.06, points = true, labels = false } = {}) {
+export function drawThumb(svg, c, { pad = 0.06, points = true, labels = false, clockwise = false } = {}) {
   svg.replaceChildren();
   const b = boundsOf(c);
   const w = b.x1 - b.x0;
@@ -48,7 +49,9 @@ export function drawThumb(svg, c, { pad = 0.06, points = true, labels = false } 
         const a1 = o.arcMid + o.arcSweep / 2;
         const [x0, y0] = [o.cx + o.r * Math.cos(a0), o.cy + o.r * Math.sin(a0)];
         const [x1, y1] = [o.cx + o.r * Math.cos(a1), o.cy + o.r * Math.sin(a1)];
-        el('path', { d: `M${x0} ${-y0}A${o.r} ${o.r} 0 ${o.arcSweep > Math.PI ? 1 : 0} 0 ${x1} ${-y1}`, class: cls(o), 'vector-effect': 'non-scaling-stroke', pathLength: 1 }, g);
+        const large = o.arcSweep > Math.PI ? 1 : 0;
+        const d = clockwise ? `M${x1} ${-y1}A${o.r} ${o.r} 0 ${large} 1 ${x0} ${-y0}` : `M${x0} ${-y0}A${o.r} ${o.r} 0 ${large} 0 ${x1} ${-y1}`;
+        el('path', { d, class: cls(o), 'vector-effect': 'non-scaling-stroke', pathLength: 1 }, g);
       } else {
         el('circle', { cx: o.cx, cy: -o.cy, r: o.r, class: cls(o), 'vector-effect': 'non-scaling-stroke', pathLength: 1 }, g);
       }

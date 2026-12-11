@@ -1,13 +1,13 @@
 # Handoff · golden-section
 
-Updated 11 Dec 2026, after S12 (the spiral page, built in the project thread).
+Updated 11 Dec 2026, after S12 (the spiral page, built in the project thread; PR 4, then turned clockwise at Duke's request).
 
 ## State
 One repo for every new golden-ratio page. `index.html` is the hub: a card per page from `data/pages.json`, each drawn from that page's own `figure.json`, plus the sibling sites and the Φ and φ box. Two pages:
 - `triangle/`: Odom's midline and Dettmer's figure, 12 steps, ten golden cuts and six powers of Φ, each checked exactly.
-- `spiral/` (new, S12): the Fibonacci spiral (squares 1…21) and the golden spiral from the same first square, 8 steps that zoom out as the spiral grows. The golden spiral drawn is the one the Fibonacci corners approach: squares Φⁿ/√5, eye B = (1/5, 3/5). Beside each step and in "How close, turn by turn": the rectangle ratio Fₙ₊₁ ÷ Fₙ against Φ (gap (−φ)ⁿ/Fₙ) and the turn radius Fₙ against Φⁿ/√5 (gap −(−φ)ⁿ/√5), as tables and zig-zag charts. A switch shows the golden spiral that shares the first square itself, which runs away (explained under What was checked).
+- `spiral/` (new, S12): the Fibonacci spiral (squares 1…21) and the golden spiral from the same first square, 8 steps that zoom out as the spiral grows, turning clockwise. The golden spiral drawn is the one the Fibonacci corners approach: squares Φⁿ/√5, eye B = (−1/5, 3/5). Beside each step and in "How close, turn by turn": the rectangle ratio Fₙ₊₁ ÷ Fₙ against Φ (gap (−φ)ⁿ/Fₙ) and the turn radius Fₙ against Φⁿ/√5 (gap −(−φ)ⁿ/√5), as tables and zig-zag charts. A switch shows the golden spiral that shares the first square itself, which runs away (explained under What was checked).
 
-New optional, data-driven page features (documented in CONTRIBUTING.md): `layers`, `construction.fitShown`, `compassStyles`, `stats`, `compare` (js/compare.js). The validator checks every compare row exactly.
+New optional, data-driven page features (documented in CONTRIBUTING.md): `layers`, `construction.fitShown`, `arcsClockwise`, `compassStyles`, `stats`, `compare` (js/compare.js). The validator checks every compare row exactly.
 
 ## Known problems
 - Point labels near the spiral's eye (O, A, B, C) crowd once the figure zooms out; zoom separates them.
