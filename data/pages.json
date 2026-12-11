@@ -5,7 +5,7 @@
       "id": "triangle",
       "path": "triangle/",
       "title": "The golden midline: a triangle in a circle",
-      "summary": "An equilateral triangle in a circle. Each of two midpoints cuts the line from the other one to the circle in the golden ratio, and five more straight lines find eight more golden cuts.",
+      "summary": "An equilateral triangle in a circle. Each of two midpoints cuts the line from the other one to the circle in the golden ratio, and five more straight lines find several more golden cuts.",
       "source": "George Odom (1983); Hans J. Dettmer, via goldennumber.net",
       "status": "live",
       "added": "2026-12-07"
