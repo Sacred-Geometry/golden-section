@@ -193,6 +193,36 @@ export function scaleEntry(entry) {
 
 
 /**
+ * Other ways to draw the same construction, from the entry's optional "alternatives" list.
+ * The entry's own "method" names its main drawing; each alternative has its own "method" name, "steps" and
+ * "result" (its points have their own names) and may replace any other field (formula, summary, grid, tools,
+ * credit, notes, expected, scaled). What it leaves out is the entry's. Every method must draw the same angle;
+ * a way of drawing a different angle is a different construction. Returns one complete entry per alternative
+ * ([] when the entry has none), each ready for buildConstruction().
+ */
+export function alternativeEntries(entry) {
+  const alts = entry && entry.alternatives;
+  if (alts === undefined) return [];
+  const id = entry.id;
+  if (!Array.isArray(alts) || alts.length === 0) throw new ConstructionError(`Construction "${id}": "alternatives" must be a list with at least one item.`);
+  if (typeof entry.method !== 'string' || !entry.method.trim()) throw new ConstructionError(`Construction "${id}": "method" (the name of its main drawing) is needed when there are "alternatives".`);
+  const { alternatives, scaled, method, ...base } = entry; // the ×10 drawing belongs to the main drawing only
+  const names = new Set([method]);
+  return alts.map((a, i) => {
+    const ctx = `Construction "${id}", alternative ${i + 1}`;
+    if (!a || typeof a !== 'object') throw new ConstructionError(`${ctx}: is not an object.`);
+    if (typeof a.method !== 'string' || !a.method.trim()) throw new ConstructionError(`${ctx}: needs a "method" name.`);
+    if (names.has(a.method)) throw new ConstructionError(`${ctx}: the method name "${a.method}" is already used.`);
+    names.add(a.method);
+    if (!Array.isArray(a.steps) || a.steps.length === 0) throw new ConstructionError(`${ctx} ("${a.method}") has no "steps".`);
+    if (!a.result) throw new ConstructionError(`${ctx} ("${a.method}") needs its own "result".`);
+    if (a.alternatives !== undefined) throw new ConstructionError(`${ctx} ("${a.method}") cannot have "alternatives" of its own.`);
+    return { ...base, ...a };
+  });
+}
+
+
+/**
  * Build one construction from its JSON entry.
  * Returns { ...entry, steps: [{ text, caption, elements }], objects, result }.
  * Throws ConstructionError with a readable message if the data is wrong.
@@ -330,6 +360,51 @@ export function buildConstruction(entry) {
   return { ...entry, steps, objects, result };
 }
 
+/**
+ * The circles drawn after the last step, once the figure is complete, from the entry's optional "finale":
+ *   left out    every arc of the drawing (not hidden) is drawn on round to a full circle, in drawing order;
+ *   false       none;
+ *   { "complete": ["κ", …], "closingCircle": true }
+ *               "complete" names the arcs to finish, in order ([] for none; left out = every arc), and
+ *               "closingCircle" adds, last, a circle centred on the angle's vertex through its end point,
+ *               drawn clockwise from the first ray as the angle is measured, so it passes the end at G.
+ * Takes a built construction. Returns [{ id, cx, cy, r, start, sweep, style, closing }] in drawing units:
+ * `start` in radians (math convention), `sweep` signed (+ counterclockwise). Throws on bad data.
+ */
+export function finaleCircles(c) {
+  const spec = c.finale;
+  if (spec === false) return [];
+  const ctx = `Construction "${c.id}", finale`;
+  if (spec !== undefined && (spec === null || typeof spec !== 'object' || Array.isArray(spec))) {
+    throw new ConstructionError(`${ctx}: must be false or an object such as {"complete": ["κ"], "closingCircle": true}.`);
+  }
+  const arcs = [...c.objects.values()].filter((o) => o.kind === 'circle' && o.arcMid !== undefined && o.style !== 'hidden');
+  let ids = arcs.map((o) => o.id);
+  if (spec && spec.complete !== undefined) {
+    if (!Array.isArray(spec.complete)) throw new ConstructionError(`${ctx}: "complete" must be a list of arc names.`);
+    for (const id of spec.complete) {
+      const o = c.objects.get(id);
+      if (!o || o.kind !== 'circle') throw new ConstructionError(`${ctx}: "${id}" is not a circle of this drawing.`);
+      if (o.arcMid === undefined) throw new ConstructionError(`${ctx}: "${id}" is already a full circle; "complete" lists arcs.`);
+      if (o.style === 'hidden') throw new ConstructionError(`${ctx}: "${id}" is hidden.`);
+    }
+    ids = spec.complete;
+  }
+  if (spec && spec.closingCircle !== undefined && typeof spec.closingCircle !== 'boolean') {
+    throw new ConstructionError(`${ctx}: "closingCircle" must be true or false.`);
+  }
+  const out = ids.map((id) => {
+    const o = c.objects.get(id);
+    // Carry on from the arc's end, counterclockwise as it was drawn, round to its start.
+    return { id, cx: o.cx, cy: o.cy, r: o.r, start: o.arcMid + o.arcSweep / 2, sweep: 2 * Math.PI - o.arcSweep, style: o.style, closing: false };
+  }).filter((f) => f.sweep > 1e-9);
+  if (spec && spec.closingCircle) {
+    const { vertex: V, from: F, to: T } = c.result;
+    out.push({ id: 'closing', cx: V.x, cy: V.y, r: dist(V, T), start: Math.atan2(F.y - V.y, F.x - V.x), sweep: -2 * Math.PI, style: 'closing', closing: true });
+  }
+  return out;
+}
+
 function measure(entry, objects, pointRef) {
   const r = entry.result || {};
   const ctx = `Construction "${entry.id}", result`;
@@ -349,7 +424,9 @@ function measure(entry, objects, pointRef) {
     angle,
     error,
     errorArcsec: error * 3600,
-    // Aim along the drawn ray instead of the true one: how far until you are 1 mm off?
+    // Aim along the drawn ray instead of the true one: the distance d along the true ray at which the
+    // drawn ray's point is 1 mm (0.001 m) to the side of it, d·tan(error) = 0.001. Measured along the true
+    // ray, not along the drawn one (that would use sin); the two differ by about error²/2.
     oneMillimetreAt: rad > 0 ? 0.001 / Math.tan(rad) : Infinity,
   };
 }
