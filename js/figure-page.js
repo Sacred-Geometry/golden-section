@@ -10,6 +10,7 @@ import { initCalipers } from './calipers.js';
 import { drawThumb } from './thumb.js';
 import { initReplay } from './replay.js';
 import { pointMap, cutFacts, compareFacts, applyLayers, mirrorFigure, segment, slug, TARGETS } from './figure-data.js';
+import { svgDocument, geogebraCommands, geogebraScript } from './export.js';
 import { drawChart, rowCard, tableHtml } from './compare.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -279,6 +280,59 @@ async function main() {
     if (s === null) showOverview(false, { hash: false });
     else { step = null; goStep(s, { focus: false, hash: false }); }
   }
+
+  // ----- export: print sheet, SVG, GeoGebra commands (ported from golden-angle's S11) -----
+  // They read the figure now shown (the mirror image and the layer switches carry over).
+  const exportStatus = (text) => {
+    const out = $('export-status');
+    out.textContent = text;
+    clearTimeout(exportStatus.timer);
+    exportStatus.timer = setTimeout(() => { out.textContent = ''; }, 4000);
+  };
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const box = document.createElement('textarea');
+      box.value = text;
+      box.setAttribute('readonly', '');
+      box.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.append(box);
+      box.select();
+      box.setSelectionRange(0, text.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      box.remove();
+      return ok;
+    }
+  }
+  const exportSvg = () => svgDocument(fig.c, { title: data.title });
+  function buildPrintSheet() {
+    const built = buildConstruction(cons);
+    built.objects.get('O').spec = { labelAt: cons.originLabelAt || 'sw' };
+    applyLayers(built, layers, layerOn);
+    const steps = built.steps.map((st) => `<li>${esc(st.caption)}</li>`).join('');
+    const cutList = cuts.length ? `<h2>Golden cuts</h2><ol>${cuts.map((ct, k) => `<li>${esc(ct.id)}: ${esc(facts[k].long.name)} ÷ ${esc(facts[k].short.name)} = ${esc(facts[k].target)} <span class="num">(${esc(ct.work)})</span></li>`).join('')}</ol>` : '';
+    $('print-sheet').innerHTML = `
+      <h1>${esc(data.title)}</h1>
+      <p class="ps-sub">Golden Section${data.short ? ` · ${esc(data.short)}` : ''}</p>
+      <div class="ps-figure">${svgDocument(built, { title: data.title })}</div>
+      <p>${esc($('page-unit').textContent)}</p>
+      <h2>Steps</h2>
+      <ol>${steps}</ol>
+      ${cutList}
+      <p class="ps-foot">${esc(data.credit)}<br>Golden Section by Giacomo Aureo · ${esc(location.origin + location.pathname)}</p>`;
+  }
+  window.addEventListener('beforeprint', buildPrintSheet);
+  $('export-print').addEventListener('click', () => { buildPrintSheet(); window.print(); });
+  $('export-svg').addEventListener('click', async () => {
+    exportStatus(await copyText(exportSvg()) ? 'SVG copied.' : 'Could not copy. Your browser blocked the clipboard.');
+  });
+  $('export-ggb').addEventListener('click', async () => {
+    const n = geogebraCommands(fig.c).length;
+    exportStatus(await copyText(geogebraScript(fig.c)) ? `Copied one Execute command that runs ${n} steps. In GeoGebra, paste it into a single input row and press Enter.` : 'Could not copy. Your browser blocked the clipboard.');
+  });
 
   // ----- tabs: the steps and the golden cuts share the panel beside the figure -----
   const TABS = ['recipe', 'cuts'];
