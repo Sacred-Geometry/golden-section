@@ -1,24 +1,26 @@
 # Handoff · golden-section
 
-Updated 11 Dec 2026, after S3 (outside audit: a ChatGPT audit the owner pasted, PR 19).
+Updated 11 Dec 2026, after S7 (pentagon and pentagram, PR 21).
 
 ## State
-One repo for every new golden-ratio page. `index.html` is the hub (a card per page from `data/pages.json`, each drawn from that page's own `figure.json`, plus the sibling sites and the Φ and φ box). Two pages:
-- `triangle/`: Odom's midline and Dettmer's figure, 13 steps, 19 golden cuts and 14 powers of Φ; export row (print, Copy SVG, GeoGebra commands).
-- `spiral/`: the Fibonacci spiral against the golden spiral, 8 steps, comparison tables and charts, a "Counter-clockwise" switch.
+One repo for every new golden-ratio page. `index.html` is the hub (a card per page from `data/pages.json`). Three pages:
+- `triangle/`: Odom's midline and Dettmer's figure, 13 steps, 19 golden cuts, 14 powers of Φ; export row.
+- `spiral/`: the Fibonacci spiral against the golden spiral, 8 steps, comparison tables, a "Counter-clockwise" switch.
+- `pentagon/`: a regular pentagon in a circle of radius 1 with its pentagram, inner pentagon (F to K), a larger star (tips L, M, N, P, Q) and five axes; 8 steps, 16 points, 34 listed cuts.
 
-## Changed in S3 (PR 19)
-- Triangle: check 5 names the Ptolemy quadrilateral ACDJ (corners in circle order) and writes the identity; step 6 adds that EF ∥ CD and half its length, and the symmetry about AB.
-- Spiral: gap ratio is φ·Fₙ ÷ Fₙ₊₁ (tends to φ²), not a flat 0.382; the "(sympy)" and "checked exactly for all eight turns" claims are gone (no script or validator check backs them); the lede says the drawn spiral is a quarter-circle approximation; check 5 gives r = r₀·e^(bθ), b = 2 ln Φ ÷ π.
-- "Checked exactly" is now "worked out exactly and recomputed as a check" in README, hub, page descriptions, triangle check 1; a house-style bullet in AGENTS.md.
-- Φ and φ box (hub, both pages): adds Φ² = Φ + 1, or Φ = 1 + 1/Φ.
-- No NVIDIA or OpenRouter run this session; the audit was the owner's ChatGPT one. The corner formula φⁿ·√(5 − √5)/5 was confirmed numerically (n = 0 to 8, 1e-15) but only by hand, not in the repo.
+## Changed in S7 (PR 21)
+- New `pentagon/` page (figure.json, shell copy, share card), hub entry, README, CONTRIBUTING and AGENTS notes.
+- The lettered cuts are the right-hand half of the figure (symmetric about the axis through A); each has an unlisted mirror image, said on the page. `tools/find-cuts.mjs <page>` finds every collinear golden-power cut among a page's points (pentagon: 55 = 29 listed + 26 mirrors; Φ 45, Φ² 10, none at Φ³ or Φ⁴).
+- cut-the-knot.org was blocked, so the source page was not read (title and address came from a web search); the page says so and credits no person. Euclid XIII.8 is cited "as usually cited".
+- The ↻ Replay button shows on the pentagon hero (it comes from the shell). Page loaded without console errors at 1440 and 375 px, light and dark. No outside audit run (not a milestone).
 
 ## Known problems
-- Spiral page: labels near the eye crowd when zoomed out, and from about turn 5 the golden arcs lie on the Fibonacci ones, so the blue reads olive.
-- The triangle page uses G and P as point labels (the house style says avoid G); left as is.
-- The pages are blank without JavaScript apart from the hub's page links; the validator runs in CI but no browser test does.
-- `mathworld.wolfram.com` and `integrate.api.nvidia.com` are blocked by the network policy.
+- Triangle page: `tools/find-cuts.mjs triangle` finds one cut it does not list (E on JH, Φ²).
+- The pentagon's 10 chord cuts: only 5 are listed (the other 5 are mirror images).
+- The spiral labels crowd near the eye; the triangle page uses G and P as labels.
+- Pages are blank without JavaScript apart from the hub's links; no browser test runs in CI.
+- `mathworld.wolfram.com`, `www.cut-the-knot.org` and `integrate.api.nvidia.com` are blocked by the network policy here.
+- No symbolic script is in the repo; exact values are checked numerically to 1e-12.
 
 ## Next
-S7 with the regular pentagon and pentagram (the audit's top pick), or the issues listed in the ledger (corner check in the validator, a symbolic script, a log-spiral layer, a no-JS fallback).
+S7 stays ongoing: the next cut-the-knot construction (ask for D1). Or I-items: the triangle's missing cut, a no-JS fallback, a symbolic script.
