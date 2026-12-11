@@ -3,7 +3,7 @@
 Every construction is a folder with a data file. Adding one needs no change to the code.
 
 1. Copy an existing page folder, for example `triangle/`, to a new name such as `pentagon/`.
-2. In the new `index.html`, change only the lines marked `EDIT` (title, description, canonical and Open Graph URL, the static `h1`).
+2. In the new `index.html`, change only the lines marked `EDIT` (title, description, canonical and Open Graph URL, share image and its alt text, the static `h1`). Each page has its own share card, `<page>/og-image.png` (1200 × 630): the page's title drawing beside its title and one line, in the style of the others, with no byline.
 3. Rewrite `figure.json` (format below).
 4. Add the page to `data/pages.json` (format below). Use `"status": "draft"` to keep it off the hub while you work.
 5. Run `node tools/validate.mjs`. It also runs on every pull request.

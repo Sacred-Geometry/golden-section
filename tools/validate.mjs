@@ -159,7 +159,10 @@ for (const page of hub?.pages || []) {
     } catch (err) { problems.push(where(`mirror: ${err.message}`)); }
   }
 
-  // 7. Sources open outside the page.
+  // 7. Each page has its own share card.
+  try { await readFile(join(root, `${page.path}og-image.png`)); } catch { problems.push(`${page.path}og-image.png: missing (the page's share card, 1200 × 630).`); }
+
+  // 8. Sources open outside the page.
   for (const s of data.sources || []) if (s.url && !/^https:\/\//.test(s.url)) problems.push(where(`source "${s.label}": use an https:// link.`));
 
   say(`${page.path}  ${data.title}`);
