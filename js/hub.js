@@ -60,7 +60,8 @@ async function main() {
       const counts = [`${c.steps.length} steps`, golden ? `${golden} golden cuts` : '', p.source || ''].filter(Boolean);
       card.querySelector('[data-meta]').textContent = counts.join(' · ');
     } catch {
-      card.querySelector('svg').replaceChildren(); // the link still works without the drawing
+      const svg = card.querySelector('svg'); // the link still works without the drawing
+      svg.replaceChildren(); svg.removeAttribute('role'); svg.removeAttribute('aria-label'); svg.setAttribute('aria-hidden', 'true');
     }
   }));
 

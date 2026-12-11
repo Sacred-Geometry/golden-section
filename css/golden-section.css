@@ -156,6 +156,8 @@ main > section.phi + section { border-top: 0; }
 .points-table .r { text-align: right; white-space: nowrap; }
 .points-table td.num { white-space: nowrap; }
 .points-table .pt-letter { font: 700 1rem var(--serif); color: var(--ink); text-transform: none; letter-spacing: 0; }
+.points-table .pt-pick { font: inherit; color: inherit; background: none; border: 0; padding: 0 0.2em; margin: 0 -0.2em; border-radius: 4px; cursor: pointer; }
+.points-table .pt-pick:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 @media (max-width: 560px) {
   .points-table { font-size: 0.82rem; }
   .points-table th, .points-table td { padding: 0.3rem 0.3rem; }

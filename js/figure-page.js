@@ -17,6 +17,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const dec = (v, d = 4) => minus(String(Number(v.toFixed(d))));
 const dec12 = (v) => minus(v.toFixed(12));
+const scrollMotion = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 function el(name, attrs = {}, parent) {
   const n = document.createElementNS(NS, name);
   for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== null) n.setAttribute(k, v);
@@ -75,7 +76,7 @@ async function main() {
   $('points-was').textContent = data.legend?.was || 'Source letter';
   function renderPoints() {
     $('points-body').innerHTML = [...pts.values()].map((p) => `
-      <tr data-point="${esc(p.id)}"><th scope="row" class="pt-letter">${esc(p.id)}</th>
+      <tr data-point="${esc(p.id)}"><th scope="row" class="pt-letter"><button type="button" class="pt-pick" aria-label="Show point ${esc(p.id)} on the figure">${esc(p.id)}</button></th>
       <td class="num">(${esc(p.exact.join(', '))})</td>
       <td class="num r">(${dec(p.x)}, ${dec(p.y)})</td>
       <td>${esc(p.where || '')}</td><td class="pt-letter">${esc(p.was || '–')}</td></tr>`).join('');
@@ -140,7 +141,7 @@ async function main() {
     if (cutNow !== null) {
       const cut = data.cuts[cutNow];
       const f = cutFacts(data, pts, cut);
-      info.innerHTML = `<strong>${esc(cut.id)}</strong>: ${f.long.name} ≈ ${dec(f.long.value)}, ${f.short.name} ≈ ${dec(f.short.value)}, so ${f.long.name} ÷ ${f.short.name} = ${dec(f.ratio, 6)} = ${esc(f.target)}.`;
+      info.innerHTML = `<strong>${esc(cut.id)}</strong>: ${esc(f.long.name)} ≈ ${dec(f.long.value)}, ${esc(f.short.name)} ≈ ${dec(f.short.value)}, so ${esc(f.long.name)} ÷ ${esc(f.short.name)} = ${dec(f.ratio, 6)} = ${esc(f.target)}.`;
       return;
     }
     info.textContent = step === null || step >= N ? 'Hover, tap or Tab to a point for its exact coordinates.' : '';
@@ -283,11 +284,12 @@ async function main() {
     if (focus) tabEls[name].focus();
   }
   for (const n of TABS) {
-    tabEls[n].addEventListener('click', () => { showTab(n); setHash(n === 'cuts' ? (cutNow === null ? '#cuts' : `#cut-${slug(data.cuts[cutNow].id)}`) : hashFor(step)); });
+    tabEls[n].addEventListener('click', () => { if (n !== 'recipe') stopPlay(); showTab(n); setHash(n === 'cuts' ? (cutNow === null ? '#cuts' : `#cut-${slug(data.cuts[cutNow].id)}`) : hashFor(step)); });
     tabEls[n].addEventListener('keydown', (e) => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
       e.preventDefault(); e.stopPropagation(); // the step player also listens for the arrow keys
       const i = e.key === 'Home' ? 0 : e.key === 'End' ? TABS.length - 1 : (TABS.indexOf(n) + (e.key === 'ArrowRight' ? 1 : -1) + TABS.length) % TABS.length;
+      if (TABS[i] !== 'recipe') stopPlay(); // the player would switch back at its next step
       showTab(TABS[i], { focus: true });
     });
   }
@@ -310,7 +312,13 @@ async function main() {
   }
   function schedule() {
     clearTimeout(playing.timer);
-    playing.timer = setTimeout(() => { if (playing.on) goStep(step + 1, { auto: true }); }, PLAY_MS);
+    playing.timer = setTimeout(() => {
+      if (!playing.on) return;
+      const a = document.activeElement;
+      goStep(step + 1, { auto: true, focus: false });
+      // focus stays where the reader put it (a switch, a zoom button); if the step rebuilt it, it goes to the player
+      if (!a || a === document.body || !a.isConnected) ($('play') && playing.on ? $('play') : $('done') || $('next'))?.focus({ preventScroll: true });
+    }, PLAY_MS);
   }
   function startPlay() {
     playing.on = true;
@@ -360,8 +368,8 @@ async function main() {
     fig.show(done ? N : i + 1, done, forward);
     refit(forward);
     if (hash) setHash(hashFor(i));
-    const dots = recipe.map((_, k) => `<button type="button" class="dot${k < i ? ' past' : ''}${k === i ? ' now' : ''}" data-step="${k}" aria-label="Step ${k + 1}"></button>`).join('')
-      + `<button type="button" class="dot end${done ? ' now' : ''}" data-step="${N}" aria-label="Completed"></button>`;
+    const dots = recipe.map((_, k) => `<button type="button" class="dot${k < i ? ' past' : ''}${k === i ? ' now' : ''}" data-step="${k}" aria-label="Step ${k + 1}"${k === i ? ' aria-current="step"' : ''}></button>`).join('')
+      + `<button type="button" class="dot end${done ? ' now' : ''}" data-step="${N}" aria-label="Completed"${done ? ' aria-current="step"' : ''}></button>`;
     if (!done) {
       svg.setAttribute('aria-label', `Step ${i + 1} of ${N}: ${c.steps[i].caption}`);
       panel.innerHTML = `
@@ -440,9 +448,9 @@ async function main() {
     });
     compareBox.querySelectorAll('.cmp-step').forEach((b) => b.addEventListener('click', () => openStep(Number(b.dataset.step))));
   }
-  function openStep(s) {
-    goStep(s - 1, { focus: false });
-    $('explorer').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  function openStep(s) { // renderCompare rebuilds the button that was clicked, so focus moves to the player
+    goStep(s - 1);
+    $('explorer').scrollIntoView({ block: 'start', behavior: scrollMotion() });
   }
   if (compare.length) {
     $('compare').hidden = false;
@@ -459,10 +467,10 @@ async function main() {
       if (pointNow) { pointNow = null; drawMarks(); refreshInfo(); }
       return;
     }
-    if (step === null || tab !== 'recipe') return;
+    if (step === null || tab !== 'recipe' || e.altKey || e.ctrlKey || e.metaKey) return; // Alt+← is the browser's Back
     if (e.key === 'ArrowRight') { e.preventDefault(); goStep(step + 1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); goStep(step - 1); }
-    if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest('button, a, label')) {
+    if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey) { // P works with focus on Next or a dot too, as the hint says
       e.preventDefault();
       if (step >= N) step = null;
       togglePlay();
@@ -513,10 +521,11 @@ async function main() {
   }
   function showLit() { // keep the figure in view after a row is picked
     const r = svg.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > innerHeight) svg.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (r.top < 0 || r.bottom > innerHeight) svg.scrollIntoView({ block: 'nearest', behavior: scrollMotion() });
   }
   function selectCut(k, { hash = true } = {}) {
     k = k === cutNow ? null : k;
+    const hadFocus = cutsBox.contains(document.activeElement); // renderCuts rebuilds the focused row
     if (k !== null && step !== null) showOverview(false, { hash: false }); // cuts are shown on the finished figure
     cutNow = k;
     pointNow = null;
@@ -526,7 +535,7 @@ async function main() {
     if (k !== null) {
       showLit();
       cutsBox.querySelector(`.cut-row[data-cut="${k}"]`)?.focus({ preventScroll: true });
-    }
+    } else if (hadFocus) tabEls.cuts.focus({ preventScroll: true });
   }
   renderCuts();
   if (!cuts.length) { // a page with no golden cuts (the spiral page) has only the steps
@@ -540,7 +549,7 @@ async function main() {
     if (!row) return;
     if (step !== null) showOverview(false);
     pointNow = row.dataset.point; drawMarks(); refreshInfo();
-    $('explorer').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    $('explorer').scrollIntoView({ block: 'start', behavior: scrollMotion() });
   });
 
   // #recipe-4 is step 4; #recipe-done is Completed; #recipe the finished figure; #cuts the cuts tab;

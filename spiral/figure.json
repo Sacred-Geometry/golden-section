@@ -3,8 +3,8 @@
   "id": "spiral",
   "title": "The golden spiral and the Fibonacci spiral",
   "short": "Φ spiral and Fibonacci spiral",
-  "lede": "The Fibonacci spiral turns quarter circles of radius 1, 1, 2, 3, 5, 8, …; the golden spiral grows by exactly Φ every quarter turn. Drawn in the same first square, the Fibonacci turns land alternately bigger and smaller than the golden ones, and the Fibonacci rectangles alternately over and under Φ, closer with every turn.",
-  "summary": "Two spirals from the same first square: the Fibonacci turns 1, 1, 2, 3, 5, … land alternately over and under the golden spiral, closer every turn.",
+  "lede": "The Fibonacci spiral turns quarter circles of radius 1, 1, 2, 3, 5, 8, …; the golden spiral grows by exactly Φ every quarter turn. Against the golden spiral the Fibonacci corners approach (squares Φⁿ/√5, its eye inside the first square), the Fibonacci turns land alternately bigger and smaller than the golden ones, and the Fibonacci rectangles alternately over and under Φ, closer with every turn.",
+  "summary": "The Fibonacci spiral against the golden spiral it approaches: the turns 1, 1, 2, 3, 5, … are alternately bigger and smaller than the golden spiral's, closer every turn.",
   "unit": "Units: the first square's side is 1. O = (0, 0) is where the Fibonacci spiral starts; x points right and y up. The golden spiral drawn here has squares of side Φⁿ/√5 and its eye at B = (−1/5, 3/5).",
   "credit": "Page by Giacomo Aureo, part of the Sacred Geometry project.",
   "sources": [
@@ -22,7 +22,7 @@
     },
     {
       "label": "Idea",
-      "text": "The comparison, both spirals from the same first square, step by step, is Giacomo Aureo's, from the Nine Square golden ruler work.",
+      "text": "The comparison of the two spirals, step by step from the first square, is Giacomo Aureo's, from the Nine Square golden ruler work.",
       "url": "https://sacred-geometry.github.io/nine-square/",
       "link": "A Golden Ruler: nine squares, one circle"
     }
@@ -30,8 +30,8 @@
   "checks": [
     "Rectangles. After n squares the Fibonacci rectangle is Fₙ₊₁ by Fₙ. Binet's formula gives Fₙ₊₁ − Φ·Fₙ = (−φ)ⁿ exactly, so Fₙ₊₁ ÷ Fₙ − Φ = (−φ)ⁿ ÷ Fₙ: under Φ when n is odd, over when n is even, and never equal to it. Each gap is roughly φ² ≈ 0.382 times the one before. All 15 rows of the table were checked exactly (sympy) and again by the page's validator to 1e-12.",
     "Turns. The Fibonacci turn n has radius Fₙ; the golden spiral drawn here has turn n of radius Φⁿ/√5. Their difference is Fₙ − Φⁿ/√5 = −(−φ)ⁿ/√5 exactly: the Fibonacci turn is bigger for odd n and smaller for even n, and the gap shrinks by φ ≈ 0.618 each turn.",
-    "Corners. The golden spiral with squares Φⁿ/√5 and its eye at (−1/5, 3/5) ((1/5, 3/5) when the figure is switched to counter-clockwise) is the one whose corners the Fibonacci corners approach. The distance from the Fibonacci corner after turn n to the golden corner is φⁿ·√(5 − √5)/5, checked exactly for all eight turns; it lies square to the line from the eye, so the Fibonacci corner sits alternately ahead of the golden corner (odd n) and behind it (even n).",
-    "The same first square. A golden spiral that shares the first square itself (squares 1, Φ, Φ², …, switch it on above the figure) does not get closer: its turns grow by Φ from the start while the Fibonacci turns go 1, 1, 2, so it runs ahead, and Fₙ ÷ Φⁿ⁻¹ settles near Φ/√5 ≈ 0.7236 instead of 1. What the two spirals share from that square on is the ratio of each turn to the last, which straddles Φ as in the table.",
+    "Corners. The golden spiral with squares Φⁿ/√5 and its eye at (−1/5, 3/5) ((1/5, 3/5) when the figure is switched to counter-clockwise) is the one whose corners the Fibonacci corners approach. The distance from the Fibonacci corner after turn n to the golden corner is φⁿ·√(5 − √5)/5, checked exactly for all eight turns; it lies square to the line from the eye to the golden corner, so the Fibonacci corner sits alternately ahead of the golden corner (odd n) and behind it (even n).",
+    "The same first square. A golden spiral that shares the first square itself (squares 1, Φ, Φ², …, switch it on above the figure) does not get closer: its turns grow by Φ from the start while the Fibonacci turns go 1, 1, 2, so it runs ahead, and Fₙ ÷ Φⁿ⁻¹ settles near Φ/√5 ≈ 0.7236 instead of 1. What they share is the growth: each golden turn is exactly Φ times the last, and each Fibonacci turn over the last straddles Φ, as in the table.",
     "The golden spiral is drawn the usual way, as quarter circles in its squares. That is an approximation of the true logarithmic spiral that grows by Φ every quarter turn; the two pass through the same square corners (each corner is the eye plus a fixed step turned by 90° and stretched by Φ each time)."
   ],
   "legend": {
@@ -49,7 +49,7 @@
     "originLabelAt": "se",
     "fitShown": true,
     "compassStyles": ["fib"],
-    "overview": "Two spirals in one square. The Fibonacci spiral (blue) turns quarter circles of radius 1, 1, 2, 3, 5, 8, 13, 21; the golden spiral (gold) grows by Φ every quarter turn. Step through: each Fibonacci turn lands alternately bigger and smaller than the golden turn, and each Fibonacci rectangle alternately over and under Φ, closer every time.",
+    "overview": "Two spirals from the first square. The Fibonacci spiral (blue) starts at O and turns quarter circles of radius 1, 1, 2, 3, 5, 8, 13, 21; the golden spiral (gold) winds out of its eye B inside that square and grows by Φ every quarter turn. Step through: each Fibonacci turn lands alternately bigger and smaller than the golden turn, and each Fibonacci rectangle alternately over and under Φ, closer every time.",
     "completed": "Eight turns: the rectangle is 34 by 21. The Fibonacci corner J sits about 0.007 from the golden spiral's corner, and 34 ÷ 21 is about 0.001 over Φ. Zoom in on the eye B to see the first turns part; the tables below carry the count on.",
     "steps": [
       {

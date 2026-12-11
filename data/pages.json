@@ -14,7 +14,7 @@
       "id": "spiral",
       "path": "spiral/",
       "title": "The golden spiral and the Fibonacci spiral",
-      "summary": "Two spirals from the same first square. The Fibonacci turns 1, 1, 2, 3, 5, 8, … land alternately bigger and smaller than the golden spiral's, and each Fibonacci rectangle alternately over and under Φ, closer every turn.",
+      "summary": "The Fibonacci spiral against the golden spiral it approaches. The Fibonacci turns 1, 1, 2, 3, 5, 8, … land alternately bigger and smaller than the golden spiral's, and each Fibonacci rectangle alternately over and under Φ, closer every turn.",
       "source": "Idea: Giacomo Aureo; Fibonacci and Binet, as Wikipedia reports",
       "status": "live",
       "added": "2026-12-11"
