@@ -11,7 +11,7 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 - [ ] S4 Merge the first build, then turn on Pages (owner)
 
 ## Phase 2 · Triangle page polish
-- [ ] S5 Review the triangle page and send notes (owner)
+- [x] S5 Review the triangle page and send notes (owner)
 - [ ] S6 Export row on every figure page: print sheet, Copy SVG and GeoGebra commands (Sonnet · medium)
 
 ## Phase 3 · More constructions
