@@ -1,19 +1,24 @@
 # Handoff · golden-section
 
-Updated 11 Dec 2026, after S12 (the spiral page, built in the project thread; PR 4, then turned clockwise at Duke's request).
+Updated 11 Dec 2026, after S5 (owner review of the triangle page; PR 10, merged).
 
 ## State
-One repo for every new golden-ratio page. `index.html` is the hub: a card per page from `data/pages.json`, each drawn from that page's own `figure.json`, plus the sibling sites and the Φ and φ box. Two pages:
+One repo for every new golden-ratio page. `index.html` is the hub (a card per page from `data/pages.json`, each drawn from that page's own `figure.json`, plus the sibling sites and the Φ and φ box). Two pages:
 - `triangle/`: Odom's midline and Dettmer's figure, 12 steps, ten golden cuts and six powers of Φ, each checked exactly.
-- `spiral/` (new, S12): the Fibonacci spiral (squares 1…21) and the golden spiral from the same first square, 8 steps that zoom out as the spiral grows, turning clockwise. The golden spiral drawn is the one the Fibonacci corners approach: squares Φⁿ/√5, eye B = (−1/5, 3/5). Beside each step and in "How close, turn by turn": the rectangle ratio Fₙ₊₁ ÷ Fₙ against Φ (gap (−φ)ⁿ/Fₙ) and the turn radius Fₙ against Φⁿ/√5 (gap −(−φ)ⁿ/√5), as tables and zig-zag charts. A "Counter-clockwise" switch mirrors the figure, points table and step texts (the title drawing stays clockwise). Another switch shows the golden spiral that shares the first square itself, which runs away (explained under What was checked).
+- `spiral/`: the Fibonacci spiral against the golden spiral, 8 steps, comparison tables and charts, a "Counter-clockwise" switch.
 
-New optional, data-driven page features (documented in CONTRIBUTING.md): `layers`, `construction.fitShown`, `arcsClockwise`, `mirror`, `compassStyles`, `stats`, `compare` (js/compare.js). The validator checks every compare row exactly.
+## Changed in S5
+- Triangle lede, hub summary and meta description: both midpoints cut the midline in the golden ratio, one on each side; "eight more golden cuts".
+- Heading "The figure and its coordinates" on both pages; the `unit` sentence no longer starts with "Coordinates:".
+- American spelling "center" in page text, data, docs and validator (AGENTS.md house style).
+- New "Triangular grid" switch `#tri-grid` on both pages (golden-angle's `Figure.setTriangular`; it turns the grid on).
+- Checks text: compass or round plate for the circle and arc; EPKM is a rectangle but not golden (sides ratio √3·Φ ≈ 2.80); OEP is not golden (Φ²/√3 ≈ 1.51); arcs have no Φ relation, the chords do (Ptolemy); triangles with golden sides at 60° and 120°. New validated lengths CJ, MK, OE.
 
 ## Known problems
-- Point labels near the spiral's eye (O, A, B, C) crowd once the figure zooms out; zoom separates them.
-- On the spiral page the golden arcs lie on the Fibonacci ones from about turn 5, so the blue reads olive; that is the point, but a reader may want a "Fibonacci only" switch.
+- Spiral page: labels near the eye crowd when zoomed out (zoom separates them), and from about turn 5 the golden arcs lie on the Fibonacci ones, so the blue reads olive.
 - P (play) is ignored while focus is on a player button (same on every page).
-- No export row yet (S6). Shared engine files are copies of golden-angle `main` (AGENTS.md names the PR they were copied after).
+- No export row yet (S6). The copied engine files still say "centre" in comments until golden-angle changes them.
+- Seven crossing points on the triangle figure carry more golden cuts than the page lists (see the proposed steps in `docs/BUILD-PLAN.md`).
 
 ## Next
-S4 turn on Pages (owner) if not yet done; S7 next construction (ledger D1, default pentagon and pentagram).
+S6 export row on every figure page (port golden-angle's `js/export.js`). Proposed, not yet in the ledger: spelling pass on golden-angle and nine-square, submission path, more golden cuts at the crossings.
