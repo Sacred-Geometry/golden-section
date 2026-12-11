@@ -27,7 +27,13 @@
       "link": "A Golden Ruler: nine squares, one circle"
     }
   ],
-  "checks": ["Rectangles. After n squares the Fibonacci rectangle is Fₙ₊₁ by Fₙ. Binet's formula gives Fₙ₊₁ − Φ·Fₙ = (−φ)ⁿ exactly, so Fₙ₊₁ ÷ Fₙ − Φ = (−φ)ⁿ ÷ Fₙ: under Φ when n is odd, over when n is even, and never equal to it. Each gap is roughly φ² ≈ 0.382 times the one before. All 15 rows of the table were checked exactly (sympy) and again by the page's validator to 1e-12.", "Turns. The Fibonacci turn n has radius Fₙ; the golden spiral drawn here has turn n of radius Φⁿ/√5. Their difference is Fₙ − Φⁿ/√5 = −(−φ)ⁿ/√5 exactly: the Fibonacci turn is bigger for odd n and smaller for even n, and the gap shrinks by φ ≈ 0.618 each turn.", "Corners. The golden spiral with squares Φⁿ/√5 and its eye at (−1/5, 3/5) is the one whose corners the Fibonacci corners approach. The distance from the Fibonacci corner after turn n to the golden corner is φⁿ·√(5 − √5)/5, checked exactly for all eight turns; it lies square to the line from the eye, so the Fibonacci corner sits alternately ahead of the golden corner (odd n) and behind it (even n).", "The same first square. A golden spiral that shares the first square itself (squares 1, Φ, Φ², …, switch it on above the figure) does not get closer: its turns grow by Φ from the start while the Fibonacci turns go 1, 1, 2, so it runs ahead, and Fₙ ÷ Φⁿ⁻¹ settles near Φ/√5 ≈ 0.7236 instead of 1. What the two spirals share from that square on is the ratio of each turn to the last, which straddles Φ as in the table.", "The golden spiral is drawn the usual way, as quarter circles in its squares. That is an approximation of the true logarithmic spiral that grows by Φ every quarter turn; the two pass through the same square corners (each corner is the eye plus a fixed step turned by 90° and stretched by Φ each time)."],
+  "checks": [
+    "Rectangles. After n squares the Fibonacci rectangle is Fₙ₊₁ by Fₙ. Binet's formula gives Fₙ₊₁ − Φ·Fₙ = (−φ)ⁿ exactly, so Fₙ₊₁ ÷ Fₙ − Φ = (−φ)ⁿ ÷ Fₙ: under Φ when n is odd, over when n is even, and never equal to it. Each gap is roughly φ² ≈ 0.382 times the one before. All 15 rows of the table were checked exactly (sympy) and again by the page's validator to 1e-12.",
+    "Turns. The Fibonacci turn n has radius Fₙ; the golden spiral drawn here has turn n of radius Φⁿ/√5. Their difference is Fₙ − Φⁿ/√5 = −(−φ)ⁿ/√5 exactly: the Fibonacci turn is bigger for odd n and smaller for even n, and the gap shrinks by φ ≈ 0.618 each turn.",
+    "Corners. The golden spiral with squares Φⁿ/√5 and its eye at (−1/5, 3/5) ((1/5, 3/5) when the figure is switched to counter-clockwise) is the one whose corners the Fibonacci corners approach. The distance from the Fibonacci corner after turn n to the golden corner is φⁿ·√(5 − √5)/5, checked exactly for all eight turns; it lies square to the line from the eye, so the Fibonacci corner sits alternately ahead of the golden corner (odd n) and behind it (even n).",
+    "The same first square. A golden spiral that shares the first square itself (squares 1, Φ, Φ², …, switch it on above the figure) does not get closer: its turns grow by Φ from the start while the Fibonacci turns go 1, 1, 2, so it runs ahead, and Fₙ ÷ Φⁿ⁻¹ settles near Φ/√5 ≈ 0.7236 instead of 1. What the two spirals share from that square on is the ratio of each turn to the last, which straddles Φ as in the table.",
+    "The golden spiral is drawn the usual way, as quarter circles in its squares. That is an approximation of the true logarithmic spiral that grows by Φ every quarter turn; the two pass through the same square corners (each corner is the eye plus a fixed step turned by 90° and stretched by Φ each time)."
+  ],
   "legend": {
     "intro": "O is where the Fibonacci spiral starts. The other points take capital letters in drawing order, skipping I: the end of each Fibonacci turn, and B, the eye of the golden spiral.",
     "was": "source letter"
@@ -202,7 +208,21 @@
       "from": "A",
       "to": "B"
     },
-    "arcsClockwise": true
+    "arcsClockwise": true,
+    "mirror": {
+      "label": "Counter-clockwise",
+      "unit": "Units: the first square's side is 1. O = (0, 0) is where the Fibonacci spiral starts; x points right and y up. The golden spiral drawn here has squares of side Φⁿ/√5 and its eye at B = (1/5, 3/5).",
+      "steps": [
+        "Start at O with a square of side 1. The Fibonacci spiral turns a quarter circle of radius 1 about (0, 1), from O to A = (1, 1). The golden spiral (gold) winds out of its eye B = (1/5, 3/5), inside this same square. The golden spiral's turn 1 has radius Φ/√5, so this Fibonacci turn is the bigger one.",
+        "Add a second square of side 1 above the first. The turn from A to C = (0, 2) has radius 1 again, about (0, 1). The golden spiral's turn 2 has radius Φ²/√5, so this Fibonacci turn is the smaller one. The rectangle so far is 2 by 1.",
+        "Square 3, side 1 + 1 = 2, goes on the left. The turn from C to D = (−2, 0) has radius 2, about (0, 0). The golden spiral's turn 3 has radius Φ³/√5, so this Fibonacci turn is the bigger one. The rectangle is now 3 by 2.",
+        "Square 4, side 1 + 2 = 3, goes below. The turn from D to E = (1, −3) has radius 3, about (1, 0). The golden spiral's turn 4 has radius Φ⁴/√5, so this Fibonacci turn is the smaller one. The rectangle is now 5 by 3.",
+        "Square 5, side 2 + 3 = 5, goes on the right. The turn from E to F = (6, 2) has radius 5, about (1, 2). The golden spiral's turn 5 has radius Φ⁵/√5, so this Fibonacci turn is the bigger one. The rectangle is now 8 by 5.",
+        "Square 6, side 3 + 5 = 8, goes above. The turn from F to G = (−2, 10) has radius 8, about (−2, 2). The golden spiral's turn 6 has radius Φ⁶/√5, so this Fibonacci turn is the smaller one. The rectangle is now 13 by 8.",
+        "Square 7, side 5 + 8 = 13, goes on the left. The turn from G to H = (−15, −3) has radius 13, about (−2, −3). The golden spiral's turn 7 has radius Φ⁷/√5, so this Fibonacci turn is the bigger one. The rectangle is now 21 by 13.",
+        "Square 8, side 8 + 13 = 21, goes below. The turn from H to J = (6, −24) has radius 21, about (6, −3). The golden spiral's turn 8 has radius Φ⁸/√5, so this Fibonacci turn is the smaller one. The rectangle is now 34 by 21."
+      ]
+    }
   },
   "points": [
     {"id": "O", "exact": ["0", "0"], "where": "Start of the Fibonacci spiral, a corner of the first square", "was": ""},

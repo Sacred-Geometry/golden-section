@@ -9,7 +9,7 @@ import { Figure } from './figure.js';
 import { initCalipers } from './calipers.js';
 import { drawThumb } from './thumb.js';
 import { initReplay } from './replay.js';
-import { pointMap, cutFacts, compareFacts, applyLayers, segment, slug, TARGETS } from './figure-data.js';
+import { pointMap, cutFacts, compareFacts, applyLayers, mirrorFigure, segment, slug, TARGETS } from './figure-data.js';
 import { drawChart, rowCard, tableHtml } from './compare.js';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -51,9 +51,11 @@ async function main() {
   const res = await fetch('figure.json');
   if (!res.ok) throw new Error(`Could not load figure.json (${res.status}).`);
   const data = await res.json();
-  const c = buildConstruction(data.construction);
-  const pts = pointMap(data);
-  c.objects.get('O').spec = { labelAt: data.construction.originLabelAt || 'sw' };
+  // The figure now shown: the data's own, or its mirror image when the page's mirror switch is on.
+  let cons = data.construction;
+  let c = buildConstruction(cons);
+  let pts = pointMap(data);
+  c.objects.get('O').spec = { labelAt: cons.originLabelAt || 'sw' };
   const layers = data.layers || [];
   const layerOn = Object.fromEntries(layers.map((l) => [l.id, l.checked !== false]));
   applyLayers(c, layers, layerOn); // a layer that starts off stays out of the title drawing too
@@ -71,11 +73,14 @@ async function main() {
     <li><h3>${esc(s.label)}</h3><p>${esc(s.text)}</p>${s.url ? `<p><a href="${esc(s.url)}">${esc(s.link || s.url)} ↗</a></p>` : ''}</li>`).join('');
   $('points-intro').textContent = data.legend?.intro || '';
   $('points-was').textContent = data.legend?.was || 'Source letter';
-  $('points-body').innerHTML = [...pts.values()].map((p) => `
-    <tr data-point="${esc(p.id)}"><th scope="row" class="pt-letter">${esc(p.id)}</th>
-    <td class="num">(${esc(p.exact.join(', '))})</td>
-    <td class="num r">(${dec(p.x)}, ${dec(p.y)})</td>
-    <td>${esc(p.where || '')}</td><td class="pt-letter">${esc(p.was || '–')}</td></tr>`).join('');
+  function renderPoints() {
+    $('points-body').innerHTML = [...pts.values()].map((p) => `
+      <tr data-point="${esc(p.id)}"><th scope="row" class="pt-letter">${esc(p.id)}</th>
+      <td class="num">(${esc(p.exact.join(', '))})</td>
+      <td class="num r">(${dec(p.x)}, ${dec(p.y)})</td>
+      <td>${esc(p.where || '')}</td><td class="pt-letter">${esc(p.was || '–')}</td></tr>`).join('');
+  }
+  renderPoints();
   outward();
 
   // ----- the figure -----
@@ -171,7 +176,7 @@ async function main() {
   // reverses each arc's path and its compass, so the draw-in follows the figure's own direction.
   const ARC = /^M(\S+) (\S+)A(\S+) (\S+) 0 ([01]) ([01]) (\S+) (\S+)$/;
   function reverseArcs() {
-    if (!data.construction.arcsClockwise) return;
+    if (!cons.arcsClockwise) return;
     for (const path of fig.layers.shapes.querySelectorAll('path.shape')) {
       const m = ARC.exec(path.getAttribute('d') || '');
       if (m) path.setAttribute('d', `M${m[7]} ${m[8]}A${m[3]} ${m[4]} 0 ${m[5]} ${1 - Number(m[6])} ${m[1]} ${m[2]}`);
@@ -236,6 +241,31 @@ async function main() {
       applyLayers(c, layers, layerOn);
       if (!fig.userMoved) fig.fit(false); else fig.render(false);
     });
+  }
+  // "mirror": a switch that shows the figure in a mirror (x → −x), e.g. the spiral turning the other way.
+  // The title drawing keeps the data's own direction. The step, the layers and the view mode carry over.
+  const mirror = data.construction.mirror;
+  if (mirror) {
+    const lab = document.createElement('label');
+    lab.className = 'switch';
+    lab.innerHTML = `<input type="checkbox" id="mirror-switch"> ${esc(mirror.label || 'Mirror image')}`;
+    layerBox.appendChild(lab);
+    lab.querySelector('input').addEventListener('change', (e) => setMirror(e.target.checked));
+  }
+  function setMirror(on) {
+    const f = on ? mirrorFigure(data) : { construction: data.construction, points: data.points, unit: data.unit };
+    cons = f.construction;
+    c = buildConstruction(cons);
+    c.objects.get('O').spec = { labelAt: cons.originLabelAt || 'sw' };
+    applyLayers(c, layers, layerOn);
+    pts = pointMap({ ...data, points: f.points });
+    $('page-unit').textContent = f.unit;
+    renderPoints();
+    pointNow = null;
+    fig.set(c);
+    const s = step;
+    if (s === null) showOverview(false, { hash: false });
+    else { step = null; goStep(s, { focus: false, hash: false }); }
   }
 
   // ----- tabs: the steps and the golden cuts share the panel beside the figure -----
@@ -307,7 +337,7 @@ async function main() {
         ${groups.map((g) => `<div><dt>${esc(g.title)}</dt><dd class="num">${g.n}</dd></div>`).join('')}
         ${(data.construction.stats || []).map((st) => `<div><dt>${esc(st.label)}</dt><dd class="num">${esc(st.value)}</dd></div>`).join('')}
       </dl>
-      <p class="step-text">${esc(data.construction.overview || '')}</p>
+      <p class="step-text">${esc(cons.overview || '')}</p>
       <div class="step-nav"><button type="button" class="primary" id="start-steps">See steps to construct <span aria-hidden="true">→</span></button></div>
       ${cuts.length ? '<button type="button" class="link" id="to-cuts">Show the golden cuts</button>' : ''}
       ${compare.length ? '<a class="link" href="#compare">See every row of the comparison</a>' : ''}`;
@@ -359,7 +389,7 @@ async function main() {
       panel.innerHTML = `
         <h3 id="recipe-title">${esc(data.construction.name)}</h3>
         <p class="completed" aria-live="polite"><span class="check" aria-hidden="true">✓</span> Completed</p>
-        <p class="step-text">${esc(data.construction.completed || '')}</p>
+        <p class="step-text">${esc(cons.completed || '')}</p>
         ${compareNow(N)}
         <div class="dots">${dots}</div>
         <div class="step-nav">

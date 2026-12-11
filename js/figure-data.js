@@ -111,3 +111,44 @@ export function applyLayers(c, layers = [], on = {}) {
     o.style = off.has(o.baseStyle) ? 'hidden' : o.baseStyle;
   }
 }
+
+/** Exact text for −v: "2" → "−2", "−1/5" → "1/5", "(3 + √5)/5" → "−(3 + √5)/5", "0" stays. */
+export function negateText(t) {
+  const s = String(t).trim();
+  if (/^0+(\.0+)?$/.test(s)) return s;
+  if (s.startsWith('−') || s.startsWith('-')) {
+    const rest = s.slice(1);
+    if (!/[+\-−]/.test(rest)) return rest; // one term: drop the sign
+  }
+  return /^[\d./√]+$/.test(s) ? `−${s}` : `−(${s})`;
+}
+
+const MIRROR_SIDE = { e: 'w', w: 'e', ne: 'nw', nw: 'ne', se: 'sw', sw: 'se', n: 'n', s: 's' };
+const MIRROR_PICK = { left: 'right', right: 'left' };
+const negX = (p) => (Array.isArray(p) && p.length === 2 ? [negateText(p[0]), p[1]] : p);
+
+/**
+ * A page's figure seen in a mirror (x → −x), for its "mirror" switch: every coordinate in the draw items and
+ * the points, label sides, left/right picks and the arc direction, with the step texts the data gives in
+ * `construction.mirror` (they name coordinates, so the data spells them out). Returns { construction, points, unit }.
+ */
+export function mirrorFigure(data) {
+  const m = data.construction.mirror || {};
+  const cons = JSON.parse(JSON.stringify(data.construction));
+  delete cons.mirror;
+  cons.arcsClockwise = !data.construction.arcsClockwise;
+  if (cons.originLabelAt) cons.originLabelAt = MIRROR_SIDE[cons.originLabelAt] || cons.originLabelAt;
+  cons.steps.forEach((st, i) => {
+    if (m.steps?.[i]) st.text = m.steps[i];
+    for (const it of st.draw || []) {
+      for (const k of ['at', 'from', 'to', 'center', 'through']) if (Array.isArray(it[k])) it[k] = negX(it[k]);
+      if (it.x !== undefined && it.line !== undefined) it.x = negateText(it.x);
+      if (it.arc && Array.isArray(it.arc.around)) it.arc.around = negX(it.arc.around);
+      if (it.labelAt) it.labelAt = MIRROR_SIDE[it.labelAt] || it.labelAt;
+      if (typeof it.pick === 'string' && MIRROR_PICK[it.pick]) it.pick = MIRROR_PICK[it.pick];
+    }
+  });
+  for (const k of ['overview', 'completed']) if (m[k]) cons[k] = m[k];
+  const points = (data.points || []).map((p) => ({ ...p, exact: negX(p.exact) }));
+  return { construction: cons, points, unit: m.unit || data.unit };
+}

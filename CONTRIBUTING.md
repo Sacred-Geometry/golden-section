@@ -3,7 +3,7 @@
 Every construction is a folder with a data file. Adding one needs no change to the code.
 
 1. Copy an existing page folder, for example `triangle/`, to a new name such as `pentagon/`.
-2. In the new `index.html`, change only the lines marked `EDIT` (title, description, canonical and Open Graph URL, the static `h1`).
+2. In the new `index.html`, change only the lines marked `EDIT` (title, description, canonical and Open Graph URL, share image and its alt text, the static `h1`). Each page has its own share card, `<page>/og-image.png` (1200 × 630): the page's title drawing beside its title and one line, in the style of the others, with no byline.
 3. Rewrite `figure.json` (format below).
 4. Add the page to `data/pages.json` (format below). Use `"status": "draft"` to keep it off the hub while you work.
 5. Run `node tools/validate.mjs`. It also runs on every pull request.
@@ -56,6 +56,7 @@ Added here:
 | `overview`, `completed` | The text before step 1 and at Completed. |
 | `fitShown` | Optional, `true`: during the steps the view fits only what is drawn so far, so a growing figure (a spiral) starts large and zooms out step by step. The overview and Completed fit everything. |
 | `arcsClockwise` | Optional, `true`: arcs are drawn and animated clockwise (the engine draws them counterclockwise), so a figure that turns clockwise, like the spiral page, draws each turn in its own direction. The title drawing and hub card follow it too. |
+| `mirror` | Optional `{label, steps: [...], unit?, overview?, completed?}`: a switch that shows the figure in a mirror (x → −x), e.g. the spiral turning counter-clockwise. The page mirrors every coordinate, point, label side, left/right pick and the arc direction; `steps` gives each step's text for the mirror image (texts name coordinates, so write them out), and `unit`, `overview`, `completed` replace those texts when given. The title drawing keeps the data's own direction. The validator checks that the mirrored figure builds, its points match and every step has a text. |
 | `compassStyles` | Optional list of styles, e.g. `["fib"]`: only new arcs of these styles get the drawing compass. Use it when a step draws several arcs at once. |
 | `stats` | Optional `[{label, value}]` added to the overview's numbers. |
 
