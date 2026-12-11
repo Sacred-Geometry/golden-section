@@ -1,6 +1,6 @@
 # Golden Section
 
-Interactive constructions that display the golden ratio, Φ ≈ 1.618, inside classic figures. Each page draws its figure step by step, lights the golden cuts on it, and checks each one exactly before showing it. By Giacomo Aureo, part of [Sacred Geometry](https://github.com/Sacred-Geometry).
+Interactive constructions that display the golden ratio, Φ ≈ 1.618, inside classic figures. Each page draws its figure step by step, lights the golden cuts on it, and checks each one before showing it: its exact value is written out, then recomputed from the figure. By Giacomo Aureo, part of [Sacred Geometry](https://github.com/Sacred-Geometry).
 
 Live: https://sacred-geometry.github.io/golden-section/
 
@@ -9,7 +9,7 @@ Live: https://sacred-geometry.github.io/golden-section/
 | page | what it shows |
 | --- | --- |
 | [The golden midline: a triangle in a circle](https://sacred-geometry.github.io/golden-section/triangle/) | George Odom's midline and Hans J. Dettmer's figure: an equilateral triangle in a circle, several golden cuts, and one corrected claim from the source. |
-| [The golden spiral and the Fibonacci spiral](https://sacred-geometry.github.io/golden-section/spiral/) | The Fibonacci spiral (squares 1 to 21) against the golden spiral it approaches: turns and rectangles alternately over and under, each gap from Φ checked exactly. |
+| [The golden spiral and the Fibonacci spiral](https://sacred-geometry.github.io/golden-section/spiral/) | The Fibonacci spiral (squares 1 to 21) against the golden spiral it approaches: turns and rectangles alternately over and under, each gap from Φ worked out exactly and recomputed as a check. |
 
 Sibling pages: [Golden Angle](https://sacred-geometry.github.io/golden-angle/) · [A Golden Ruler: nine squares, one circle](https://sacred-geometry.github.io/nine-square/).
 
