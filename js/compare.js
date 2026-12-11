@@ -114,7 +114,7 @@ export function tableHtml(block, facts, current = null) {
           <th scope="col">${esc(h.value || 'value')}</th>
           ${varies ? `<th scope="col">${esc(h.target || 'target')}</th>` : ''}
           <th scope="col">${esc(h.gap || 'gap')}, exact</th>
-          <th scope="col" class="r">decimal</th>
+          <th scope="col" class="r"><span class="sr-only">${esc(h.gap || 'gap')}, </span>decimal</th>
           <th scope="col"><span class="sr-only">side</span></th>
         </tr></thead>
         <tbody>${facts.map((f) => `

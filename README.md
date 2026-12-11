@@ -9,6 +9,7 @@ Live (once GitHub Pages is on): https://sacred-geometry.github.io/golden-section
 | page | what it shows |
 | --- | --- |
 | [The golden midline: a triangle in a circle](https://sacred-geometry.github.io/golden-section/triangle/) | George Odom's midline and Hans J. Dettmer's figure: an equilateral triangle in a circle, ten golden cuts, and one corrected claim from the source. |
+| [The golden spiral and the Fibonacci spiral](https://sacred-geometry.github.io/golden-section/spiral/) | The Fibonacci spiral (squares 1 to 21) against the golden spiral it approaches: turns and rectangles alternately over and under, each gap from Φ checked exactly. |
 
 Sibling pages: [Golden Angle](https://sacred-geometry.github.io/golden-angle/) · [A Golden Ruler: nine squares, one circle](https://sacred-geometry.github.io/nine-square/).
 
