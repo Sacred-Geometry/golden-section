@@ -30,7 +30,7 @@ The hub draws each card's figure from the page's own `figure.json` and counts it
 
 ## `<page>/figure.json`
 
-Top level: `{version, id, title, short, lede, summary, unit, credit, sources, checks, legend, construction, points, lengths, groups, cuts}`.
+Top level: `{version, id, title, short, lede, summary, unit, credit, sources, checks, legend, construction, points, lengths, groups, cuts}`, plus the optional `layers` and `compare` (below). `groups` and `cuts` may be empty lists: a page with no golden cuts (the spiral page) hides the Golden cuts tab.
 
 | key | meaning |
 | --- | --- |
@@ -54,8 +54,11 @@ Added here:
 | `originLabelAt` | Side for O's label: `n`, `ne`, `e`, `se`, `s`, `sw`, `w`, `nw`. |
 | `result` | `{vertex, from, to}` naming two drawn points. The engine needs it for its bounds; these pages show no angle. |
 | `overview`, `completed` | The text before step 1 and at Completed. |
+| `fitShown` | Optional, `true`: during the steps the view fits only what is drawn so far, so a growing figure (a spiral) starts large and zooms out step by step. The overview and Completed fit everything. |
+| `compassStyles` | Optional list of styles, e.g. `["fib"]`: only new arcs of these styles get the drawing compass. Use it when a step draws several arcs at once. |
+| `stats` | Optional `[{label, value}]` added to the overview's numbers. |
 
-Styles an item may name: `ring` (gold circle), `midline` (blue), `red`, `perp` (violet), `aux` (teal), `arcchord` (gold, dashed), and the engine's `main` (default), `light`, `compass`, `hidden`. A new style is one rule in `css/golden-section.css`: `.shape.style-<name>, .thumb-shape.style-<name>`.
+Styles an item may name: `ring` (gold circle), `midline` (blue), `red`, `perp` (violet), `aux` (teal), `arcchord` (gold, dashed), the spiral page's `fib` (blue), `fib-square` (grey), `golden` (gold), `golden-square` (gold, dashed) and `golden-same` (violet, dashed), and the engine's `main` (default), `light`, `compass`, `hidden`. A new style is one rule in `css/golden-section.css`: `.shape.style-<name>, .thumb-shape.style-<name>`.
 
 ### `points` and letters
 
@@ -83,3 +86,22 @@ Segment name (two letters) → exact text, e.g. `"AK": "4√3 φ"`. Either order
 | `note` | Optional remark under the card. |
 
 The page computes each ratio from the coordinates and shows its gap from the claim. The validator fails if a cut point is off its segment or the ratio misses its claim by more than 1e-12. Verify a claim before adding it; if a source's claim fails, correct it and say so in `checks` and the cut's `note`.
+
+### `layers` (optional)
+
+Extra switches above the steps, each showing or hiding every drawn item of some styles: `{id, label, styles: [...], checked}`. A layer with `"checked": false` starts off and stays out of the title drawing and the hub card. A style in two layers shows only while both are on. The validator checks that each style is drawn.
+
+### `compare` (optional)
+
+Tables of numbers that approach a target, each with a small chart; the page shows the current step's rows beside the step player and every row in the "How close, turn by turn" section. Each block:
+
+| key | meaning |
+| --- | --- |
+| `id`, `title`, `intro` | Block id (unique), heading and one paragraph. |
+| `target` | Exact text every row is measured against, e.g. `"Φ"`. A row may give its own `target` instead. |
+| `heads` | Column headings `{n, label, value, target, gap}`. `"label": ""` leaves the label column out and shows the exact value. |
+| `over`, `under` | Words for a value above or below its target, e.g. `"over Φ"`, `"bigger"`. |
+| `chart` | `value` (each value against the one target) or `gap` (value − target around zero). |
+| `rows[]` | `{n, label, value, target?, gap, step?}`: `value`, `target` and `gap` are exact text; `step` (counting from 1) ties the row to a step, and its number in the table opens that step. |
+
+The validator checks every row: value − target must equal `gap` to 1e-12, so write the gap exactly (`"−φ³/2"`, `"φ⁵/√5"`). Exact text reads superscript powers of any size (`φ¹⁰`).

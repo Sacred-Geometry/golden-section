@@ -3,18 +3,18 @@
 
 import { exactValue, PHI } from './geometry.js';
 
-const SUP = { '²': '^2', '³': '^3', '⁴': '^4', '⁵': '^5' };
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 
 /**
  * A number written as exact text: everything js/geometry.js `exactValue` reads ("2√3", "(5 − 3√5)/2"),
- * plus Φ = (1 + √5)/2, φ = (√5 − 1)/2 and the powers ², ³, ⁴, ⁵ ("6φ²", "2√3 Φ", "√(66 − 18√5) φ").
+ * plus Φ = (1 + √5)/2, φ = (√5 − 1)/2 and superscript powers ("6φ²", "2√3 Φ", "√(66 − 18√5) φ", "φ¹⁰/55").
  */
 export function evalExact(text, ctx = 'Value') {
   if (typeof text === 'number') return exactValue(text, ctx);
   const t = String(text)
     .replace(/Φ/g, '((1 + √5)/2)')
     .replace(/φ/g, '((√5 − 1)/2)')
-    .replace(/[²³⁴⁵]/g, (c) => SUP[c]);
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (run) => `^${[...run].map((c) => SUP.indexOf(c)).join('')}`);
   return exactValue(t, ctx);
 }
 
@@ -81,3 +81,33 @@ export function cutFacts(data, pts, cut) {
 
 /** The value of a target name, e.g. "Φ²", or undefined. */
 export const targetValue = (name) => TARGETS[name];
+
+/**
+ * One `compare` block of a figure.json: each row's exact value, target and gap read as numbers, and the side
+ * of the target it lands on ("over" when value > target). A row's own `target` overrides the block's.
+ */
+export function compareFacts(block) {
+  return (block.rows || []).map((row, k) => {
+    const ctx = `compare "${block.id}", row ${k + 1}`;
+    const targetText = row.target ?? block.target;
+    const value = evalExact(row.value, `${ctx}, value`);
+    const target = evalExact(targetText, `${ctx}, target`);
+    const gap = evalExact(row.gap, `${ctx}, gap`);
+    return { ...row, valueText: String(row.value), gapText: String(row.gap), targetText, value, target, gap, side: value > target ? 'over' : value < target ? 'under' : 'on' };
+  });
+}
+
+/**
+ * Switch a page's `layers` on or off on a built construction: every drawn item whose style belongs to a layer
+ * that is off is set to the engine's "hidden" style (kept in `baseStyle` so it can come back). `on` maps layer
+ * id → true/false; a layer missing from it takes its `checked` default.
+ */
+export function applyLayers(c, layers = [], on = {}) {
+  const off = new Set();
+  for (const l of layers) if (!(on[l.id] ?? l.checked !== false)) for (const s of l.styles || []) off.add(s);
+  for (const o of c.objects.values()) {
+    if (o.builtin) continue;
+    if (o.baseStyle === undefined) o.baseStyle = o.style;
+    o.style = off.has(o.baseStyle) ? 'hidden' : o.baseStyle;
+  }
+}
