@@ -17,7 +17,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { buildConstruction, exactValue } from '../js/geometry.js';
-import { evalExact, pointMap, segment, cutFacts, compareFacts, TARGETS, slug } from '../js/figure-data.js';
+import { evalExact, pointMap, segment, cutFacts, compareFacts, mirrorFigure, TARGETS, slug } from '../js/figure-data.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const quiet = process.argv.includes('--quiet');
@@ -145,7 +145,21 @@ for (const page of hub?.pages || []) {
     for (const st of l.styles || []) if (!drawnStyles.has(st)) problems.push(where(`layer "${l.id}": no item is drawn with style "${st}".`));
   }
 
-  // 6. Sources open outside the page.
+  // 6. The mirror switch: the mirrored figure builds, its points match, and it has a text for every step.
+  if (data.construction.mirror) {
+    const m = data.construction.mirror;
+    if ((m.steps || []).length !== c.steps.length) problems.push(where(`construction.mirror: "steps" needs one text per step (${c.steps.length}).`));
+    try {
+      const f = mirrorFigure(data);
+      const mc = buildConstruction(f.construction);
+      for (const [id, p] of pointMap({ points: f.points })) {
+        const o = mc.objects.get(id);
+        if (!o || Math.hypot(o.x - p.x, o.y - p.y) > TOL * scale) problems.push(where(`mirror: point ${id} does not match the mirrored construction.`));
+      }
+    } catch (err) { problems.push(where(`mirror: ${err.message}`)); }
+  }
+
+  // 7. Sources open outside the page.
   for (const s of data.sources || []) if (s.url && !/^https:\/\//.test(s.url)) problems.push(where(`source "${s.label}": use an https:// link.`));
 
   say(`${page.path}  ${data.title}`);
