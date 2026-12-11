@@ -3,8 +3,8 @@
   "id": "triangle",
   "title": "The golden midline: a triangle in a circle",
   "short": "Triangle in a circle",
-  "lede": "Draw an equilateral triangle in a circle and join the midpoints of two of its sides. Carry that line on to the circle at both ends: each midpoint cuts the line from the other midpoint to the circle in the golden ratio, one on each side of the drawing. A few more straight lines find eight more golden cuts.",
-  "summary": "Odom's midline and Dettmer's figure: an equilateral triangle in a circle, ten golden cuts, one corrected claim.",
+  "lede": "Draw an equilateral triangle in a circle and join the midpoints of two of its sides. Carry that line on to the circle at both ends: each midpoint cuts the line from the other midpoint to the circle in the golden ratio, one on each side of the drawing. A few more straight lines find several more golden cuts, and more again at the points where those lines cross.",
+  "summary": "Odom's midline and Dettmer's figure: an equilateral triangle in a circle, several golden cuts, one corrected claim.",
   "unit": "The circle has center O = (0, 0) and radius 4, with x pointing right and y up, so each side of the triangle is 4√3 ≈ 6.928. A ratio of two lengths has no unit, so the same cuts hold at any size.",
   "credit": "Page by Giacomo Aureo, part of the Sacred Geometry project.",
   "sources": [
@@ -33,6 +33,7 @@
     "goldennumber.net finds W and Z (P and M here) as the feet of perpendiculars from Y (K here). The same points come from straight lines alone: GJ crosses ED at M, and the line from K through N crosses AC at P. The circle, and the arc centered on B that gives C and D, need a compass (or a round plate or bowl to trace around, once at O and once at B). After the triangle and its midpoints, the rest of the figure needs only a straightedge.",
     "Four more golden cuts turned up in the check: E cuts FH (the mirror image of Odom's cut), N cuts the whole chord HJ, N cuts AM, and M cuts JG. They are listed under \"Also golden\". The quadrilateral EPKM is a rectangle, since ED is perpendicular to AC, but not a golden one: EM = PK = 6φ and EP = MK = 2√3 φ², so its sides are in the ratio √3 Φ ≈ 2.80. The triangle OEP has a right angle at E, with legs OE = 2 and EP = 2√3 φ², a ratio of Φ² ÷ √3 ≈ 1.51, so it is not golden either.",
     "Arcs and chords. No ratio of two arcs between the six points on the circle (A, B, C, D, H, J) is Φ, Φ² or Φ³; the pair in the table, 75.52° and 44.48°, gives 1.698. The chords are golden: CJ = AJ + JD by Ptolemy's theorem on the quadrilateral ACJD, whose triangle sides are equal, and AJ ÷ JD = Φ, so CJ ÷ AJ = Φ and CJ ÷ JD = Φ².",
+    "Crossing points. A search of every pair of drawn segments found seven points where two lines cross and that had no letter. Five of them (Q, R, S, T, U) lie on golden cuts, all listed under \"At the crossing points\" and \"Powers of Φ\". At the other two, where AM crosses CF and where AM crosses CJ, the search found no cut whose ratio is Φ, Φ², Φ³ or Φ⁴ (the nearest, AW ÷ WM for the CJ crossing W, is 2Φ² ≈ 5.24), so they carry no letters.",
     "Triangles with golden sides. Where two sides of a triangle in this figure are in the ratio Φ and meet at 60° or 120°, the third side is √2 times the shorter (at 60°) or the longer (at 120°). In triangle EAJ, EA = 2√3 and EJ = 2√3 Φ meet at 60°, so AJ = √2 · EA = 2√6. In triangle ECJ they meet at 120°, so CJ = √2 · EJ = 2√6 Φ."
   ],
   "legend": {
@@ -44,8 +45,8 @@
     "name": "Equilateral triangle in a circle",
     "originLabelAt": "w",
     "result": {"vertex": "O", "from": "A", "to": "D"},
-    "overview": "The circle, the triangle and its midpoints, Odom's midline, five straight lines that find the other golden cuts, and the two chords to J.",
-    "completed": "One circle, one equilateral triangle and a handful of straight lines give ten golden cuts. Open Golden cuts to light each one on the figure.",
+    "overview": "The circle, the triangle and its midpoints, Odom's midline, five straight lines that find the other golden cuts, the two chords to J, and the crossing points Q to U.",
+    "completed": "One circle, one equilateral triangle and a handful of straight lines give several golden cuts, and more where the lines cross. Open Golden cuts to light each one on the figure.",
     "steps": [
       {
         "text": "Draw a circle with center O and radius 4.",
@@ -140,6 +141,16 @@
           {"segment": "AJ", "from": "A", "to": "J", "style": "arcchord"},
           {"segment": "JD", "from": "J", "to": "D", "style": "arcchord"}
         ]
+      },
+      {
+        "text": "Mark five more points where the lines cross. PK meets the diameter at Q and the median CF at U. GJ meets AD at R. CJ meets the diameter at S, and the midline meets it at T, the midpoint of EF. Each lies on more golden cuts: open Golden cuts and look for Q, R, S, T and U.",
+        "draw": [
+          {"point": "Q", "on": ["AB", "PK"], "labelAt": "w"},
+          {"point": "R", "on": ["AD", "GJ"], "labelAt": "se"},
+          {"point": "S", "on": ["AB", "CJ"], "labelAt": "w"},
+          {"point": "T", "on": ["AB", "HJ"], "labelAt": "w"},
+          {"point": "U", "on": ["medianC", "PK"], "labelAt": "s"}
+        ]
       }
     ]
   },
@@ -158,7 +169,12 @@
     {"id": "L", "exact": ["(3√15 − 5√3)/5", "1 − 3√5/5"], "where": "CJ meets the median ED", "was": "H"},
     {"id": "M", "exact": ["(3√15 − 5√3)/2", "(5 − 3√5)/2"], "where": "GJ meets ED", "was": "Z"},
     {"id": "N", "exact": ["5√3 − 2√15", "1"], "where": "AM meets the midline", "was": "X"},
-    {"id": "P", "exact": ["(√3 − √15)/2", "(11 − 3√5)/2"], "where": "the line KN meets side AC", "was": "W"}
+    {"id": "P", "exact": ["(√3 − √15)/2", "(11 − 3√5)/2"], "where": "the line KN meets side AC", "was": "W"},
+    {"id": "Q", "exact": ["0", "6 − 2√5"], "where": "PK meets the diameter AB", "was": ""},
+    {"id": "R", "exact": ["(5√3 − √15)/2", "(3√5 − 7)/2"], "where": "GJ meets side AD", "was": ""},
+    {"id": "S", "exact": ["0", "6√5 − 14"], "where": "CJ meets the diameter AB", "was": ""},
+    {"id": "T", "exact": ["0", "1"], "where": "the midline meets the diameter AB, the midpoint of EF", "was": ""},
+    {"id": "U", "exact": ["3√3 − √15", "3 − √5"], "where": "PK meets the median CF", "was": ""}
   ],
   "lengths": {
     "EF": "2√3", "FJ": "2√3 φ", "EJ": "2√3 Φ", "EH": "2√3 φ", "FH": "2√3 Φ",
@@ -174,11 +190,19 @@
     "CL": "4√30/5", "LK": "4√30/5 φ²", "CK": "4√6 φ",
     "EL": "6√5/5", "LM": "6√5/5 φ²",
     "CE": "2√3", "CP": "2√3 (1 + φ²)",
-    "AF": "2√3", "FK": "2√3 φ³", "FN": "2√3 φ³"
+    "AF": "2√3", "FK": "2√3 φ³", "FN": "2√3 φ³",
+    "AO": "4", "BO": "4", "CO": "4", "AQ": "4φ", "QO": "4φ²", "OS": "4φ⁴", "OU": "4φ²",
+    "QU": "4φ²", "UK": "4φ³", "QK": "4φ",
+    "BS": "4√5 φ²", "SQ": "4√5 φ³", "BQ": "4√5 φ",
+    "CS": "4√6 φ²", "SK": "4√6 φ³", "LS": "4√30/5 φ⁴",
+    "DR": "2√3 φ", "RF": "2√3 φ²", "DF": "2√3", "KR": "2√3 φ⁴", "FR": "2√3 φ²", "AR": "2√3 (1 + φ²)",
+    "GM": "2√6 φ²", "MR": "2√6 φ³", "GR": "2√6 φ", "RJ": "2√6 φ²",
+    "HT": "√15", "TN": "√15 φ³"
   },
   "groups": [
     {"id": "source", "title": "From the source figure", "intro": "The six rows of goldennumber.net's table, in this page's letters."},
     {"id": "found", "title": "Also golden", "intro": "Four more golden cuts that turned up while checking the figure for this page."},
+    {"id": "crossings", "title": "At the crossing points", "intro": "Golden cuts at Q, R, S, T and U, the points where two lines already drawn cross (the last step). Each is checked exactly like the rest."},
     {"id": "powers", "title": "Powers of Φ", "intro": "Not golden cuts, but ratios that are exact powers of Φ."}
   ],
   "cuts": [
@@ -226,11 +250,48 @@
       "work": "JG = 2√6 and JM = 2√(9 − 3√5) = 2√6 φ, so JM ÷ MG = φ ÷ φ² = Φ.",
       "note": "JG = AJ = 2√6: J is as far from G as from A."
     },
+    {"id": "Q on AO", "group": "crossings", "from": "A", "at": "Q", "to": "O", "ratio": "Φ",
+      "work": "AO = 4 and AQ = 2√5 − 2 = 4φ, QO = 6 − 2√5 = 4φ², so AQ ÷ QO = φ ÷ φ² = Φ.",
+      "note": "Q is where PK crosses the diameter."},
+    {"id": "S on BQ", "group": "crossings", "from": "B", "at": "S", "to": "Q", "ratio": "Φ",
+      "work": "BS = 6√5 − 10 = 4√5 φ² and SQ = 20 − 8√5 = 4√5 φ³, so BS ÷ SQ = φ² ÷ φ³ = Φ."},
+    {"id": "S on CK", "group": "crossings", "from": "C", "at": "S", "to": "K", "ratio": "Φ",
+      "work": "CS = 4√6 φ² and SK = 4√6 φ³, so CS ÷ SK = Φ. S is where CJ crosses the diameter."},
+    {"id": "R on DF", "group": "crossings", "from": "D", "at": "R", "to": "F", "ratio": "Φ",
+      "work": "DR = 2√3 φ and RF = 2√3 φ², so DR ÷ RF = φ ÷ φ² = Φ.",
+      "note": "R is where GJ crosses AD."},
+    {"id": "K on FR", "group": "crossings", "from": "F", "at": "K", "to": "R", "ratio": "Φ",
+      "work": "FK = 2√3 φ³ and KR = 2√3 φ⁴, so FK ÷ KR = Φ."},
+    {"id": "M on GR", "group": "crossings", "from": "G", "at": "M", "to": "R", "ratio": "Φ",
+      "work": "GM = 2√6 φ² and MR = 2√6 φ³, so GM ÷ MR = Φ."},
+    {"id": "R on GJ", "group": "crossings", "from": "G", "at": "R", "to": "J", "ratio": "Φ",
+      "work": "GR = 2√6 φ and RJ = 2√6 φ², so GR ÷ RJ = Φ."},
+    {"id": "R on JM", "group": "crossings", "from": "J", "at": "R", "to": "M", "ratio": "Φ",
+      "work": "JR = 2√6 φ² and RM = 2√6 φ³, so JR ÷ RM = Φ.",
+      "note": "G, M, R and J lie on one line, each cut golden: GM ÷ MR, GR ÷ RJ and JR ÷ RM are all Φ."},
+    {"id": "U on QK", "group": "crossings", "from": "Q", "at": "U", "to": "K", "ratio": "Φ",
+      "work": "QU = 4φ² and UK = 4φ³, so QU ÷ UK = Φ. U is where PK crosses the median CF."},
     {"id": "L on CK", "group": "powers", "from": "C", "at": "L", "to": "K", "ratio": "Φ²", "was": "DY, point H", "work": "CL = 4√30/5 and LK = CL φ², so CL ÷ LK = Φ² ≈ 2.618."},
     {"id": "L on EM", "group": "powers", "from": "E", "at": "L", "to": "M", "ratio": "Φ²", "was": "AZ, point H", "work": "EL = 6√5/5 and LM = EL φ², so EL ÷ LM = Φ²."},
     {"id": "E on CP", "group": "powers", "from": "C", "at": "E", "to": "P", "ratio": "Φ²", "work": "CE = 2√3 and EP = 2√3 φ², so CE ÷ EP = Φ²."},
     {"id": "F on HJ", "group": "powers", "from": "H", "at": "F", "to": "J", "ratio": "Φ²", "work": "HF = √15 + √3 = 2√3 Φ and FJ = √15 − √3 = 2√3 φ, so HF ÷ FJ = Φ ÷ φ = Φ²."},
     {"id": "F on JN", "group": "powers", "from": "J", "at": "F", "to": "N", "ratio": "Φ²", "work": "JF = 2√3 φ and FN = 2√3 φ³, so JF ÷ FN = Φ²."},
-    {"id": "F on AK", "group": "powers", "from": "A", "at": "F", "to": "K", "ratio": "Φ³", "work": "AF = 2√3 and FK = AK − AF = 4√3 φ − 2√3 = 2√3 φ³, so AF ÷ FK = Φ³ ≈ 4.236."}
+    {"id": "F on AK", "group": "powers", "from": "A", "at": "F", "to": "K", "ratio": "Φ³", "work": "AF = 2√3 and FK = AK − AF = 4√3 φ − 2√3 = 2√3 φ³, so AF ÷ FK = Φ³ ≈ 4.236."},
+    {"id": "O on BQ", "group": "powers", "from": "B", "at": "O", "to": "Q", "ratio": "Φ²",
+      "work": "BO = 4 and OQ = 4φ², so BO ÷ OQ = Φ²."},
+    {"id": "O on QS", "group": "powers", "from": "Q", "at": "O", "to": "S", "ratio": "Φ²",
+      "work": "QO = 4φ² and OS = 4φ⁴, so QO ÷ OS = Φ²."},
+    {"id": "O on AS", "group": "powers", "from": "A", "at": "O", "to": "S", "ratio": "Φ⁴",
+      "work": "AO = 4 and OS = 4φ⁴, so AO ÷ OS = Φ⁴ ≈ 6.854."},
+    {"id": "F on AR", "group": "powers", "from": "A", "at": "F", "to": "R", "ratio": "Φ²",
+      "work": "AF = 2√3 and FR = 2√3 φ², so AF ÷ FR = Φ²."},
+    {"id": "R on DK", "group": "powers", "from": "D", "at": "R", "to": "K", "ratio": "Φ³",
+      "work": "DR = 2√3 φ and RK = 2√3 φ⁴, so DR ÷ RK = Φ³."},
+    {"id": "L on KS", "group": "powers", "from": "K", "at": "L", "to": "S", "ratio": "Φ²",
+      "work": "KL = 4√30/5 φ² and LS = 4√30/5 φ⁴, so KL ÷ LS = Φ²."},
+    {"id": "O on CU", "group": "powers", "from": "C", "at": "O", "to": "U", "ratio": "Φ²",
+      "work": "CO = 4 and OU = 4φ², so CO ÷ OU = Φ²."},
+    {"id": "T on HN", "group": "powers", "from": "H", "at": "T", "to": "N", "ratio": "Φ³",
+      "work": "HT = √15 and TN = 5√3 − 2√15 = √15 φ³, so HT ÷ TN = Φ³ ≈ 4.236."}
   ]
 }
