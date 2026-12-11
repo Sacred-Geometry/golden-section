@@ -60,7 +60,7 @@ Added here:
 | `compassStyles` | Optional list of styles, e.g. `["fib"]`: only new arcs of these styles get the drawing compass. Use it when a step draws several arcs at once. |
 | `stats` | Optional `[{label, value}]` added to the overview's numbers. |
 
-Styles an item may name: `ring` (gold circle), `midline` (blue), `red`, `perp` (violet), `aux` (teal), `arcchord` (gold, dashed), the spiral page's `fib` (blue), `fib-square` (grey), `golden` (gold), `golden-square` (gold, dashed) and `golden-same` (violet, dashed), and the engine's `main` (default), `light`, `compass`, `hidden`. A new style is one rule in `css/golden-section.css`: `.shape.style-<name>, .thumb-shape.style-<name>`.
+Styles an item may name: `ring` (gold circle), `midline` (blue), `red`, `perp` (violet), `aux` (teal), `arcchord` (gold, dashed), the spiral page's `fib` (blue), `fib-square` (gray), `golden` (gold), `golden-square` (gold, dashed) and `golden-same` (violet, dashed), and the engine's `main` (default), `light`, `compass`, `hidden`. A new style is one rule in `css/golden-section.css`: `.shape.style-<name>, .thumb-shape.style-<name>`.
 
 ### `points` and letters
 

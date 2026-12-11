@@ -17,7 +17,6 @@ One repo for every new golden-ratio page. `index.html` is the hub (a card per pa
 ## Known problems
 - Spiral page: labels near the eye crowd when zoomed out (zoom separates them), and from about turn 5 the golden arcs lie on the Fibonacci ones, so the blue reads olive.
 - The triangle page uses G and P as point labels (the house style says avoid G); left as is.
-- The copied engine files still say "centre" in comments until golden-angle changes them.
 
 ## Next
 S7 (next cut-the-knot construction as a page) or the proposed spelling pass and submission path, once they are in the ledger. Allow the NVIDIA host before the next audit.
