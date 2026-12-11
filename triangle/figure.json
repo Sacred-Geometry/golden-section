@@ -28,12 +28,12 @@
     }
   ],
   "checks": [
-    "Every cut on this page was checked exactly: each point has exact coordinates (square roots), and long ÷ short simplifies to Φ (or to Φ² or Φ³ where the row says so). The page also recomputes each ratio from the coordinates; the gap from Φ is at the level of computer rounding, about 10⁻¹⁶.",
+    "Every cut on this page was checked exactly: each point has exact coordinates (square roots), and long ÷ short simplifies to Φ (or to Φ² or Φ³ where the row says so). The page also recomputes each ratio from the coordinates; the gap from the exact value is at the level of computer rounding, under 10⁻¹⁴ in every row.",
     "Five of the six rows in goldennumber.net's table hold as written. The arc row needs a correction: its golden point (G there, J here) does not split the arc in the golden ratio, because the arcs are 75.52° and 44.48° (ratio 1.698). It splits the chords: AJ ÷ JD = Φ. The ratio the table gives for that row, \"EF to EG\" (AD to AJ here), is √2 ≈ 1.414, not Φ.",
     "goldennumber.net finds W and Z (P and M here) as the feet of perpendiculars from Y (K here). The same points come from straight lines alone: GJ crosses ED at M, and the line from K through N crosses AC at P. The circle, and the arc centered on B that gives C and D, need a compass (or a round plate or bowl to trace around, once at O and once at B). After the triangle and its midpoints, the rest of the figure needs only a straightedge.",
     "Four more golden cuts turned up in the check: E cuts FH (the mirror image of Odom's cut), N cuts the whole chord HJ, N cuts AM, and M cuts JG. They are listed under \"Also golden\". The quadrilateral EPKM is a rectangle, since ED is perpendicular to AC, but not a golden one: EM = PK = 6φ and EP = MK = 2√3 φ², so its sides are in the ratio √3 Φ ≈ 2.80. The triangle OEP has a right angle at E, with legs OE = 2 and EP = 2√3 φ², a ratio of Φ² ÷ √3 ≈ 1.51, so it is not golden either.",
     "Arcs and chords. No ratio of two arcs between the six points on the circle (A, B, C, D, H, J) is Φ, Φ² or Φ³; the pair in the table, 75.52° and 44.48°, gives 1.698. The chords are golden: CJ = AJ + JD by Ptolemy's theorem on the quadrilateral ACJD, whose triangle sides are equal, and AJ ÷ JD = Φ, so CJ ÷ AJ = Φ and CJ ÷ JD = Φ².",
-    "Crossing points. A search of every pair of drawn segments found seven points where two lines cross and that had no letter. Five of them (Q, R, S, T, U) lie on golden cuts, all listed under \"At the crossing points\" and \"Powers of Φ\". At the other two, where AM crosses CF and where AM crosses CJ, the search found no cut whose ratio is Φ, Φ², Φ³ or Φ⁴ (the nearest, AW ÷ WM for the CJ crossing W, is 2Φ² ≈ 5.24), so they carry no letters.",
+    "Crossing points. A search of every pair of drawn segments found seven points where two lines cross and that had no letter. Five of them (Q, R, S, T, U) lie on golden cuts or powers of Φ (T only on a power, Φ³), all listed under \"At the crossing points\" and \"Powers of Φ\". At the other two, where AM crosses CF and where AM crosses CJ, the search found no cut whose ratio is Φ, Φ², Φ³ or Φ⁴ (the nearest, the part of AM from A to the CJ crossing ÷ the rest of AM, is 2Φ² ≈ 5.24), so they carry no letters.",
     "Triangles with golden sides. Where two sides of a triangle in this figure are in the ratio Φ and meet at 60° or 120°, the third side is √2 times the shorter (at 60°) or the longer (at 120°). In triangle EAJ, EA = 2√3 and EJ = 2√3 Φ meet at 60°, so AJ = √2 · EA = 2√6. In triangle ECJ they meet at 120°, so CJ = √2 · EJ = 2√6 Φ."
   ],
   "legend": {
@@ -143,7 +143,7 @@
         ]
       },
       {
-        "text": "Mark five more points where the lines cross. PK meets the diameter at Q and the median CF at U. GJ meets AD at R. CJ meets the diameter at S, and the midline meets it at T, the midpoint of EF. Each lies on more golden cuts: open Golden cuts and look for Q, R, S, T and U.",
+        "text": "Mark five more points where the lines cross. PK meets the diameter at Q and the median CF at U. GJ meets AD at R. CJ meets the diameter at S, and the midline meets it at T, the midpoint of EF. Q, R, S and U each lie on more golden cuts, and T on a power of Φ: open Golden cuts and look for Q, R, S, T and U.",
         "draw": [
           {"point": "Q", "on": ["AB", "PK"], "labelAt": "w"},
           {"point": "R", "on": ["AD", "GJ"], "labelAt": "se"},
@@ -202,7 +202,7 @@
   "groups": [
     {"id": "source", "title": "From the source figure", "intro": "The six rows of goldennumber.net's table, in this page's letters."},
     {"id": "found", "title": "Also golden", "intro": "Four more golden cuts that turned up while checking the figure for this page."},
-    {"id": "crossings", "title": "At the crossing points", "intro": "Golden cuts at Q, R, S, T and U, the points where two lines already drawn cross (the last step). Each is checked exactly like the rest."},
+    {"id": "crossings", "title": "At the crossing points", "intro": "Golden cuts at Q, R, S and U (T has a power of Φ, under Powers of Φ), the points where two lines already drawn cross (the last step). Each is checked exactly like the rest."},
     {"id": "powers", "title": "Powers of Φ", "intro": "Not golden cuts, but ratios that are exact powers of Φ."}
   ],
   "cuts": [
