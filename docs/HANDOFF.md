@@ -14,6 +14,10 @@ One repo for every new golden-ratio page. `index.html` is the hub (a card per pa
 - cut-the-knot.org was blocked, so the source page was not read (title and address came from a web search); the page says so and credits no person. Euclid XIII.8 is cited "as usually cited".
 - The ↻ Replay button shows on the pentagon hero (it comes from the shell). Page loaded without console errors at 1440 and 375 px, light and dark. No outside audit run (not a milestone).
 
+## Changed after S7
+- Pentagon figure flipped vertically so the larger star points up (tip P at the top, A at the bottom, B to E counterclockwise). Hero, main sheet, hub card and share card all come from the same data. Letters keep their sides: the listed cuts are still the right-hand half. The points table's positions and the step text were updated to match; the cut list is unchanged (validate and find-cuts pass).
+- Pentagon share card (`pentagon/og-image.png`) redrawn to match.
+
 ## Known problems
 - Triangle page: `tools/find-cuts.mjs triangle` finds one cut it does not list (E on JH, Φ²).
 - The pentagon's 10 chord cuts: only 5 are listed (the other 5 are mirror images).
