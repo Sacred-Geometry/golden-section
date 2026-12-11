@@ -1,15 +1,19 @@
 # Handoff · golden-section
 
-Updated 7 Dec 2026, after the first build (S2, built in the project thread).
+Updated 11 Dec 2026, after S12 (the spiral page, built in the project thread).
 
 ## State
-One repo for every new golden-ratio page. `index.html` is the hub: a card per page from `data/pages.json`, each drawn from that page's own `figure.json`, plus the Golden Angle and Nine Square sibling sites and the collapsible Φ and φ box with calipers. `triangle/` is the first page: Odom's midline and Dettmer's figure (equilateral triangle in a circle), rebuilt with new letters in 12 steps ending in Completed, ten golden cuts (six from goldennumber.net's table, four found in the check) and six powers of Φ, each with exact lengths, the working and the ratio recomputed from the coordinates. "What was checked" records the correction to the source's arc row (the chords AJ ÷ JD are golden, the arcs are not) and that the figure needs only a straightedge after the midpoints. `node tools/validate.mjs` checks every page and runs in CI.
+One repo for every new golden-ratio page. `index.html` is the hub: a card per page from `data/pages.json`, each drawn from that page's own `figure.json`, plus the sibling sites and the Φ and φ box. Two pages:
+- `triangle/`: Odom's midline and Dettmer's figure, 12 steps, ten golden cuts and six powers of Φ, each checked exactly.
+- `spiral/` (new, S12): the Fibonacci spiral (squares 1…21) and the golden spiral from the same first square, 8 steps that zoom out as the spiral grows. The golden spiral drawn is the one the Fibonacci corners approach: squares Φⁿ/√5, eye B = (1/5, 3/5). Beside each step and in "How close, turn by turn": the rectangle ratio Fₙ₊₁ ÷ Fₙ against Φ (gap (−φ)ⁿ/Fₙ) and the turn radius Fₙ against Φⁿ/√5 (gap −(−φ)ⁿ/√5), as tables and zig-zag charts. A switch shows the golden spiral that shares the first square itself, which runs away (explained under What was checked).
+
+New optional, data-driven page features (documented in CONTRIBUTING.md): `layers`, `construction.fitShown`, `compassStyles`, `stats`, `compare` (js/compare.js). The validator checks every compare row exactly.
 
 ## Known problems
-- Not live yet: GitHub Pages needs turning on after the PR merges (S4).
-- Point labels can crowd where points sit close together (K and the cut ring, L near two lines); zoom separates them.
-- No export row yet (print, SVG, GeoGebra): S6.
-- The shared engine files are copies of golden-angle `main` after its PR 29; re-copy all four together when golden-angle changes them.
+- Point labels near the spiral's eye (O, A, B, C) crowd once the figure zooms out; zoom separates them.
+- On the spiral page the golden arcs lie on the Fibonacci ones from about turn 5, so the blue reads olive; that is the point, but a reader may want a "Fibonacci only" switch.
+- P (play) is ignored while focus is on a player button (same on every page).
+- No export row yet (S6). Shared engine files are copies of golden-angle `main` after its PR 29.
 
 ## Next
-S4 Merge the first build, then turn on Pages (owner). New constructions go through S7.
+S4 turn on Pages (owner) if not yet done; S7 next construction (ledger D1, default pentagon and pentagram).

@@ -16,6 +16,7 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 
 ## Phase 3 · More constructions
 - [~] S7 Ongoing: add the next cut-the-knot construction as a page (Sonnet · medium)
+- [x] S12 Page: the Φ spiral and the Fibonacci spiral from the same point (Opus · high)
 - [ ] S8 Hub: group the pages by figure once there are six or more (Sonnet · medium)
 
 ## Phase 4 · Share and publish

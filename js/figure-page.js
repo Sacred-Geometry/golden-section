@@ -1,6 +1,7 @@
 // One construction page of the Golden Section hub. Every page folder (triangle/, …) has the same
 // index.html shell and its own figure.json; this script fills the shell from that file:
-// title, the figure with its step player, the golden cuts, the points table, the checks and the sources.
+// title, the figure with its step player, the golden cuts, the points table, the checks and the sources,
+// plus, when the data has them, extra layer switches and the "compare" tables and charts (js/compare.js).
 // The figure engine (js/geometry.js, js/figure.js) and the calipers are shared with golden-angle.
 
 import { buildConstruction, minus, fmtSci } from './geometry.js';
@@ -8,7 +9,8 @@ import { Figure } from './figure.js';
 import { initCalipers } from './calipers.js';
 import { drawThumb } from './thumb.js';
 import { initReplay } from './replay.js';
-import { pointMap, cutFacts, segment, slug, TARGETS } from './figure-data.js';
+import { pointMap, cutFacts, compareFacts, applyLayers, segment, slug, TARGETS } from './figure-data.js';
+import { drawChart, rowCard, tableHtml } from './compare.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const $ = (id) => document.getElementById(id);
@@ -52,6 +54,11 @@ async function main() {
   const c = buildConstruction(data.construction);
   const pts = pointMap(data);
   c.objects.get('O').spec = { labelAt: data.construction.originLabelAt || 'sw' };
+  const layers = data.layers || [];
+  const layerOn = Object.fromEntries(layers.map((l) => [l.id, l.checked !== false]));
+  applyLayers(c, layers, layerOn); // a layer that starts off stays out of the title drawing too
+  const cuts = data.cuts || [];
+  const compare = (data.compare || []).map((block) => ({ block, facts: compareFacts(block) }));
 
   // ----- text from the data -----
   $('page-title').textContent = data.title;
@@ -151,8 +158,18 @@ async function main() {
     }
   }
   const render0 = fig.render.bind(fig);
+  // "compassStyles": only arcs of these styles get the engine's compass while they are new (a spiral step
+  // draws several arcs at once). The engine adds one g.compass per new circle, in drawing order.
+  const compassStyles = data.construction.compassStyles;
+  function trimCompasses() {
+    if (!compassStyles) return;
+    const current = fig.completed ? -1 : fig.shown - 1;
+    const arcs = [...fig.c.objects.values()].filter((o) => o.kind === 'circle' && !o.builtin && o.style !== 'hidden' && o.step === current);
+    fig.layers.points.querySelectorAll('g.compass').forEach((g, k) => { if (!compassStyles.includes(arcs[k]?.baseStyle ?? arcs[k]?.style)) g.remove(); });
+  }
   fig.render = (animate) => {
     render0(animate);
+    trimCompasses();
     drawMarks();
     tagPoints();
     svg.classList.toggle('hide-labels', !show.labels);
@@ -160,6 +177,19 @@ async function main() {
     svg.classList.toggle('narrow', fig.size.w < 560);
   };
   svg.addEventListener('pointerleave', () => { if (pointNow) { pointNow = null; drawMarks(); refreshInfo(); } });
+  // "fitShown": during the steps the view fits what is drawn so far, so a figure that grows (a spiral)
+  // starts large and zooms out step by step. The overview and Completed fit everything.
+  const fitShown = !!data.construction.fitShown;
+  if (fitShown) {
+    const bounds0 = fig.bounds.bind(fig);
+    fig.bounds = () => {
+      if (step === null || fig.completed) return bounds0();
+      const later = [...fig.c.objects.values()].filter((o) => !o.builtin && o.step >= fig.shown && o.style !== 'hidden');
+      for (const o of later) { o.fitStyle = o.style; o.style = 'hidden'; }
+      try { return bounds0(); } finally { for (const o of later) o.style = o.fitStyle; }
+    };
+  }
+  const refit = (animate) => { if (fitShown && !fig.userMoved) fig.fit(animate); };
   fig.set(c);
 
   $('zoom-in').addEventListener('click', () => fig.zoom(1.4));
@@ -167,6 +197,19 @@ async function main() {
   $('zoom-fit').addEventListener('click', () => { pointNow = null; fig.fit(true); refreshInfo(); });
   $('show-labels').addEventListener('change', (e) => { show.labels = e.target.checked; fig.render(false); });
   $('show-grid').addEventListener('change', (e) => { show.grid = e.target.checked; fig.render(false); });
+  // Extra switches from the data's "layers" (e.g. the golden spiral on the spiral page).
+  const layerBox = document.querySelector('.layers');
+  for (const l of layers) {
+    const lab = document.createElement('label');
+    lab.className = 'switch';
+    lab.innerHTML = `<input type="checkbox" id="layer-${esc(l.id)}"${layerOn[l.id] ? ' checked' : ''}> ${esc(l.label)}`;
+    layerBox.appendChild(lab);
+    lab.querySelector('input').addEventListener('change', (e) => {
+      layerOn[l.id] = e.target.checked;
+      applyLayers(c, layers, layerOn);
+      if (!fig.userMoved) fig.fit(false); else fig.render(false);
+    });
+  }
 
   // ----- tabs: the steps and the golden cuts share the panel beside the figure -----
   const TABS = ['recipe', 'cuts'];
@@ -224,22 +267,26 @@ async function main() {
     stopPlay();
     step = null;
     fig.show(N, false, animate);
+    refit(animate);
     svg.setAttribute('aria-label', baseLabel);
     if (hash) setHash('#recipe');
-    const golden = data.cuts.filter((ct) => (ct.ratio || 'Φ') === 'Φ').length;
-    const groups = data.groups.map((g) => ({ ...g, n: data.cuts.filter((ct) => ct.group === g.id).length })).filter((g) => g.n);
+    const golden = cuts.filter((ct) => (ct.ratio || 'Φ') === 'Φ').length;
+    const groups = (data.groups || []).map((g) => ({ ...g, n: cuts.filter((ct) => ct.group === g.id).length })).filter((g) => g.n);
     panel.innerHTML = `
       <h3 id="recipe-title">${esc(data.construction.name)}</h3>
       <dl class="stats">
         <div><dt>Steps</dt><dd class="num">${N}</dd></div>
-        <div><dt>Golden cuts</dt><dd class="num">${golden}</dd></div>
+        ${cuts.length ? `<div><dt>Golden cuts</dt><dd class="num">${golden}</dd></div>` : ''}
         ${groups.map((g) => `<div><dt>${esc(g.title)}</dt><dd class="num">${g.n}</dd></div>`).join('')}
+        ${(data.construction.stats || []).map((st) => `<div><dt>${esc(st.label)}</dt><dd class="num">${esc(st.value)}</dd></div>`).join('')}
       </dl>
       <p class="step-text">${esc(data.construction.overview || '')}</p>
       <div class="step-nav"><button type="button" class="primary" id="start-steps">See steps to construct <span aria-hidden="true">→</span></button></div>
-      <button type="button" class="link" id="to-cuts">Show the golden cuts</button>`;
+      ${cuts.length ? '<button type="button" class="link" id="to-cuts">Show the golden cuts</button>' : ''}
+      ${compare.length ? '<a class="link" href="#compare">See every row of the comparison</a>' : ''}`;
     $('start-steps').addEventListener('click', () => goStep(0));
-    $('to-cuts').addEventListener('click', () => { showTab('cuts', { focus: true }); setHash('#cuts'); });
+    $('to-cuts')?.addEventListener('click', () => { showTab('cuts', { focus: true }); setHash('#cuts'); });
+    renderCompare();
     refreshInfo();
   }
 
@@ -254,6 +301,7 @@ async function main() {
     if (cutNow !== null) { cutNow = null; renderCuts(); }
     const done = i === N;
     fig.show(done ? N : i + 1, done, forward);
+    refit(forward);
     if (hash) setHash(hashFor(i));
     const dots = recipe.map((_, k) => `<button type="button" class="dot${k < i ? ' past' : ''}${k === i ? ' now' : ''}" data-step="${k}" aria-label="Step ${k + 1}"></button>`).join('')
       + `<button type="button" class="dot end${done ? ' now' : ''}" data-step="${N}" aria-label="Completed"></button>`;
@@ -263,6 +311,7 @@ async function main() {
         <h3 id="recipe-title">${esc(data.construction.name)}</h3>
         <p class="eyebrow">Step ${i + 1} of ${N}</p>
         <p class="step-text" aria-live="polite">${esc(c.steps[i].caption)}</p>
+        ${compareNow(i + 1)}
         <div class="dots">${dots}</div>
         <div class="step-nav">
           <button type="button" class="secondary" id="back" ${i === 0 ? 'disabled' : ''}><span aria-hidden="true">←</span> Back</button>
@@ -284,6 +333,7 @@ async function main() {
         <h3 id="recipe-title">${esc(data.construction.name)}</h3>
         <p class="completed" aria-live="polite"><span class="check" aria-hidden="true">✓</span> Completed</p>
         <p class="step-text">${esc(data.construction.completed || '')}</p>
+        ${compareNow(N)}
         <div class="dots">${dots}</div>
         <div class="step-nav">
           <button type="button" class="secondary" id="back"><span aria-hidden="true">←</span> Back</button>
@@ -298,7 +348,50 @@ async function main() {
       if (focus) $('done').focus({ preventScroll: true });
     }
     panel.querySelectorAll('.dots .dot').forEach((b) => b.addEventListener('click', () => goStep(Number(b.dataset.step))));
+    panel.querySelectorAll('svg.cmp-chart').forEach((sv) => {
+      const k = Number(sv.dataset.block);
+      drawChart(sv, compare[k].block, compare[k].facts, { upTo: done ? N : i + 1, current: done ? N : i + 1, mini: true });
+    });
+    renderCompare();
     refreshInfo();
+  }
+
+  // ----- compare: the rows of the current step beside the player, every row in its own section -----
+  // Steps count from 1 in the data ("step": 3 is the third step).
+  function compareNow(s) {
+    const html = compare.map(({ block, facts }, k) => {
+      const f = facts.find((r) => r.step === s);
+      if (!f) return '';
+      return `${rowCard(block, f)}<svg class="cmp-chart mini" data-block="${k}" role="img" aria-label="${esc(block.title)}: the rows up to this step"></svg>`;
+    }).join('');
+    return html ? `<div class="cmp-now">${html}</div>` : '';
+  }
+  const compareBox = $('compare-body');
+  function renderCompare() {
+    if (!compare.length || !compareBox) return;
+    const cur = step === null ? null : Math.min(step + 1, N);
+    compareBox.innerHTML = compare.map(({ block }, k) => `
+      <article class="cmp-block" id="compare-${esc(block.id)}">
+        <h3>${esc(block.title)}</h3>
+        ${block.intro ? `<p class="muted">${esc(block.intro)}</p>` : ''}
+        <svg class="cmp-chart" data-block="${k}" role="img" aria-label="${esc(block.title)}: chart of the table below"></svg>
+        ${tableHtml(block, compare[k].facts, cur)}
+      </article>`).join('');
+    compareBox.querySelectorAll('svg.cmp-chart').forEach((sv) => {
+      const k = Number(sv.dataset.block);
+      drawChart(sv, compare[k].block, compare[k].facts, { current: cur, onPick: openStep });
+    });
+    compareBox.querySelectorAll('.cmp-step').forEach((b) => b.addEventListener('click', () => openStep(Number(b.dataset.step))));
+  }
+  function openStep(s) {
+    goStep(s - 1, { focus: false });
+    $('explorer').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  if (compare.length) {
+    $('compare').hidden = false;
+    $('nav-compare').hidden = false;
+    let lastW = 0; let t = null; // the charts are drawn at their shown size: redraw when that changes
+    addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { if (compareBox.clientWidth !== lastW) { lastW = compareBox.clientWidth; renderCompare(); } }, 150); });
   }
 
   document.addEventListener('keydown', (e) => {
@@ -379,6 +472,10 @@ async function main() {
     }
   }
   renderCuts();
+  if (!cuts.length) { // a page with no golden cuts (the spiral page) has only the steps
+    tabEls.cuts.hidden = true;
+    tabEls.recipe.closest('.tabs').classList.add('single');
+  }
 
   // Points table: a row lights its point on the finished figure.
   $('points-body').addEventListener('click', (e) => {
