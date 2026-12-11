@@ -4,7 +4,7 @@ Canonical notes for any coding agent. Claude Code reads them through CLAUDE.md. 
 
 ## Project
 
-**Golden Section**: a hub of interactive pages that find the golden ratio in classic figures (many from cut-the-knot.org's list), one folder per construction, each with a step player and every golden cut checked exactly. By Giacomo Aureo.
+**Golden Section**: a hub of interactive pages that find the golden ratio in classic figures (many from cut-the-knot.org's list), one folder per construction, each with a step player and every golden cut worked out exactly in the data and recomputed to 1e-12. By Giacomo Aureo.
 Live: GitHub Pages from `main`, root: https://sacred-geometry.github.io/golden-section/ (hub) and `…/triangle/` (first page).
 
 Part of the Sacred Geometry pages with [Golden Angle](https://github.com/Sacred-Geometry/golden-angle), [Nine Square](https://github.com/Sacred-Geometry/nine-square). The pages share one page shell, figure engine and step player: a shared feature is built once in the lead page, then ported with the same element ids, CSS classes and function names.
@@ -31,6 +31,7 @@ Part of the Sacred Geometry pages with [Golden Angle](https://github.com/Sacred-
 - The Φ and φ box opens by saying that phi is the 21st letter of the Greek alphabet; keep that line in every copy of the box.
 - Verify every golden section before showing it; correct or drop a claim that doesn't hold, and say so on the page (the triangle page's arc row is the example).
 - **↻ Replay.** Any page with a landing hero animation or quick opening display gets a `↻ Replay` button beside it, like Golden Angle's seed pattern (`#seeds-replay` in golden-angle: cancel and play each of the element's `getAnimations({subtree: true})`; hide the button where `getAnimations` is missing or reduced motion is set). Future pages include it from their first build.
+- **"Exact" wording (S3 audit).** "Worked out exactly" is the algebra written in the data (exact text, each cut's `work`). What `tools/validate.mjs` and the pages do is recompute in floating point to 1e-12; say "recomputed" or "checked to 1e-12" for that, never "proved" or "checked exactly". A symbolic (SymPy) run counts only if its script is in the repo.
 - **Fonts.** System font stacks only (`--serif`, `--sans` in `css/style.css`). No Google Fonts or other third-party font, script or tracking requests.
 
 ## Ground rules
