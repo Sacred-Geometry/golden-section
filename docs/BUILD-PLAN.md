@@ -12,7 +12,7 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 
 ## Phase 2 · Triangle page polish
 - [x] S5 Review the triangle page and send notes (owner)
-- [ ] S6 Export row on every figure page: print sheet, Copy SVG and GeoGebra commands (Sonnet · medium)
+- [x] S6 Export row on every figure page: print sheet, Copy SVG and GeoGebra commands (Sonnet · medium)
 
 ## Phase 3 · More constructions
 - [~] S7 Ongoing: add the next cut-the-knot construction as a page (Sonnet · medium)

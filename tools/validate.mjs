@@ -17,7 +17,33 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { buildConstruction, exactValue } from '../js/geometry.js';
+import { svgDocument, geogebraCommands, geogebraScript, ggbNames } from '../js/export.js';
+import { replay, unpackExecute } from './ggb-replay.mjs';
 import { evalExact, pointMap, segment, cutFacts, compareFacts, mirrorFigure, TARGETS, slug } from '../js/figure-data.js';
+
+// Exports (S6): the SVG has no bad number, the one-line GeoGebra Execute command unpacks to its commands,
+// and a replay of those commands lands every drawn point where the page puts it.
+function checkExports(c, label, where, problems) {
+  try {
+    const svg = svgDocument(c, { title: label });
+    if (!svg.startsWith('<svg ') || !svg.endsWith('</svg>') || /NaN|undefined|Infinity/.test(svg)) problems.push(where('the SVG export has a bad number.'));
+    const cmds = geogebraCommands(c);
+    const script = geogebraScript(c);
+    if (/[\n\r]/.test(script)) problems.push(where('the GeoGebra Execute line holds a line break.'));
+    if (JSON.stringify(unpackExecute(script)) !== JSON.stringify(cmds)) problems.push(where('the GeoGebra Execute line does not unpack to its commands.'));
+    for (const l of cmds) if (/\u2212/.test(l)) problems.push(where(`the GeoGebra command "${l}" uses a Unicode minus.`));
+    const env = replay(script);
+    const names = ggbNames([...c.objects.keys()]);
+    for (const o of c.objects.values()) {
+      if (o.kind !== 'point') continue;
+      const p = env.get(names.get(o.id));
+      if (!p || Math.hypot(p.x - o.x, p.y - o.y) > 1e-9 * Math.max(1, Math.hypot(o.x, o.y))) problems.push(where(`the GeoGebra commands put ${o.id} at (${p?.x}, ${p?.y}), the page at (${o.x}, ${o.y}).`));
+    }
+  } catch (err) {
+    problems.push(where(`export failed: ${err.message}`));
+  }
+}
+
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const quiet = process.argv.includes('--quiet');
@@ -66,6 +92,7 @@ for (const page of hub?.pages || []) {
     problems.push(where(err.message));
     continue;
   }
+  checkExports(c, data.title, where, problems);
 
   // 2. Points: one entry per drawn point, exact text that matches the construction.
   let pts;
@@ -152,6 +179,7 @@ for (const page of hub?.pages || []) {
     try {
       const f = mirrorFigure(data);
       const mc = buildConstruction(f.construction);
+      checkExports(mc, data.title, (t) => where(`mirror: ${t}`), problems);
       for (const [id, p] of pointMap({ points: f.points })) {
         const o = mc.objects.get(id);
         if (!o || Math.hypot(o.x - p.x, o.y - p.y) > TOL * scale) problems.push(where(`mirror: point ${id} does not match the mirrored construction.`));
