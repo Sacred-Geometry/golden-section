@@ -42,7 +42,7 @@ for (const [text, want] of [['2√3 φ', Math.sqrt(3) * (Math.sqrt(5) - 1)], ['6
 
 const hub = await json('data/pages.json');
 const HUB_KEYS = ['id', 'path', 'title', 'summary', 'status'];
-const LETTER = /^[A-HJ-NP-Z]$/; // one capital letter; I is skipped and O is the centre
+const LETTER = /^[A-HJ-NP-Z]$/; // one capital letter; I is skipped and O is the center
 
 for (const page of hub?.pages || []) {
   const name = `data/pages.json, page "${page.id ?? '?'}"`;
@@ -71,7 +71,7 @@ for (const page of hub?.pages || []) {
   let pts;
   try { pts = pointMap(data); } catch (err) { problems.push(where(err.message)); continue; }
   const scale = Math.max(...[...pts.values()].map((p) => Math.hypot(p.x, p.y)), 1);
-  if (!pts.has('O')) problems.push(where('"points" needs the centre O.'));
+  if (!pts.has('O')) problems.push(where('"points" needs the center O.'));
   for (const [id, p] of pts) {
     if (id !== 'O' && !LETTER.test(id)) problems.push(where(`point "${id}": use one capital letter, not I or O.`));
     const o = c.objects.get(id);
@@ -113,7 +113,7 @@ for (const page of hub?.pages || []) {
       const r = Math.hypot(f.long.to.x, f.long.to.y);
       for (const id of [cut.from, cut.at, cut.to]) {
         const p = pts.get(id);
-        if (Math.abs(Math.hypot(p.x, p.y) - r) > TOL * r) problems.push(where(`${cn}: ${id} is not on the circle centred on O through ${cut.at}.`));
+        if (Math.abs(Math.hypot(p.x, p.y) - r) > TOL * r) problems.push(where(`${cn}: ${id} is not on the circle centered on O through ${cut.at}.`));
       }
     }
     if (Math.abs(f.gap) > TOL * f.targetValue) problems.push(where(`${cn}: ${f.long.name} ÷ ${f.short.name} = ${f.ratio}, not ${f.target} = ${f.targetValue}.`));

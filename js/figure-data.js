@@ -46,7 +46,7 @@ export function segment(data, pts, a, b) {
   return { name: a + b, from: P, to: Q, value: dist(P, Q), exact };
 }
 
-/** Clockwise-free arc size in degrees from P to Q around centre Z (the smaller arc). */
+/** Clockwise-free arc size in degrees from P to Q around center Z (the smaller arc). */
 function arcDegrees(Z, P, Q) {
   const a = Math.atan2(P.y - Z.y, P.x - Z.x);
   const b = Math.atan2(Q.y - Z.y, Q.x - Z.x);
@@ -58,7 +58,7 @@ function arcDegrees(Z, P, Q) {
 /**
  * Everything the page and the validator need about one cut: the long part (from → at), the short part
  * (at → to), the whole, the computed ratio and its gap from the claimed target. For kind "chords" the two
- * parts are chords of the circle centred on O, and the arcs are measured too.
+ * parts are chords of the circle centered on O, and the arcs are measured too.
  */
 export function cutFacts(data, pts, cut) {
   const long = segment(data, pts, cut.from, cut.at);

@@ -5,7 +5,7 @@
   "short": "Φ spiral and Fibonacci spiral",
   "lede": "The Fibonacci spiral turns quarter circles of radius 1, 1, 2, 3, 5, 8, …; the golden spiral grows by exactly Φ every quarter turn. Against the golden spiral the Fibonacci corners approach (squares Φⁿ/√5, its eye inside the first square), the Fibonacci turns land alternately bigger and smaller than the golden ones, and the Fibonacci rectangles alternately over and under Φ, closer with every turn.",
   "summary": "The Fibonacci spiral against the golden spiral it approaches: the turns 1, 1, 2, 3, 5, … are alternately bigger and smaller than the golden spiral's, closer every turn.",
-  "unit": "Units: the first square's side is 1. O = (0, 0) is where the Fibonacci spiral starts; x points right and y up. The golden spiral drawn here has squares of side Φⁿ/√5 and its eye at B = (−1/5, 3/5).",
+  "unit": "The first square's side is 1 unit. O = (0, 0) is where the Fibonacci spiral starts; x points right and y up. The golden spiral drawn here has squares of side Φⁿ/√5 and its eye at B = (−1/5, 3/5).",
   "credit": "Page by Giacomo Aureo, part of the Sacred Geometry project.",
   "sources": [
     {
@@ -211,7 +211,7 @@
     "arcsClockwise": true,
     "mirror": {
       "label": "Counter-clockwise",
-      "unit": "Units: the first square's side is 1. O = (0, 0) is where the Fibonacci spiral starts; x points right and y up. The golden spiral drawn here has squares of side Φⁿ/√5 and its eye at B = (1/5, 3/5).",
+      "unit": "The first square's side is 1 unit. O = (0, 0) is where the Fibonacci spiral starts; x points right and y up. The golden spiral drawn here has squares of side Φⁿ/√5 and its eye at B = (1/5, 3/5).",
       "steps": [
         "Start at O with a square of side 1. The Fibonacci spiral turns a quarter circle of radius 1 about (0, 1), from O to A = (1, 1). The golden spiral (gold) winds out of its eye B = (1/5, 3/5), inside this same square. The golden spiral's turn 1 has radius Φ/√5, so this Fibonacci turn is the bigger one.",
         "Add a second square of side 1 above the first. The turn from A to C = (0, 2) has radius 1 again, about (0, 1). The golden spiral's turn 2 has radius Φ²/√5, so this Fibonacci turn is the smaller one. The rectangle so far is 2 by 1.",
