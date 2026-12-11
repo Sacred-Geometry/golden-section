@@ -36,7 +36,7 @@ Top level: `{version, id, title, short, lede, summary, unit, credit, sources, ch
 | --- | --- |
 | `title`, `lede` | The page heading and the paragraph under it. |
 | `short`, `summary` | Short name and one-line summary. |
-| `unit` | One or two sentences on the coordinates: where the centre is, the radius, which unit lengths use. |
+| `unit` | One or two sentences on the coordinates: where the center is, the radius, which unit lengths use. It sits beside the heading "The figure and its coordinates", so it starts with the drawing, not with the word "Coordinates". |
 | `credit` | The page credit, e.g. `Page by Giacomo Aureo, part of the Sacred Geometry project.` |
 | `sources` | `{label, text, url, link}`: who found the construction and where, as the source reports it. |
 | `checks` | Paragraphs for "What was checked": what holds, what was corrected or dropped, what was found. |
@@ -66,7 +66,7 @@ Styles an item may name: `ring` (gold circle), `midline` (blue), `red`, `perp` (
 
 One entry per drawn point, including `O`: `{id, exact: [x, y], where, was}`. `exact` is text (`"(3√15 − 5√3)/5"`); the page computes the decimals. `where` describes the point; `was` is its letter in the source figure, or `""`.
 
-The rule: `O` is the centre. Other points take one capital letter in the order the steps draw them, skipping `I` so it is not read as 1. The validator checks that every drawn point has an entry and that its exact text matches the construction.
+The rule: `O` is the center. Other points take one capital letter in the order the steps draw them, skipping `I` so it is not read as 1. The validator checks that every drawn point has an entry and that its exact text matches the construction.
 
 ### `lengths`
 
@@ -82,7 +82,7 @@ Segment name (two letters) → exact text, e.g. `"AK": "4√3 φ"`. Either order
 | `group` | One of the `groups` ids. |
 | `from`, `at`, `to` | The cut reads along the segment: the long part is `from`→`at`, the short part `at`→`to`. |
 | `ratio` | `Φ` (a golden cut, the default), `Φ²`, `Φ³` or `Φ⁴`. |
-| `kind` | Leave out for a point on a segment. `chords` for a point on the circle (centre O) between `from` and `to`: the parts are the two chords, and the page also measures the arcs. |
+| `kind` | Leave out for a point on a segment. `chords` for a point on the circle (center O) between `from` and `to`: the parts are the two chords, and the page also measures the arcs. |
 | `was` | Optional: the source's name for the row. |
 | `work` | The exact working, shown as written. |
 | `note` | Optional remark under the card. |

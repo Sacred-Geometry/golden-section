@@ -3,9 +3,9 @@
   "id": "triangle",
   "title": "The golden midline: a triangle in a circle",
   "short": "Triangle in a circle",
-  "lede": "Draw an equilateral triangle in a circle, join the midpoints of two sides and carry the line on to the circle: the second midpoint cuts it in the golden ratio. A few more straight lines find nine more golden cuts.",
+  "lede": "Draw an equilateral triangle in a circle and join the midpoints of two of its sides. Carry that line on to the circle at both ends: each midpoint cuts the line from the other midpoint to the circle in the golden ratio, one on each side of the drawing. A few more straight lines find eight more golden cuts.",
   "summary": "Odom's midline and Dettmer's figure: an equilateral triangle in a circle, ten golden cuts, one corrected claim.",
-  "unit": "Coordinates: the circle has centre O = (0, 0) and radius 4, so each side of the triangle is 4√3 ≈ 6.928. A ratio of two lengths has no unit, so the same cuts hold at any size.",
+  "unit": "The circle has center O = (0, 0) and radius 4, with x pointing right and y up, so each side of the triangle is 4√3 ≈ 6.928. A ratio of two lengths has no unit, so the same cuts hold at any size.",
   "credit": "Page by Giacomo Aureo, part of the Sacred Geometry project.",
   "sources": [
     {
@@ -30,11 +30,13 @@
   "checks": [
     "Every cut on this page was checked exactly: each point has exact coordinates (square roots), and long ÷ short simplifies to Φ (or to Φ² or Φ³ where the row says so). The page also recomputes each ratio from the coordinates; the gap from Φ is at the level of computer rounding, about 10⁻¹⁶.",
     "Five of the six rows in goldennumber.net's table hold as written. The arc row needs a correction: its golden point (G there, J here) does not split the arc in the golden ratio, because the arcs are 75.52° and 44.48° (ratio 1.698). It splits the chords: AJ ÷ JD = Φ. The ratio the table gives for that row, \"EF to EG\" (AD to AJ here), is √2 ≈ 1.414, not Φ.",
-    "goldennumber.net finds W and Z (P and M here) as the feet of perpendiculars from Y (K here). The same points come from straight lines alone: GJ crosses ED at M, and the line from K through N crosses AC at P. After the triangle and its midpoints, the figure needs only a straightedge.",
-    "Four more golden cuts turned up in the check: E cuts FH (the mirror image of Odom's cut), N cuts the whole chord HJ, N cuts AM, and M cuts JG. They are listed under \"Also golden\". The quadrilateral EPKM is a rectangle, since ED is perpendicular to AC."
+    "goldennumber.net finds W and Z (P and M here) as the feet of perpendiculars from Y (K here). The same points come from straight lines alone: GJ crosses ED at M, and the line from K through N crosses AC at P. The circle, and the arc centered on B that gives C and D, need a compass (or a round plate or bowl to trace around, once at O and once at B). After the triangle and its midpoints, the rest of the figure needs only a straightedge.",
+    "Four more golden cuts turned up in the check: E cuts FH (the mirror image of Odom's cut), N cuts the whole chord HJ, N cuts AM, and M cuts JG. They are listed under \"Also golden\". The quadrilateral EPKM is a rectangle, since ED is perpendicular to AC, but not a golden one: EM = PK = 6φ and EP = MK = 2√3 φ², so its sides are in the ratio √3 Φ ≈ 2.80. The triangle OEP has a right angle at E, with legs OE = 2 and EP = 2√3 φ², a ratio of Φ² ÷ √3 ≈ 1.51, so it is not golden either.",
+    "Arcs and chords. No ratio of two arcs between the six points on the circle (A, B, C, D, H, J) is Φ, Φ² or Φ³; the pair in the table, 75.52° and 44.48°, gives 1.698. The chords are golden: CJ = AJ + JD by Ptolemy's theorem on the quadrilateral ACJD, whose triangle sides are equal, and AJ ÷ JD = Φ, so CJ ÷ AJ = Φ and CJ ÷ JD = Φ².",
+    "Triangles with golden sides. Where two sides of a triangle in this figure are in the ratio Φ and meet at 60° or 120°, the third side is √2 times the shorter (at 60°) or the longer (at 120°). In triangle EAJ, EA = 2√3 and EJ = 2√3 Φ meet at 60°, so AJ = √2 · EA = 2√6. In triangle ECJ they meet at 120°, so CJ = √2 · EJ = 2√6 Φ."
   ],
   "legend": {
-    "intro": "O is the centre. The other letters follow the order the steps draw the points, skipping I so it is not read as 1. A cut reads along its segment, from one end through the cut point to the other. The last column gives each point's letter on goldennumber.net's figure.",
+    "intro": "O is the center. The other letters follow the order the steps draw the points, skipping I so it is not read as 1. A cut reads along its segment, from one end through the cut point to the other. The last column gives each point's letter on goldennumber.net's figure.",
     "was": "Source letter"
   },
   "construction": {
@@ -46,7 +48,7 @@
     "completed": "One circle, one equilateral triangle and a handful of straight lines give ten golden cuts. Open Golden cuts to light each one on the figure.",
     "steps": [
       {
-        "text": "Draw a circle with centre O and radius 4.",
+        "text": "Draw a circle with center O and radius 4.",
         "draw": [{"circle": "c", "center": "O", "radius": 4, "style": "ring"}]
       },
       {
@@ -59,7 +61,7 @@
         ]
       },
       {
-        "text": "Keep the compass at the radius. An arc centred on B through O cuts the circle at C and D.",
+        "text": "Keep the compass at the radius. An arc centered on B through O cuts the circle at C and D.",
         "draw": [
           {"circle": "cB", "center": "B", "through": "O", "style": "compass", "arc": {"around": "O", "sweep": 140}},
           {"point": "C", "on": ["cB", "c"], "pick": "left", "labelAt": "sw"},
@@ -75,7 +77,7 @@
         ]
       },
       {
-        "text": "Draw lines from D and from C through the centre O. They cross the opposite sides at their midpoints, E on AC and F on AD. The diameter crosses CD at its midpoint G. These three lines are the medians.",
+        "text": "Draw lines from D and from C through the center O. They cross the opposite sides at their midpoints, E on AC and F on AD. The diameter crosses CD at its midpoint G. These three lines are the medians.",
         "draw": [
           {"line": "lineDO", "through": ["D", "O"], "style": "hidden"},
           {"point": "E", "on": ["lineDO", "AC"], "labelAt": "w"},
@@ -142,9 +144,9 @@
     ]
   },
   "points": [
-    {"id": "O", "exact": ["0", "0"], "where": "centre of the circle, where the three medians meet", "was": ""},
+    {"id": "O", "exact": ["0", "0"], "where": "center of the circle, where the three medians meet", "was": ""},
     {"id": "A", "exact": ["0", "4"], "where": "top of the circle, a corner of the triangle", "was": "E"},
-    {"id": "B", "exact": ["0", "−4"], "where": "bottom of the circle, centre of the compass arc", "was": ""},
+    {"id": "B", "exact": ["0", "−4"], "where": "bottom of the circle, center of the compass arc", "was": ""},
     {"id": "C", "exact": ["−2√3", "−2"], "where": "the arc round B meets the circle (left), a corner", "was": "D"},
     {"id": "D", "exact": ["2√3", "−2"], "where": "the arc round B meets the circle (right), a corner", "was": "F"},
     {"id": "E", "exact": ["−√3", "1"], "where": "midpoint of AC", "was": "A"},
@@ -167,7 +169,8 @@
     "HN": "2√15 φ", "NJ": "2√15 φ²", "HJ": "2√15",
     "AN": "√(66 − 18√5) φ", "NM": "√(66 − 18√5) φ²", "AM": "√(66 − 18√5)",
     "JM": "2√6 φ", "MG": "2√6 φ²", "JG": "2√6",
-    "AJ": "2√6", "JD": "2√6 φ",
+    "AJ": "2√6", "JD": "2√6 φ", "CJ": "2√6 Φ",
+    "MK": "2√3 φ²", "OE": "2",
     "CL": "4√30/5", "LK": "4√30/5 φ²", "CK": "4√6 φ",
     "EL": "6√5/5", "LM": "6√5/5 φ²",
     "CE": "2√3", "CP": "2√3 (1 + φ²)",

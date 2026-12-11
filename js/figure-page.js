@@ -229,7 +229,18 @@ async function main() {
   $('zoom-out').addEventListener('click', () => fig.zoom(1 / 1.4));
   $('zoom-fit').addEventListener('click', () => { pointNow = null; fig.fit(true); refreshInfo(); });
   $('show-labels').addEventListener('change', (e) => { show.labels = e.target.checked; fig.render(false); });
-  $('show-grid').addEventListener('change', (e) => { show.grid = e.target.checked; fig.render(false); });
+  // Grid switches. "Triangular grid" (golden-angle's S16) swaps the square background for a triangular one;
+  // it turns the grid on, and turning the grid off turns it off too. Only the background changes.
+  const gridBox = $('show-grid');
+  const triBox = $('tri-grid');
+  gridBox.addEventListener('change', () => {
+    show.grid = gridBox.checked;
+    if (!show.grid && triBox.checked) { triBox.checked = false; fig.setTriangular(false); } else fig.render(false);
+  });
+  triBox.addEventListener('change', () => {
+    if (triBox.checked && !gridBox.checked) { gridBox.checked = true; show.grid = true; }
+    fig.setTriangular(triBox.checked);
+  });
   // Extra switches from the data's "layers" (e.g. the golden spiral on the spiral page).
   const layerBox = document.querySelector('.layers');
   for (const l of layers) {
