@@ -22,7 +22,7 @@ export function decimal(v, places = 6) {
   return minus(`${m} × 10${String(Number(e)).split('').map((c) => SUP[c]).join('')}`);
 }
 
-/** "over Φ" / "under Φ" (or the block's own words), with a class for the badge colour. */
+/** "over Φ" / "under Φ" (or the block's own words), with a class for the badge color. */
 export const sideWord = (block, f) => (f.side === 'over' ? block.over || 'over' : f.side === 'under' ? block.under || 'under' : 'on target');
 
 /** One row as a short card for the step panel. */

@@ -24,7 +24,7 @@ Part of the Sacred Geometry pages with [Golden Angle](https://github.com/Sacred-
 
 - Author: **Giacomo Aureo**. Use this name in credits, READMEs and page text.
 - Capital **Φ = 1.618…** (golden ratio), small **φ = 0.618…** (= 1/Φ). In code, `PHI` is Φ.
-- **Spelling.** American English: *center*, not *centre* (owner's choice, 11 Dec 2026). The copied engine files still say "centre" in comments until golden-angle changes them.
+- **Spelling.** American English: *center*, not *centre* (owner's choice, 11 Dec 2026). Also *labeled*, *colored*, *gray*, *millimeter*. The shared engine files use it too.
 - Links that leave the page open in a new tab (`target="_blank" rel="noopener"`); in-page anchors don't. The page scripts set this on every `http` link.
 - No absolute claims ("no gaps", "never"). Outside sources are reported as the source's claim, not settled fact. Credit the people a source names (e.g. George Odom, Hans J. Dettmer) as that source reports them.
 - A page that opens with a quick hero animation gets a "↻ Replay" button for it (golden-angle's seed pattern, this hub's logo, each page's title figure); a new page inherits it from the shell.

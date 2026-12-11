@@ -241,14 +241,14 @@ export function geogebraCommands(c) {
           }
           break;
         case 'circle': {
-          const centre = ref(s.center ?? 'O');
+          const center = ref(s.center ?? 'O');
           if (o.arcMid !== undefined) {
             const a0 = o.arcMid - o.arcSweep / 2;
             const a1 = o.arcMid + o.arcSweep / 2;
-            lines.push(`${id} = CircularArc(${centre}, ${pt(o.cx + o.r * Math.cos(a0), o.cy + o.r * Math.sin(a0))}, ${pt(o.cx + o.r * Math.cos(a1), o.cy + o.r * Math.sin(a1))})`);
-          } else if (s.radius !== undefined) lines.push(`${id} = Circle(${centre}, ${ggbNum(o.r)})`);
-          else if (s.through !== undefined) lines.push(`${id} = Circle(${centre}, ${ref(s.through)})`);
-          else lines.push(`${id} = Circle(${centre}, Distance(${ref(s.compass[0])}, ${ref(s.compass[1])}))`);
+            lines.push(`${id} = CircularArc(${center}, ${pt(o.cx + o.r * Math.cos(a0), o.cy + o.r * Math.sin(a0))}, ${pt(o.cx + o.r * Math.cos(a1), o.cy + o.r * Math.sin(a1))})`);
+          } else if (s.radius !== undefined) lines.push(`${id} = Circle(${center}, ${ggbNum(o.r)})`);
+          else if (s.through !== undefined) lines.push(`${id} = Circle(${center}, ${ref(s.through)})`);
+          else lines.push(`${id} = Circle(${center}, Distance(${ref(s.compass[0])}, ${ref(s.compass[1])}))`);
           break;
         }
         case 'line':
