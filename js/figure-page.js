@@ -65,7 +65,7 @@ async function main() {
   $('page-lede').textContent = data.lede;
   $('page-unit').textContent = data.unit;
   $('page-credit').textContent = data.credit;
-  drawThumb($('hero-figure'), c, { pad: 0.04 });
+  drawThumb($('hero-figure'), c, { pad: 0.04, clockwise: !!data.construction.arcsClockwise });
   $('checks').innerHTML = (data.checks || []).map((t) => `<li>${esc(t)}</li>`).join('');
   $('sources-list').innerHTML = (data.sources || []).map((s) => `
     <li><h3>${esc(s.label)}</h3><p>${esc(s.text)}</p>${s.url ? `<p><a href="${esc(s.url)}">${esc(s.link || s.url)} ↗</a></p>` : ''}</li>`).join('');
@@ -167,9 +167,36 @@ async function main() {
     const arcs = [...fig.c.objects.values()].filter((o) => o.kind === 'circle' && !o.builtin && o.style !== 'hidden' && o.step === current);
     fig.layers.points.querySelectorAll('g.compass').forEach((g, k) => { if (!compassStyles.includes(arcs[k]?.baseStyle ?? arcs[k]?.style)) g.remove(); });
   }
+  // "arcsClockwise": the engine draws every arc counterclockwise; a figure that turns clockwise (the spiral)
+  // reverses each arc's path and its compass, so the draw-in follows the figure's own direction.
+  const ARC = /^M(\S+) (\S+)A(\S+) (\S+) 0 ([01]) ([01]) (\S+) (\S+)$/;
+  function reverseArcs() {
+    if (!data.construction.arcsClockwise) return;
+    for (const path of fig.layers.shapes.querySelectorAll('path.shape')) {
+      const m = ARC.exec(path.getAttribute('d') || '');
+      if (m) path.setAttribute('d', `M${m[7]} ${m[8]}A${m[3]} ${m[4]} 0 ${m[5]} ${1 - Number(m[6])} ${m[1]} ${m[2]}`);
+    }
+    for (const g of fig.layers.points.querySelectorAll('g.compass')) {
+      const leg = g.querySelector('.compass-leg');
+      const line = leg?.querySelector('line');
+      const pen = leg?.querySelector('.compass-pencil');
+      if (!line || !pen) continue;
+      const sweep = parseFloat(leg.style.getPropertyValue('--sweep'));
+      const rad = (sweep * Math.PI) / 180; // where the pen stopped: the start of the clockwise arc
+      const [cx, cy] = [Number(line.getAttribute('x1')), Number(line.getAttribute('y1'))];
+      const [dx, dy] = [Number(line.getAttribute('x2')) - cx, Number(line.getAttribute('y2')) - cy];
+      const x = cx + dx * Math.cos(rad) - dy * Math.sin(rad);
+      const y = cy + dx * Math.sin(rad) + dy * Math.cos(rad);
+      line.setAttribute('x2', x); line.setAttribute('y2', y);
+      pen.setAttribute('cx', x); pen.setAttribute('cy', y);
+      leg.style.setProperty('--sweep', `${-sweep}deg`);
+      leg.style.transform = `rotate(${-sweep}deg)`;
+    }
+  }
   fig.render = (animate) => {
     render0(animate);
     trimCompasses();
+    reverseArcs();
     drawMarks();
     tagPoints();
     svg.classList.toggle('hide-labels', !show.labels);

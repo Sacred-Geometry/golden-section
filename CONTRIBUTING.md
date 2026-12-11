@@ -55,6 +55,7 @@ Added here:
 | `result` | `{vertex, from, to}` naming two drawn points. The engine needs it for its bounds; these pages show no angle. |
 | `overview`, `completed` | The text before step 1 and at Completed. |
 | `fitShown` | Optional, `true`: during the steps the view fits only what is drawn so far, so a growing figure (a spiral) starts large and zooms out step by step. The overview and Completed fit everything. |
+| `arcsClockwise` | Optional, `true`: arcs are drawn and animated clockwise (the engine draws them counterclockwise), so a figure that turns clockwise, like the spiral page, draws each turn in its own direction. The title drawing and hub card follow it too. |
 | `compassStyles` | Optional list of styles, e.g. `["fib"]`: only new arcs of these styles get the drawing compass. Use it when a step draws several arcs at once. |
 | `stats` | Optional `[{label, value}]` added to the overview's numbers. |
 

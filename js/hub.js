@@ -55,7 +55,7 @@ async function main() {
       const data = await r.json();
       const c = buildConstruction(data.construction);
       applyLayers(c, data.layers); // layers that start off stay out of the card drawing
-      drawThumb(card.querySelector('svg'), c, { pad: 0.05 });
+      drawThumb(card.querySelector('svg'), c, { pad: 0.05, clockwise: !!data.construction.arcsClockwise });
       const golden = (data.cuts || []).filter((ct) => (ct.ratio || 'Φ') === 'Φ').length;
       const counts = [`${c.steps.length} steps`, golden ? `${golden} golden cuts` : '', p.source || ''].filter(Boolean);
       card.querySelector('[data-meta]').textContent = counts.join(' · ');
