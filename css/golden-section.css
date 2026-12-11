@@ -270,4 +270,4 @@ main > section.phi + section { border-top: 0; }
   .cmp-table .cmp-badge.cmp-over::before { content: "▲"; }
   .cmp-table .cmp-badge.cmp-under::before { content: "▼"; }
 }
-.side .export { margin: 0.8rem 0 0.6rem; }
+.side .export { margin: 0.4rem 0 0.6rem; padding: 0 0.9rem; gap: 0.4rem 0.5rem; }
