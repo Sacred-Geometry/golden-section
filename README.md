@@ -2,7 +2,7 @@
 
 Interactive constructions that display the golden ratio, Φ ≈ 1.618, inside classic figures. Each page draws its figure step by step, lights the golden cuts on it, and checks each one exactly before showing it. By Giacomo Aureo, part of [Sacred Geometry](https://github.com/Sacred-Geometry).
 
-Live (once GitHub Pages is on): https://sacred-geometry.github.io/golden-section/
+Live: https://sacred-geometry.github.io/golden-section/
 
 ## Pages
 

@@ -5,7 +5,7 @@ Canonical notes for any coding agent. Claude Code reads them through CLAUDE.md. 
 ## Project
 
 **Golden Section**: a hub of interactive pages that find the golden ratio in classic figures (many from cut-the-knot.org's list), one folder per construction, each with a step player and every golden cut checked exactly. By Giacomo Aureo.
-Live: GitHub Pages from `main`, root, once it is turned on: https://sacred-geometry.github.io/golden-section/ (hub) and `…/triangle/` (first page).
+Live: GitHub Pages from `main`, root: https://sacred-geometry.github.io/golden-section/ (hub) and `…/triangle/` (first page).
 
 Part of the Sacred Geometry pages with [Golden Angle](https://github.com/Sacred-Geometry/golden-angle), [Nine Square](https://github.com/Sacred-Geometry/nine-square). The pages share one page shell, figure engine and step player: a shared feature is built once in the lead page, then ported with the same element ids, CSS classes and function names.
 
