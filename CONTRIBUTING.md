@@ -6,7 +6,7 @@ Every construction is a folder with a data file. Adding one needs no change to t
 2. In the new `index.html`, change only the lines marked `EDIT` (title, description, canonical and Open Graph URL, share image and its alt text, the static `h1`). Each page has its own share card, `<page>/og-image.png` (1200 × 630): the page's title drawing beside its title and one line, in the style of the others, with no byline.
 3. Rewrite `figure.json` (format below).
 4. Add the page to `data/pages.json` (format below). Use `"status": "draft"` to keep it off the hub while you work.
-5. Run `node tools/validate.mjs`. It also runs on every pull request.
+5. Run `node tools/validate.mjs`. It also runs on every pull request. To look for golden cuts you have not listed, run `node tools/find-cuts.mjs pentagon` (your folder name): it prints every three collinear points whose parts are in the ratio Φ, Φ², Φ³ or Φ⁴. For a symmetric figure, list one half and say so on the page, as the pentagon page does; the other half is the mirror image.
 6. Preview: `python3 -m http.server 8000`, then open `http://localhost:8000/pentagon/`. The pages fetch JSON and use ES modules, so they need a server.
 
 Not comfortable editing JSON? Open an [issue](https://github.com/Sacred-Geometry/golden-section/issues) with the steps in plain words, the golden cuts you claim, a drawing and the credit you want.

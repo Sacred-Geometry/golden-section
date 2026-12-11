@@ -10,6 +10,7 @@ Live: https://sacred-geometry.github.io/golden-section/
 | --- | --- |
 | [The golden midline: a triangle in a circle](https://sacred-geometry.github.io/golden-section/triangle/) | George Odom's midline and Hans J. Dettmer's figure: an equilateral triangle in a circle, several golden cuts, and one corrected claim from the source. |
 | [The golden spiral and the Fibonacci spiral](https://sacred-geometry.github.io/golden-section/spiral/) | The Fibonacci spiral (squares 1 to 21) against the golden spiral it approaches: turns and rectangles alternately over and under, each gap from Φ worked out exactly and recomputed as a check. |
+| [The pentagram: golden cuts in a regular pentagon](https://sacred-geometry.github.io/golden-section/pentagon/) | A regular pentagon with its pentagram: each diagonal is cut by two others in the golden ratio, and the inner pentagon, a larger star, the axes and the chords give more golden cuts (the right-hand half is listed; the left is its mirror image). Each is worked out exactly and recomputed as a check. |
 
 Sibling pages: [Golden Angle](https://sacred-geometry.github.io/golden-angle/) · [A Golden Ruler: nine squares, one circle](https://sacred-geometry.github.io/nine-square/).
 
@@ -19,6 +20,7 @@ Sibling pages: [Golden Angle](https://sacred-geometry.github.io/golden-angle/) �
 - Every page is a folder with the same `index.html` shell and its own `figure.json`. The hub lists pages from `data/pages.json`.
 - The figure engine (`js/geometry.js`, `js/figure.js`), the calipers and `css/style.css` are shared with [golden-angle](https://github.com/Sacred-Geometry/golden-angle).
 - `node tools/validate.mjs` rebuilds every figure and checks every golden cut to twelve decimal places. It runs on every pull request.
+- `node tools/find-cuts.mjs <page>` searches a page's points for golden cuts it does not list yet.
 
 Adding a construction needs no code change: see [CONTRIBUTING.md](CONTRIBUTING.md). New pages come from [cut-the-knot.org's list of golden-ratio constructions](https://www.cut-the-knot.org/do_you_know/GoldenRatio.shtml) and from readers.
 
