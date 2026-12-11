@@ -15,8 +15,7 @@ One repo for every new golden-ratio page. `index.html` is the hub (a card per pa
 - Checks text: compass or round plate for the circle and arc; EPKM is a rectangle but not golden (sides ratio √3·Φ ≈ 2.80); OEP is not golden (Φ²/√3 ≈ 1.51); arcs have no Φ relation, the chords do (Ptolemy); triangles with golden sides at 60° and 120°. New validated lengths CJ, MK, OE.
 
 ## Known problems
-- Point labels near the spiral's eye crowd once the figure zooms out; zoom separates them.
-- On the spiral page the golden arcs lie on the Fibonacci ones from about turn 5, so the blue reads olive.
+- Spiral page: labels near the eye crowd when zoomed out (zoom separates them), and from about turn 5 the golden arcs lie on the Fibonacci ones, so the blue reads olive.
 - P (play) is ignored while focus is on a player button (same on every page).
 - No export row yet (S6). The copied engine files still say "centre" in comments until golden-angle changes them.
 - Seven crossing points on the triangle figure carry more golden cuts than the page lists (see the proposed steps in `docs/BUILD-PLAN.md`).
