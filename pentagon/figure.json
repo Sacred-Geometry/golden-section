@@ -35,7 +35,7 @@
   "construction": {
     "id": "pentagon",
     "name": "Regular pentagon and pentagram",
-    "originLabelAt": "n",
+    "originLabelAt": "s",
     "result": {
       "vertex": "O",
       "from": "A",
@@ -56,21 +56,21 @@
         ]
       },
       {
-        "text": "Mark the five corners of a regular pentagon on the circle: A at the top, then B, C, D and E going clockwise, each 72° round from the one before. Their exact coordinates are in the points table. (A compass and straightedge can find them; this page starts from the corners.)",
+        "text": "Mark the five corners of a regular pentagon on the circle: A at the bottom, then B, C, D and E going counterclockwise, each 72° round from the one before. Their exact coordinates are in the points table. (A compass and straightedge can find them; this page starts from the corners.)",
         "draw": [
           {
             "point": "A",
             "at": [
               "0",
-              "1"
+              "−1"
             ],
-            "labelAt": "n"
+            "labelAt": "s"
           },
           {
             "point": "B",
             "at": [
               "√(10 + 2√5)/4",
-              "(√5 − 1)/4"
+              "−(√5 − 1)/4"
             ],
             "labelAt": "e"
           },
@@ -78,23 +78,23 @@
             "point": "C",
             "at": [
               "√(10 − 2√5)/4",
-              "−(1 + √5)/4"
+              "(1 + √5)/4"
             ],
-            "labelAt": "se"
+            "labelAt": "ne"
           },
           {
             "point": "D",
             "at": [
               "−√(10 − 2√5)/4",
-              "−(1 + √5)/4"
+              "(1 + √5)/4"
             ],
-            "labelAt": "sw"
+            "labelAt": "nw"
           },
           {
             "point": "E",
             "at": [
               "−√(10 + 2√5)/4",
-              "(√5 − 1)/4"
+              "−(√5 − 1)/4"
             ],
             "labelAt": "w"
           }
@@ -171,7 +171,7 @@
         ]
       },
       {
-        "text": "Mark the five points where two diagonals cross: F, G, H, J and K, going round clockwise from the upper left. Each diagonal is cut at two of them, and every cut is golden. On AC, H cuts the whole: AH ÷ HC = Φ (AH = s, HC = φ s), and G cuts it from the other end: CG ÷ GA = Φ. The figure is symmetric about the vertical axis through A, which swaps B with E, C with D, F with G and H with K, so the cut lists on this page give the right-hand half of the figure and each cut has a mirror image on the left.",
+        "text": "Mark the five points where two diagonals cross: F, G, H, J and K, going round counterclockwise from the lower left. Each diagonal is cut at two of them, and every cut is golden. On AC, H cuts the whole: AH ÷ HC = Φ (AH = s, HC = φ s), and G cuts it from the other end: CG ÷ GA = Φ. The figure is symmetric about the vertical axis through A, which swaps B with E, C with D, F with G and H with K, so the cut lists on this page give the right-hand half of the figure and each cut has a mirror image on the left.",
         "draw": [
           {
             "point": "F",
@@ -179,7 +179,7 @@
               "AD",
               "BE"
             ],
-            "labelAt": "nw"
+            "labelAt": "sw"
           },
           {
             "point": "G",
@@ -187,7 +187,7 @@
               "AC",
               "BE"
             ],
-            "labelAt": "ne"
+            "labelAt": "se"
           },
           {
             "point": "H",
@@ -203,7 +203,7 @@
               "BD",
               "CE"
             ],
-            "labelAt": "s"
+            "labelAt": "n"
           },
           {
             "point": "K",
@@ -299,7 +299,7 @@
               "lAB",
               "lDE"
             ],
-            "labelAt": "nw"
+            "labelAt": "sw"
           },
           {
             "point": "M",
@@ -307,7 +307,7 @@
               "lBC",
               "lEA"
             ],
-            "labelAt": "ne"
+            "labelAt": "se"
           },
           {
             "point": "N",
@@ -323,7 +323,7 @@
               "lBC",
               "lDE"
             ],
-            "labelAt": "s"
+            "labelAt": "n"
           },
           {
             "point": "Q",
@@ -446,70 +446,70 @@
       "id": "A",
       "exact": [
         "0",
-        "1"
+        "−1"
       ],
-      "where": "top vertex of the pentagon, on the axis of symmetry",
+      "where": "bottom vertex of the pentagon, on the axis of symmetry",
       "was": ""
     },
     {
       "id": "B",
       "exact": [
         "√(10 + 2√5)/4",
-        "(√5 − 1)/4"
+        "−(√5 − 1)/4"
       ],
-      "where": "pentagon vertex, upper right",
+      "where": "pentagon vertex, lower right",
       "was": ""
     },
     {
       "id": "C",
       "exact": [
         "√(10 − 2√5)/4",
-        "−(1 + √5)/4"
+        "(1 + √5)/4"
       ],
-      "where": "pentagon vertex, lower right",
+      "where": "pentagon vertex, upper right",
       "was": ""
     },
     {
       "id": "D",
       "exact": [
         "−√(10 − 2√5)/4",
-        "−(1 + √5)/4"
+        "(1 + √5)/4"
       ],
-      "where": "pentagon vertex, lower left",
+      "where": "pentagon vertex, upper left",
       "was": ""
     },
     {
       "id": "E",
       "exact": [
         "−√(10 + 2√5)/4",
-        "(√5 − 1)/4"
+        "−(√5 − 1)/4"
       ],
-      "where": "pentagon vertex, upper left",
+      "where": "pentagon vertex, lower left",
       "was": ""
     },
     {
       "id": "F",
       "exact": [
         "−φ²√(10 − 2√5)/4",
-        "(√5 − 1)/4"
+        "−(√5 − 1)/4"
       ],
-      "where": "where diagonals AD and BE cross; a corner of the inner pentagon, upper left",
+      "where": "where diagonals AD and BE cross; a corner of the inner pentagon, lower left",
       "was": ""
     },
     {
       "id": "G",
       "exact": [
         "φ²√(10 − 2√5)/4",
-        "(√5 − 1)/4"
+        "−(√5 − 1)/4"
       ],
-      "where": "where diagonals AC and BE cross; a corner of the inner pentagon, upper right",
+      "where": "where diagonals AC and BE cross; a corner of the inner pentagon, lower right",
       "was": ""
     },
     {
       "id": "H",
       "exact": [
         "φ²√(10 + 2√5)/4",
-        "−φ³/2"
+        "φ³/2"
       ],
       "where": "where diagonals AC and BD cross; a corner of the inner pentagon, right",
       "was": ""
@@ -518,16 +518,16 @@
       "id": "J",
       "exact": [
         "0",
-        "−φ²"
+        "φ²"
       ],
-      "where": "where diagonals BD and CE cross; a corner of the inner pentagon, bottom",
+      "where": "where diagonals BD and CE cross; a corner of the inner pentagon, top",
       "was": ""
     },
     {
       "id": "K",
       "exact": [
         "−φ²√(10 + 2√5)/4",
-        "−φ³/2"
+        "φ³/2"
       ],
       "where": "where diagonals AD and CE cross; a corner of the inner pentagon, left",
       "was": ""
@@ -536,7 +536,7 @@
       "id": "L",
       "exact": [
         "−Φ²√(10 − 2√5)/4",
-        "Φ³/2"
+        "−Φ³/2"
       ],
       "where": "tip of the star over side EA: sides AB and DE, carried on, meet here",
       "was": ""
@@ -545,7 +545,7 @@
       "id": "M",
       "exact": [
         "Φ²√(10 − 2√5)/4",
-        "Φ³/2"
+        "−Φ³/2"
       ],
       "where": "tip of the star over side AB: sides BC and EA, carried on, meet here",
       "was": ""
@@ -554,7 +554,7 @@
       "id": "N",
       "exact": [
         "Φ²√(10 + 2√5)/4",
-        "−Φ/2"
+        "Φ/2"
       ],
       "where": "tip of the star over side BC: sides CD and AB, carried on, meet here",
       "was": ""
@@ -563,7 +563,7 @@
       "id": "P",
       "exact": [
         "0",
-        "−Φ²"
+        "Φ²"
       ],
       "where": "tip of the star over side CD: sides BC and DE, carried on, meet here",
       "was": ""
@@ -572,7 +572,7 @@
       "id": "Q",
       "exact": [
         "−Φ²√(10 + 2√5)/4",
-        "−Φ/2"
+        "Φ/2"
       ],
       "where": "tip of the star over side DE: sides CD and EA, carried on, meet here",
       "was": ""
