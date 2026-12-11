@@ -3,7 +3,7 @@
   "id": "triangle",
   "title": "The golden midline: a triangle in a circle",
   "short": "Triangle in a circle",
-  "lede": "Draw an equilateral triangle in a circle and join the midpoints of two of its sides. Carry that line on to the circle at both ends: each midpoint cuts the line from the other midpoint to the circle in the golden ratio, one on each side of the drawing. A few more straight lines find several more golden cuts, and more again at the points where those lines cross.",
+  "lede": "Draw an equilateral triangle in a circle and join the midpoints of two of its sides. Carry that line on to the circle at both ends: each midpoint cuts the line from the other midpoint to the circle in the golden ratio, one on each side of the drawing. A few more straight lines reveal several more golden cuts, and more again at the points where those lines cross.",
   "summary": "Odom's midline and Dettmer's figure: an equilateral triangle in a circle, several golden cuts, one corrected claim.",
   "unit": "The circle has center O = (0, 0) and radius 4, with x pointing right and y up, so each side of the triangle is 4√3 ≈ 6.928. A ratio of two lengths has no unit, so the same cuts hold at any size.",
   "credit": "Page by Giacomo Aureo, part of the Sacred Geometry project.",

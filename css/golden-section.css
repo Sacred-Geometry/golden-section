@@ -84,9 +84,9 @@ main > section.phi + section { border-top: 0; }
 
 /* ---------- figure on the left, steps and cuts on the right ---------- */
 .explorer { padding-block: clamp(1.4rem, 3vw, 2.2rem) clamp(1.6rem, 4vw, 3rem); }
-.explorer .section-head { max-width: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1.4rem; margin-bottom: 1rem; }
+.explorer .section-head { max-width: none; margin-bottom: 1rem; }
 .explorer .section-head h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.1rem); }
-.explorer .section-head p { flex: 1 1 24rem; font-size: 0.95rem; line-height: 1.45; }
+.explorer .section-head p { max-width: 62rem; margin-top: 0.4rem; font-size: 0.95rem; line-height: 1.45; }
 .explorer-layout { scroll-margin-top: 60px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 33vw, 420px); gap: 1.1rem; align-items: start; }
 .stage .figure { height: clamp(400px, calc(100vh - 235px), 720px); }
 .side { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; }
