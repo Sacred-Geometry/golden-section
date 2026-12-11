@@ -2,6 +2,7 @@
 // figure built from the page's own figure.json, then the sibling pages. Adding a page is a data change only.
 
 import { buildConstruction } from './geometry.js';
+import { applyLayers } from './figure-data.js';
 import { initCalipers } from './calipers.js';
 import { drawThumb } from './thumb.js';
 import { initReplay } from './replay.js';
@@ -53,9 +54,11 @@ async function main() {
       if (!r.ok) throw new Error(r.status);
       const data = await r.json();
       const c = buildConstruction(data.construction);
-      drawThumb(card.querySelector('svg'), c, { pad: 0.05 });
-      const golden = data.cuts.filter((ct) => (ct.ratio || 'Φ') === 'Φ').length;
-      card.querySelector('[data-meta]').textContent = `${c.steps.length} steps · ${golden} golden cuts${p.source ? ` · ${p.source}` : ''}`;
+      applyLayers(c, data.layers); // layers that start off stay out of the card drawing
+      drawThumb(card.querySelector('svg'), c, { pad: 0.05, clockwise: !!data.construction.arcsClockwise });
+      const golden = (data.cuts || []).filter((ct) => (ct.ratio || 'Φ') === 'Φ').length;
+      const counts = [`${c.steps.length} steps`, golden ? `${golden} golden cuts` : '', p.source || ''].filter(Boolean);
+      card.querySelector('[data-meta]').textContent = counts.join(' · ');
     } catch {
       card.querySelector('svg').replaceChildren(); // the link still works without the drawing
     }

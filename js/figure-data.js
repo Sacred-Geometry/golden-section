@@ -3,18 +3,18 @@
 
 import { exactValue, PHI } from './geometry.js';
 
-const SUP = { '²': '^2', '³': '^3', '⁴': '^4', '⁵': '^5' };
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 
 /**
  * A number written as exact text: everything js/geometry.js `exactValue` reads ("2√3", "(5 − 3√5)/2"),
- * plus Φ = (1 + √5)/2, φ = (√5 − 1)/2 and the powers ², ³, ⁴, ⁵ ("6φ²", "2√3 Φ", "√(66 − 18√5) φ").
+ * plus Φ = (1 + √5)/2, φ = (√5 − 1)/2 and superscript powers ("6φ²", "2√3 Φ", "√(66 − 18√5) φ", "φ¹⁰/55").
  */
 export function evalExact(text, ctx = 'Value') {
   if (typeof text === 'number') return exactValue(text, ctx);
   const t = String(text)
     .replace(/Φ/g, '((1 + √5)/2)')
     .replace(/φ/g, '((√5 − 1)/2)')
-    .replace(/[²³⁴⁵]/g, (c) => SUP[c]);
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (run) => `^${[...run].map((c) => SUP.indexOf(c)).join('')}`);
   return exactValue(t, ctx);
 }
 
@@ -81,3 +81,74 @@ export function cutFacts(data, pts, cut) {
 
 /** The value of a target name, e.g. "Φ²", or undefined. */
 export const targetValue = (name) => TARGETS[name];
+
+/**
+ * One `compare` block of a figure.json: each row's exact value, target and gap read as numbers, and the side
+ * of the target it lands on ("over" when value > target). A row's own `target` overrides the block's.
+ */
+export function compareFacts(block) {
+  return (block.rows || []).map((row, k) => {
+    const ctx = `compare "${block.id}", row ${k + 1}`;
+    const targetText = row.target ?? block.target;
+    const value = evalExact(row.value, `${ctx}, value`);
+    const target = evalExact(targetText, `${ctx}, target`);
+    const gap = evalExact(row.gap, `${ctx}, gap`);
+    return { ...row, valueText: String(row.value), gapText: String(row.gap), targetText, value, target, gap, side: value > target ? 'over' : value < target ? 'under' : 'on' };
+  });
+}
+
+/**
+ * Switch a page's `layers` on or off on a built construction: every drawn item whose style belongs to a layer
+ * that is off is set to the engine's "hidden" style (kept in `baseStyle` so it can come back). `on` maps layer
+ * id → true/false; a layer missing from it takes its `checked` default.
+ */
+export function applyLayers(c, layers = [], on = {}) {
+  const off = new Set();
+  for (const l of layers) if (!(on[l.id] ?? l.checked !== false)) for (const s of l.styles || []) off.add(s);
+  for (const o of c.objects.values()) {
+    if (o.builtin) continue;
+    if (o.baseStyle === undefined) o.baseStyle = o.style;
+    o.style = off.has(o.baseStyle) ? 'hidden' : o.baseStyle;
+  }
+}
+
+/** Exact text for −v: "2" → "−2", "−1/5" → "1/5", "(3 + √5)/5" → "−(3 + √5)/5", "0" stays. */
+export function negateText(t) {
+  const s = String(t).trim();
+  if (/^0+(\.0+)?$/.test(s)) return s;
+  if (s.startsWith('−') || s.startsWith('-')) {
+    const rest = s.slice(1);
+    if (!/[+\-−]/.test(rest)) return rest; // one term: drop the sign
+  }
+  return /^[\d./√]+$/.test(s) ? `−${s}` : `−(${s})`;
+}
+
+const MIRROR_SIDE = { e: 'w', w: 'e', ne: 'nw', nw: 'ne', se: 'sw', sw: 'se', n: 'n', s: 's' };
+const MIRROR_PICK = { left: 'right', right: 'left' };
+const negX = (p) => (Array.isArray(p) && p.length === 2 ? [negateText(p[0]), p[1]] : p);
+
+/**
+ * A page's figure seen in a mirror (x → −x), for its "mirror" switch: every coordinate in the draw items and
+ * the points, label sides, left/right picks and the arc direction, with the step texts the data gives in
+ * `construction.mirror` (they name coordinates, so the data spells them out). Returns { construction, points, unit }.
+ */
+export function mirrorFigure(data) {
+  const m = data.construction.mirror || {};
+  const cons = JSON.parse(JSON.stringify(data.construction));
+  delete cons.mirror;
+  cons.arcsClockwise = !data.construction.arcsClockwise;
+  if (cons.originLabelAt) cons.originLabelAt = MIRROR_SIDE[cons.originLabelAt] || cons.originLabelAt;
+  cons.steps.forEach((st, i) => {
+    if (m.steps?.[i]) st.text = m.steps[i];
+    for (const it of st.draw || []) {
+      for (const k of ['at', 'from', 'to', 'center', 'through']) if (Array.isArray(it[k])) it[k] = negX(it[k]);
+      if (it.x !== undefined && it.line !== undefined) it.x = negateText(it.x);
+      if (it.arc && Array.isArray(it.arc.around)) it.arc.around = negX(it.arc.around);
+      if (it.labelAt) it.labelAt = MIRROR_SIDE[it.labelAt] || it.labelAt;
+      if (typeof it.pick === 'string' && MIRROR_PICK[it.pick]) it.pick = MIRROR_PICK[it.pick];
+    }
+  });
+  for (const k of ['overview', 'completed']) if (m[k]) cons[k] = m[k];
+  const points = (data.points || []).map((p) => ({ ...p, exact: negX(p.exact) }));
+  return { construction: cons, points, unit: m.unit || data.unit };
+}

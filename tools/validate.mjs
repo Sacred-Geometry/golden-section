@@ -4,7 +4,9 @@
 //  - every drawn point has an entry in `points` whose exact coordinates match the construction,
 //  - every exact length in `lengths` matches the distance between its two points,
 //  - every cut's point lies on its segment (or, for "chords", on the circle) and long ÷ short equals the
-//    ratio it claims (Φ, Φ², …) to 1e-12.
+//    ratio it claims (Φ, Φ², …) to 1e-12,
+//  - every `compare` row's value − target equals its exact gap to 1e-12, and its step is a real step,
+//  - every `layers` style is drawn by the construction.
 //
 //   node tools/validate.mjs            check and print a summary
 //   node tools/validate.mjs --quiet    check only
@@ -15,7 +17,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { buildConstruction, exactValue } from '../js/geometry.js';
-import { evalExact, pointMap, segment, cutFacts, TARGETS, slug } from '../js/figure-data.js';
+import { evalExact, pointMap, segment, cutFacts, compareFacts, mirrorFigure, TARGETS, slug } from '../js/figure-data.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const quiet = process.argv.includes('--quiet');
@@ -33,7 +35,7 @@ async function json(rel) {
 }
 
 // The exact-text reader must keep agreeing with plain arithmetic.
-for (const [text, want] of [['2√3 φ', Math.sqrt(3) * (Math.sqrt(5) - 1)], ['6φ²', 6 * ((Math.sqrt(5) - 1) / 2) ** 2], ['√(66 − 18√5) Φ', Math.sqrt(66 - 18 * Math.sqrt(5)) * (1 + Math.sqrt(5)) / 2], ['(3√15 − 5√3)/5', (3 * Math.sqrt(15) - 5 * Math.sqrt(3)) / 5], ['4√30/5 φ²', (4 * Math.sqrt(30) / 5) * ((Math.sqrt(5) - 1) / 2) ** 2]]) {
+for (const [text, want] of [['2√3 φ', Math.sqrt(3) * (Math.sqrt(5) - 1)], ['6φ²', 6 * ((Math.sqrt(5) - 1) / 2) ** 2], ['√(66 − 18√5) Φ', Math.sqrt(66 - 18 * Math.sqrt(5)) * (1 + Math.sqrt(5)) / 2], ['(3√15 − 5√3)/5', (3 * Math.sqrt(15) - 5 * Math.sqrt(3)) / 5], ['4√30/5 φ²', (4 * Math.sqrt(30) / 5) * ((Math.sqrt(5) - 1) / 2) ** 2], ['−φ¹³/233', -(((Math.sqrt(5) - 1) / 2) ** 13) / 233], ['Φ¹⁰/√5', ((1 + Math.sqrt(5)) / 2) ** 10 / Math.sqrt(5)]]) {
   const got = evalExact(text);
   if (Math.abs(got - want) > 1e-12 * Math.max(1, Math.abs(want))) problems.push(`evalExact("${text}") = ${got}, expected ${want}.`);
 }
@@ -118,11 +120,53 @@ for (const page of hub?.pages || []) {
     if (f.target === 'Φ') golden += 1;
   }
 
-  // 5. Sources open outside the page.
+  // 5. Comparison tables: value − target = gap, exactly as written.
+  let rows = 0;
+  const blockIds = new Set();
+  for (const block of data.compare || []) {
+    const bn = `compare "${block.id ?? '?'}"`;
+    if (!block.id || blockIds.has(block.id)) problems.push(where(`${bn}: needs a unique "id".`));
+    blockIds.add(block.id);
+    if (!['value', 'gap', undefined].includes(block.chart)) problems.push(where(`${bn}: "chart" must be "value" or "gap".`));
+    let facts;
+    try { facts = compareFacts(block); } catch (err) { problems.push(where(err.message)); continue; }
+    if (block.chart === 'value' && new Set(facts.map((f) => f.targetText)).size > 1) problems.push(where(`${bn}: a "value" chart needs one target for every row.`));
+    for (const f of facts) {
+      const rn = `${bn}, row ${f.label ?? f.n}`;
+      const want = f.value - f.target;
+      if (Math.abs(want - f.gap) > TOL * Math.max(1, Math.abs(f.value))) problems.push(where(`${rn}: ${f.value} − ${f.target} = ${want}, but "gap" = "${f.gapText}" reads ${f.gap}.`));
+      if (f.step !== undefined && !(Number.isInteger(f.step) && f.step >= 1 && f.step <= c.steps.length)) problems.push(where(`${rn}: "step" must be a step number, 1 to ${c.steps.length}.`));
+      rows += 1;
+    }
+  }
+  const drawnStyles = new Set([...c.objects.values()].map((o) => o.style));
+  for (const l of data.layers || []) {
+    if (!l.id || !l.label) problems.push(where(`layer "${l.id ?? '?'}": needs "id" and "label".`));
+    for (const st of l.styles || []) if (!drawnStyles.has(st)) problems.push(where(`layer "${l.id}": no item is drawn with style "${st}".`));
+  }
+
+  // 6. The mirror switch: the mirrored figure builds, its points match, and it has a text for every step.
+  if (data.construction.mirror) {
+    const m = data.construction.mirror;
+    if ((m.steps || []).length !== c.steps.length) problems.push(where(`construction.mirror: "steps" needs one text per step (${c.steps.length}).`));
+    try {
+      const f = mirrorFigure(data);
+      const mc = buildConstruction(f.construction);
+      for (const [id, p] of pointMap({ points: f.points })) {
+        const o = mc.objects.get(id);
+        if (!o || Math.hypot(o.x - p.x, o.y - p.y) > TOL * scale) problems.push(where(`mirror: point ${id} does not match the mirrored construction.`));
+      }
+    } catch (err) { problems.push(where(`mirror: ${err.message}`)); }
+  }
+
+  // 7. Each page has its own share card.
+  try { await readFile(join(root, `${page.path}og-image.png`)); } catch { problems.push(`${page.path}og-image.png: missing (the page's share card, 1200 × 630).`); }
+
+  // 8. Sources open outside the page.
   for (const s of data.sources || []) if (s.url && !/^https:\/\//.test(s.url)) problems.push(where(`source "${s.label}": use an https:// link.`));
 
   say(`${page.path}  ${data.title}`);
-  say(`  ${c.steps.length} steps, ${pts.size} points, ${golden} golden cuts, ${(data.cuts || []).length - golden} other ratios`);
+  say(`  ${c.steps.length} steps, ${pts.size} points, ${golden} golden cuts, ${(data.cuts || []).length - golden} other ratios${rows ? `, ${rows} comparison rows` : ''}`);
 }
 
 if (hub) {
