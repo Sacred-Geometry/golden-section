@@ -13,6 +13,8 @@
 //    arcs join end to end without a corner, each radius is `growth` times the last (and equals `radius` where written),
 //    the points it passes through turn by `turn` about the eye and scale by `growth`, and each mark lies on its lines.
 //    tools/check-spirals.py checks the same in exact arithmetic (SymPy).
+//  - every `curves` entry (a true logarithmic spiral): its layer exists, and each arc drawn in the styles it names
+//    has both ends on the curve at whole turns (also in the mirror view, where it turns the other way).
 //
 //   node tools/validate.mjs            check and print a summary
 //   node tools/validate.mjs --quiet    check only
@@ -25,7 +27,7 @@ import { dirname, join } from 'node:path';
 import { buildConstruction, exactValue } from '../js/geometry.js';
 import { svgDocument, geogebraCommands, geogebraScript, ggbNames } from '../js/export.js';
 import { replay, unpackExecute } from './ggb-replay.mjs';
-import { evalExact, pointMap, segment, cutFacts, compareFacts, mirrorFigure, stagedConstruction, setHelpersHidden, spiralFacts, TARGETS, slug } from '../js/figure-data.js';
+import { evalExact, pointMap, segment, cutFacts, compareFacts, mirrorFigure, stagedConstruction, setHelpersHidden, spiralFacts, logSpiralAt, TARGETS, slug } from '../js/figure-data.js';
 
 // Exports (S6): the SVG has no bad number, the one-line GeoGebra Execute command unpacks to its commands,
 // and a replay of those commands lands every drawn point where the page puts it.
@@ -259,6 +261,39 @@ for (const page of hub?.pages || []) {
     }
     for (const r of sp.rotate || []) if (!(typeof r === 'number' && r > 0 && r < 360)) problems.push(where(`${sn}: "rotate" takes angles between 0 and 360.`));
     spirals += 1;
+  }
+
+  // 6b. Curves: the true logarithmic spiral meets each of its arcs' circles at whole turns, both ends.
+  const layerIds = new Set((data.layers || []).map((l) => l.id));
+  const curveCheck = (cc, ptsNow, clockwise, label) => {
+    for (const cv of data.curves || []) {
+      const cn = `${label}curve "${cv.id ?? '?'}"`;
+      if (cv.layer && !layerIds.has(cv.layer)) problems.push(where(`${cn}: layer "${cv.layer}" is not in "layers".`));
+      const eye = ptsNow.get(cv.eye); const start = ptsNow.get(cv.start);
+      if (!eye || !start) { problems.push(where(`${cn}: "eye" and "start" must name points.`)); continue; }
+      let growth;
+      try { growth = evalExact(cv.growth, `${cn}, growth`); } catch (err) { problems.push(where(err.message)); continue; }
+      const from = Math.ceil(Number(cv.from ?? 0)); const to = Math.floor(Number(cv.to ?? 1));
+      const at = (t) => logSpiralAt(eye, start, Number(cv.turn), growth, t, clockwise);
+      const styles = new Set(cv.arcs || []);
+      let n = 0;
+      for (const o of cc.objects.values()) {
+        if (o.kind !== 'circle' || !o.arc || !styles.has(o.baseStyle ?? o.style)) continue;
+        n += 1;
+        const on = (p) => Math.abs(Math.hypot(p.x - o.cx, p.y - o.cy) - o.r) <= TOL * scale;
+        let ok = false;
+        for (let t = from; t < to && !ok; t++) ok = on(at(t)) && on(at(t + 1));
+        if (!ok) problems.push(where(`${cn}: the arc "${o.id}" does not start and end on the curve at whole turns.`));
+      }
+      if (!n) problems.push(where(`${cn}: no arc is drawn in the styles it names.`));
+    }
+  };
+  curveCheck(c, pts, data.construction.arcsClockwise !== false, '');
+  if (data.construction.mirror && data.curves) {
+    try {
+      const f = mirrorFigure(data);
+      curveCheck(buildConstruction(f.construction), pointMap({ points: f.points }), f.construction.arcsClockwise !== false, 'mirror: ');
+    } catch (err) { problems.push(where(`mirror: ${err.message}`)); }
   }
 
   // 7. Each page has its own share card.

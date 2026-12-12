@@ -3,7 +3,7 @@
   "id": "pentagon",
   "title": "The pentagram: golden cuts in a regular pentagon",
   "short": "Pentagon and pentagram",
-  "lede": "Draw a regular pentagon in a circle and join every second corner. The five diagonals make a pentagram, and each one is cut in two places by the others, in the golden ratio: the part from a corner to the farther crossing is Φ times the rest. The crossings are the corners of a smaller pentagon, and carrying the sides on to a larger star finds more golden cuts. Stage 1 of the steps finds the five corners in one of three ways; Stage 2 draws the figure from there, and Stage 3 finds a golden spiral's points with the compass and draws it. The Spirals tab winds seven spirals through the figure.",
+  "lede": "Draw a regular pentagon in a circle and join every second corner. The five diagonals make a pentagram, and each one is cut in two places by the others, in the golden ratio: the part from a corner to the farther crossing is Φ times the rest. The crossings are the corners of a smaller pentagon, and carrying the sides on to a larger star finds more golden cuts. Stage 1 of the steps finds the five corners in one of three ways; Stage 2 draws the figure from there, and Stage 3 finds a golden spiral's points with the compass and draws it. The Spirals tab winds twelve spirals through the figure.",
   "summary": "A regular pentagon with its pentagram, an inner pentagon and a larger star: three ways to place the corners, golden cuts along the diagonals, the sides carried on, the axes and the chords, and seven clockwise spirals through the figure.",
   "unit": "The circle has center O = (0, 0) and radius 1, with x pointing right and y up. The pentagon's side is s = AB = √(10 − 2√5)/2 ≈ 1.1756 and its diagonal is Φ s ≈ 1.9021. A ratio of two lengths has no unit, so the same cuts hold at any size.",
   "credit": "Page by Giacomo Aureo, part of the Sacred Geometry project.",
@@ -32,7 +32,7 @@
     "Why the diagonals cut each other this way. By Ptolemy's theorem on the quadrilateral ABCD (diagonals AC and BD, sides AB = BC = CD = s and AD = diagonal d), AC · BD = AB · CD + BC · AD, so d² = s² + s d, and d ÷ s = Φ. At G, where AC and BD cross, angle BAG = 36° and angle ABG = 72°, so angle AGB = 72° and AG = AB = s. That leaves GC = d − s = φ s, so AG ÷ GC = Φ. By symmetry each diagonal has the three parts φ s, φ² s and φ s. Euclid's Elements XIII.8 states the diagonal result, as it is usually cited.",
     "Stage 1. All three ways were rebuilt and recomputed by tools/validate.mjs: each ends at the same five corners A to E, to 1e-12 of the exact coordinates in the points table, and leaves the same finished figure once its working marks are put away. The two compass ways share one circle, about S = (−1/2, 0) through D. It meets the horizontal axis at T = (φ, 0) and U = (−Φ, 0), so OT = φ cuts the radius in the golden ratio (the rest is φ²) and OU = Φ. The right triangles ODT and ODU have legs 1 and φ, and 1 and Φ, so DT = s and DU = Φ s. That DT² = OD² + OT² is the relation Euclid’s Elements XIII.10 states between the sides of the pentagon, the hexagon and the decagon in one circle, as it is usually cited. The measured way copies a division that someone else made, with a protractor or a clock face, so it is exact only as far as the dial is. These are three ways, not all of them.",
     "Stage 3. The circles about D and about X = (0, 1) cross on the horizontal axis because D and X are 1 from O on the vertical axis: a point (x, 0) is s from both when 1 + x² = s² = (5 − √5)/2, so x = ±φ, and Φ s from both when 1 + x² = Φ² s² = (5 + √5)/2, so x = ±Φ. tools/validate.mjs rebuilds the step and recomputes V, W, X, Y and Z to 1e-12 of their exact coordinates.",
-    "The spirals. tools/check-spirals.py (SymPy) checks every spiral in the Spirals tab in exact arithmetic, with square roots and no decimals: each arc's center is equally far from its two ends, each arc turns clockwise by exactly 90° or 108°, the next arc starts where it ends with the two centers and the joint in line (so they meet without a corner), each radius is φ (or Φ) times the last, the points it passes through turn about the eye by the same angle and scale by the same factor at every step, and the marks lie on the lines they are said to. tools/validate.mjs recomputes the same in ordinary computer arithmetic to 1e-12. The arcs are circle arcs: their points lie on a logarithmic spiral, but between those points a circle arc stays close to that curve and is not the same.",
+    "The spirals. tools/check-spirals.py (SymPy) checks every spiral in the Spirals tab in exact arithmetic, with square roots and no decimals: each arc's center is equally far from its two ends, each arc turns clockwise by exactly 90°, 108°, 144° or 36°, the next arc starts where it ends with the two centers and the joint in line (so they meet without a corner), each radius is the same factor times the last (φ or φ² going in, Φ or Φ² going out), the points it passes through turn about the eye by the same angle and scale by the same factor at every step, and the marks lie on the lines they are said to. tools/validate.mjs recomputes the same in ordinary computer arithmetic to 1e-12. The arcs are circle arcs: their points lie on a logarithmic spiral, but between those points a circle arc stays close to that curve and is not the same. Each spiral's card gives its pitch, the angle at which that logarithmic spiral crosses every circle about its eye: tan(pitch) = ln(growth) ÷ turn, with the turn in radians, about 17.03° for the golden spiral (Φ per 90°), 14.32° for golden triangles (Φ per 108°), 10.84° for golden gnomons (Φ per 144°) and 56.86° for the 36° pentagram spiral (Φ² per 36°). The switch above the list draws that true spiral, dashed, through the same points.",
     "The search. tools/find-cuts.mjs searches every three collinear points among the 21 points of the figure (O, the five corners, the five inner corners, the five tips and the five points V to Z of Stage 3; the working points of Stage 1 are left out) and found 62 cuts whose ratio is Φ, Φ², Φ³ or Φ⁴: 49 at Φ, 13 at Φ², none at Φ³ or Φ⁴. The chords on the circle are not collinear and are counted apart: 10 chord cuts hold. Of the 62, 34 are listed here, the right-hand half of the figure: the figure is symmetric about the vertical axis through D, six listed cuts lie on that axis, and the other 28 listed cuts each have a mirror image on the left (the other 28 of the 62) that is not listed. Likewise 5 of the 10 chord cuts are listed. Every listed cut is also checked by tools/validate.mjs.",
     "The source. cut-the-knot.org could not be opened while this page was built (the host was blocked in the session), so its text was not read: its title and address came from a web search. The cuts here are therefore this page's own finding and check, and a cut on the source page that is missing here has not been found to fail. No person is credited for the construction, because none could be confirmed from a source read here.",
     "Arcs and chords. The chords are golden: a diagonal against a side is Φ. The arcs they cut off are not: 144° and 72°, a ratio of 2."
@@ -69,7 +69,7 @@
       "to": "C"
     },
     "overview": "Stage 1 finds the five corners of a regular pentagon in a circle, in one of three ways. Stage 2 draws the pentagon, its five diagonals (the pentagram), the inner pentagon at their crossings, the larger star found by carrying the sides on, and the five axes through the center. Stage 3 finds the golden spiral's points with the compass and draws the spiral.",
-    "completed": "One circle and straight lines through the corners of a regular pentagon give golden cuts along the diagonals, along the sides carried on, along the axes and among the chords. A golden spiral about O winds clockwise and inward from the tip L, through V, D and Z, to the inner corner F. Open Golden cuts to light each cut on the figure, or Spirals for seven ways to wind a spiral through it.",
+    "completed": "One circle and straight lines through the corners of a regular pentagon give golden cuts along the diagonals, along the sides carried on, along the axes and among the chords. A golden spiral about O winds clockwise and inward from the tip L, through V, D and Z, to the inner corner F. Open Golden cuts to light each cut on the figure, or Spirals for twelve ways to wind a spiral through it.",
     "stages": [
       {
         "name": "Place the five corners",
@@ -966,7 +966,7 @@
             ]
           },
           {
-            "text": "Draw the golden spiral from the tip L, clockwise and inward, in four quarter circles: L to V, V to D, D to Z and Z to F. At every quarter turn the distance from O falls by the factor φ (Φ², Φ, 1, φ, φ²), which is what makes it the golden spiral. Each quarter circle's chord is a length of the figure: LV = Φ² s, VD = Φ s (the diagonal), DZ = s (the side) and ZF = φ s. Its center is the corner of the right-angled triangle with two equal sides drawn on that chord, on O's side: (−½, ½), (φ/2, φ/2), (φ²/2, −φ²/2) and (−φ³/2, −φ³/2), each φ times as far from O as the last. Each center lies on the line through the last center and the joint, so the arcs run into each other without a corner. This is the right-hand spiral; its mirror image runs outward from F through Y, D and W to L, still clockwise. The Spirals tab lists both, with five more.",
+            "text": "Draw the golden spiral from the tip L, clockwise and inward, in four quarter circles: L to V, V to D, D to Z and Z to F. At every quarter turn the distance from O falls by the factor φ (Φ², Φ, 1, φ, φ²), which is what makes it the golden spiral. Each quarter circle's chord is a length of the figure: LV = Φ² s, VD = Φ s (the diagonal), DZ = s (the side) and ZF = φ s. Its center is the corner of the right-angled triangle with two equal sides drawn on that chord, on O's side: (−½, ½), (φ/2, φ/2), (φ²/2, −φ²/2) and (−φ³/2, −φ³/2), each φ times as far from O as the last. Each center lies on the line through the last center and the joint, so the arcs run into each other without a corner. This is the right-hand spiral; its mirror image runs outward from F through Y, D and W to L, still clockwise. The Spirals tab lists both, with ten more.",
             "draw": [
               {
                 "circle": "gs0",
@@ -1736,17 +1736,17 @@
     {
       "id": "tip",
       "title": "From the tip L, inward",
-      "intro": "Both start at the top tip and wind clockwise inward to the inner corner F. These are the right-hand spirals: their largest turn is on the right."
+      "intro": "Each starts at the top tip L and winds clockwise inward, turning 90°, 108°, 144° or 36° per arc. These are the right-hand spirals: their largest turn is on the right."
     },
     {
       "id": "inner",
       "title": "From the inner corner F, outward",
-      "intro": "The mirror images of the two above. A mirror would turn them counterclockwise; running them outward, from F to L, keeps them clockwise."
+      "intro": "The mirror images of the spirals above (for the 36° spiral, of a turned copy), run outward from the inner corner F so they still turn clockwise."
     },
     {
       "id": "five",
-      "title": "Five at once, and on inward",
-      "intro": "The figure looks the same after a turn of 72° about O, so each spiral has four copies, one from each tip. And every pentagram holds a smaller one, so a spiral can go on inward."
+      "title": "Five at once, and through smaller pentagrams",
+      "intro": "The figure looks the same after a turn of 72° about O, so each spiral has four copies, one from each tip. And every pentagram holds a smaller one, so a spiral can go on inward, or come out from deep inside."
     }
   ],
   "spirals": [
@@ -1864,6 +1864,87 @@
       ]
     },
     {
+      "id": "gnomon-in",
+      "group": "tip",
+      "title": "Golden-gnomon spiral, 144° turns",
+      "path": "L → C → A → B → F",
+      "turn": 144,
+      "growth": "φ",
+      "eye": [
+        "(4 − √5)√(10 + 2√5)/44",
+        "(21 + 3√5)/44"
+      ],
+      "text": "Whirling golden gnomons: the blunt triangles LCA, CAB and ABF (angles 108°, 36°, 36°), each φ times the last. Cutting a golden triangle off a gnomon (LAB off LCA) leaves the next gnomon, turned 144°. Every point it passes through is on the figure, and its first center is X, the top of the circle from Stage 3. Each radius is φ times the last, Φ, 1, φ, φ², in the circle's own unit. It grows by Φ every 144°, more slowly again than the golden-triangle spiral.",
+      "arcs": [
+        {
+          "from": "L",
+          "to": "C",
+          "center": "X",
+          "radius": "Φ"
+        },
+        {
+          "from": "C",
+          "to": "A",
+          "center": [
+            "φ√(10 − 2√5)/4",
+            "1/2"
+          ],
+          "radius": "1"
+        },
+        {
+          "from": "A",
+          "to": "B",
+          "center": [
+            "0",
+            "φ"
+          ],
+          "radius": "φ"
+        },
+        {
+          "from": "B",
+          "to": "F",
+          "center": [
+            "φ³√(10 + 2√5)/4",
+            "(5 − √5)/4"
+          ],
+          "radius": "φ²"
+        }
+      ]
+    },
+    {
+      "id": "pent-in",
+      "group": "tip",
+      "title": "Pentagram spiral, 36° turns",
+      "path": "L → B → G → …",
+      "turn": 36,
+      "growth": "φ²",
+      "eye": "O",
+      "text": "From a tip of the star to the next corner and the next inner corner, a tenth of a turn at a time: L, B and G sit on neighboring axes at distances Φ², 1 and φ² from O, so the distance falls by φ² every 36°. Its centers are on the figure too: Q, A and F, which are its own points L, B and G turned 72° counterclockwise about O. The next point is a corner of the smaller pentagon inside FGHJK. It is a steep spiral: one full turn, ten arcs, makes it Φ to the 20th power, about 15,127 times, smaller.",
+      "arcs": [
+        {
+          "from": "L",
+          "to": "B",
+          "center": "Q",
+          "radius": "Φ²√(10 − 2√5)/2"
+        },
+        {
+          "from": "B",
+          "to": "G",
+          "center": "A",
+          "radius": "√(10 − 2√5)/2"
+        },
+        {
+          "from": "G",
+          "to": [
+            "φ⁴√(10 + 2√5)/4",
+            "−φ⁵/2"
+          ],
+          "center": "F",
+          "radius": "φ²√(10 − 2√5)/2"
+        }
+      ]
+    },
+    {
       "id": "golden-out",
       "group": "inner",
       "title": "Golden spiral, quarter turns",
@@ -1964,6 +2045,78 @@
               "G"
             ]
           ]
+        }
+      ]
+    },
+    {
+      "id": "gnomon-out",
+      "group": "inner",
+      "title": "Golden-gnomon spiral, 144° turns",
+      "path": "F → A → B → E → L",
+      "turn": 144,
+      "growth": "Φ",
+      "eye": [
+        "(√5 − 4)√(10 + 2√5)/44",
+        "(21 + 3√5)/44"
+      ],
+      "text": "The mirror image of the golden-gnomon spiral, run outward: radii φ², φ, 1 and Φ, ending with the turn about X, the top of the circle.",
+      "arcs": [
+        {
+          "from": "F",
+          "to": "A",
+          "center": [
+            "−φ³√(10 + 2√5)/4",
+            "(5 − √5)/4"
+          ],
+          "radius": "φ²"
+        },
+        {
+          "from": "A",
+          "to": "B",
+          "center": [
+            "0",
+            "φ"
+          ],
+          "radius": "φ"
+        },
+        {
+          "from": "B",
+          "to": "E",
+          "center": [
+            "−φ√(10 − 2√5)/4",
+            "1/2"
+          ],
+          "radius": "1"
+        },
+        {
+          "from": "E",
+          "to": "L",
+          "center": "X",
+          "radius": "Φ"
+        }
+      ]
+    },
+    {
+      "id": "pent-out",
+      "group": "inner",
+      "title": "Pentagram spiral, 36° turns",
+      "path": "F → B → M",
+      "turn": 36,
+      "growth": "Φ²",
+      "eye": "O",
+      "text": "Outward from the inner corner F through the corner B to the tip M, growing by Φ² every 36°, about the centers C and N. It is the mirror image of the inward 36° spiral turned by 72° (the one from Q through A to F), run outward so it still turns clockwise.",
+      "arcs": [
+        {
+          "from": "F",
+          "to": "B",
+          "center": "C",
+          "radius": "√(10 − 2√5)/2"
+        },
+        {
+          "from": "B",
+          "to": "M",
+          "center": "N",
+          "radius": "Φ²√(10 − 2√5)/2"
         }
       ]
     },
@@ -2374,6 +2527,295 @@
               ],
               [
                 "−φ⁴√(10 + 2√5)/4",
+                "−φ⁵/2"
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nested-out",
+      "group": "five",
+      "title": "On outward from smaller pentagrams",
+      "path": "(0, φ⁶) → … → F → Y → D → W → L",
+      "turn": 90,
+      "growth": "Φ",
+      "eye": "O",
+      "text": "The same climb the other way: the mirror image of the inward one, run outward from deep inside so it still turns clockwise. It leaves a corner of each pentagon on the axis at every half turn, (0, φ⁶), (0, −φ⁴), F, D and L, every distance Φ times the last. Zoom in (+) to see its start.",
+      "arcs": [
+        {
+          "from": [
+            "0",
+            "φ⁶"
+          ],
+          "to": [
+            "φ⁵",
+            "0"
+          ],
+          "center": [
+            "φ⁷/2",
+            "−φ⁷/2"
+          ],
+          "radius": "φ⁵√(5 − √5)/2"
+        },
+        {
+          "from": [
+            "φ⁵",
+            "0"
+          ],
+          "to": [
+            "0",
+            "−φ⁴"
+          ],
+          "center": [
+            "−φ⁶/2",
+            "−φ⁶/2"
+          ],
+          "radius": "φ⁴√(5 − √5)/2"
+        },
+        {
+          "from": [
+            "0",
+            "−φ⁴"
+          ],
+          "to": [
+            "−φ³",
+            "0"
+          ],
+          "center": [
+            "−φ⁵/2",
+            "φ⁵/2"
+          ],
+          "radius": "φ³√(5 − √5)/2"
+        },
+        {
+          "from": [
+            "−φ³",
+            "0"
+          ],
+          "to": "F",
+          "center": [
+            "φ⁴/2",
+            "φ⁴/2"
+          ],
+          "radius": "φ²√(5 − √5)/2"
+        },
+        {
+          "from": "F",
+          "to": "Y",
+          "center": [
+            "φ³/2",
+            "−φ³/2"
+          ],
+          "radius": "φ√(5 − √5)/2"
+        },
+        {
+          "from": "Y",
+          "to": "D",
+          "center": [
+            "−φ²/2",
+            "−φ²/2"
+          ],
+          "radius": "√(5 − √5)/2"
+        },
+        {
+          "from": "D",
+          "to": "W",
+          "center": [
+            "−φ/2",
+            "φ/2"
+          ],
+          "radius": "Φ√(5 − √5)/2"
+        },
+        {
+          "from": "W",
+          "to": "L",
+          "center": [
+            "1/2",
+            "1/2"
+          ],
+          "radius": "Φ²√(5 − √5)/2"
+        }
+      ],
+      "lines": [
+        [
+          "F",
+          "H"
+        ],
+        [
+          "F",
+          "J"
+        ],
+        [
+          "G",
+          "J"
+        ],
+        [
+          "G",
+          "K"
+        ],
+        [
+          "H",
+          "K"
+        ],
+        [
+          [
+            "φ⁴√(10 − 2√5)/4",
+            "φ³/2"
+          ],
+          [
+            "−φ⁴√(10 − 2√5)/4",
+            "φ³/2"
+          ]
+        ],
+        [
+          [
+            "−φ⁴√(10 − 2√5)/4",
+            "φ³/2"
+          ],
+          [
+            "−φ⁴√(10 + 2√5)/4",
+            "−φ⁵/2"
+          ]
+        ],
+        [
+          [
+            "−φ⁴√(10 + 2√5)/4",
+            "−φ⁵/2"
+          ],
+          [
+            "0",
+            "−φ⁴"
+          ]
+        ],
+        [
+          [
+            "0",
+            "−φ⁴"
+          ],
+          [
+            "φ⁴√(10 + 2√5)/4",
+            "−φ⁵/2"
+          ]
+        ],
+        [
+          [
+            "φ⁴√(10 + 2√5)/4",
+            "−φ⁵/2"
+          ],
+          [
+            "φ⁴√(10 − 2√5)/4",
+            "φ³/2"
+          ]
+        ],
+        [
+          [
+            "φ⁴√(10 − 2√5)/4",
+            "φ³/2"
+          ],
+          [
+            "−φ⁴√(10 + 2√5)/4",
+            "−φ⁵/2"
+          ]
+        ],
+        [
+          [
+            "φ⁴√(10 − 2√5)/4",
+            "φ³/2"
+          ],
+          [
+            "0",
+            "−φ⁴"
+          ]
+        ],
+        [
+          [
+            "−φ⁴√(10 − 2√5)/4",
+            "φ³/2"
+          ],
+          [
+            "0",
+            "−φ⁴"
+          ]
+        ],
+        [
+          [
+            "−φ⁴√(10 − 2√5)/4",
+            "φ³/2"
+          ],
+          [
+            "φ⁴√(10 + 2√5)/4",
+            "−φ⁵/2"
+          ]
+        ],
+        [
+          [
+            "−φ⁴√(10 + 2√5)/4",
+            "−φ⁵/2"
+          ],
+          [
+            "φ⁴√(10 + 2√5)/4",
+            "−φ⁵/2"
+          ]
+        ]
+      ],
+      "marks": [
+        {
+          "at": [
+            "0",
+            "−φ⁴"
+          ],
+          "on": [
+            [
+              "K",
+              "H"
+            ],
+            [
+              "J",
+              "G"
+            ]
+          ]
+        },
+        {
+          "at": [
+            "φ⁴√(10 − 2√5)/4",
+            "φ³/2"
+          ],
+          "on": [
+            [
+              "F",
+              "H"
+            ],
+            [
+              "K",
+              "G"
+            ]
+          ]
+        },
+        {
+          "at": [
+            "0",
+            "φ⁶"
+          ],
+          "on": [
+            [
+              [
+                "φ⁴√(10 − 2√5)/4",
+                "φ³/2"
+              ],
+              [
+                "−φ⁴√(10 + 2√5)/4",
+                "−φ⁵/2"
+              ]
+            ],
+            [
+              [
+                "−φ⁴√(10 − 2√5)/4",
+                "φ³/2"
+              ],
+              [
+                "φ⁴√(10 + 2√5)/4",
                 "−φ⁵/2"
               ]
             ]

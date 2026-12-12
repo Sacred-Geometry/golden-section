@@ -30,7 +30,7 @@ The hub draws each card's figure from the page's own `figure.json` and counts it
 
 ## `<page>/figure.json`
 
-Top level: `{version, id, title, short, lede, summary, unit, credit, sources, checks, legend, construction, points, lengths, groups, cuts}`, plus the optional `layers`, `compare`, `spiralGroups` and `spirals` (below). `groups` and `cuts` may be empty lists: a page with no golden cuts (the spiral page) hides the Golden cuts tab.
+Top level: `{version, id, title, short, lede, summary, unit, credit, sources, checks, legend, construction, points, lengths, groups, cuts}`, plus the optional `layers`, `curves`, `compare`, `spiralGroups` and `spirals` (below). `groups` and `cuts` may be empty lists: a page with no golden cuts (the spiral page) hides the Golden cuts tab.
 
 | key | meaning |
 | --- | --- |
@@ -106,7 +106,11 @@ The page computes each ratio from the coordinates and shows its gap from the cla
 
 ### `layers` (optional)
 
-Extra switches above the steps, each showing or hiding every drawn item of some styles: `{id, label, styles: [...], checked}`. A layer with `"checked": false` starts off and stays out of the title drawing and the hub card. A style in two layers shows only while both are on. The validator checks that each style is drawn.
+Extra switches above the steps, each showing or hiding every drawn item of some styles: `{id, label, styles: [...], checked}`. A layer with `"checked": false` starts off and stays out of the title drawing and the hub card. A style in two layers shows only while both are on. The validator checks that each style is drawn. A layer may have no styles (`"styles": []`) when it only switches a `curves` entry.
+
+### `curves` (optional)
+
+A smooth curve drawn over the figure while its layer is on; for now the true logarithmic spiral that a chain of circle arcs stands in for (the spiral page): `{id, layer, eye, start, turn, growth, from, to, byStep?, arcs}`. The point at t is `start` turned by t × `turn` degrees about `eye` (clockwise, or the other way in a mirror view) and moved out by `growth`^t; it is drawn from t = `from` to t = `to`. With `"byStep": true` the step player draws it only as far as the steps shown (one turn per step). `arcs` names the styles of the arcs it stands behind: the validator checks that each such arc starts and ends on the curve at whole t, in the mirror view too.
 
 ### `spiralGroups` and `spirals` (optional)
 
@@ -117,7 +121,7 @@ Spirals wound through the finished figure, listed in a Spirals tab beside Steps 
 | `id`, `group`, `title` | Unique id (also its link), its group, and its name. |
 | `path` | The points it passes through, as shown beside its name: `"L → V → D → Z → F"`. |
 | `text` | A paragraph on how it is made and what is golden about it. |
-| `turn` | Degrees each arc turns, clockwise: `90` for a golden spiral in quarter turns, `108` for whirling golden triangles. |
+| `turn` | Degrees each arc turns, clockwise: `90` for a golden spiral in quarter turns, `108` for whirling golden triangles, `144` for whirling golden gnomons, `36` for a pentagram's tips and corners. |
 | `growth` | Each arc's radius ÷ the last one's, as exact text: `"φ"` winding in, `"Φ"` winding out. |
 | `eye` | The point it winds about: a letter or an exact pair. |
 | `arcs[]` | `{from, to, center, radius?}`, in drawing order. A point is a letter from `points` or an exact pair, e.g. `["φ³", "0"]`; `radius` is optional exact text. Each arc turns clockwise from `from` to `to`. |
@@ -126,6 +130,8 @@ Spirals wound through the finished figure, listed in a Spirals tab beside Steps 
 | `marks` | Optional dots `{at, on?}`; `on` lists lines, each a pair of points, that the dot lies on. |
 
 Keep every spiral clockwise. For a symmetric figure, list the right-hand spiral first and give its mirror image run the other way (in for out), so it still turns clockwise. The validator checks each spiral to 1e-12: each center is equally far from both ends of its arc; each arc turns clockwise by `turn`; each arc starts where the last ends, with the two centers and the joint in line (no corner); each radius is `growth` times the last and equals `radius` where written; the points it passes through turn by `turn` about `eye` and scale by `growth`; each mark lies on its lines. `python3 tools/check-spirals.py <page>` (needs `pip install sympy`) checks the same in exact arithmetic.
+
+Each spiral's card shows its pitch, the angle at which the true logarithmic spiral through its points crosses every circle about the eye: tan(pitch) = ln(growth) ÷ turn, the turn in radians (17.03° for Φ per 90°). A switch above the list draws that true spiral, dashed, over the arcs (`logSpiralAt` and `pitchOf` in `js/figure-data.js`); nothing in the data is needed for it.
 
 A spiral drawn in the steps is ordinary draw items (`circle` with `arc`, style `golden`). Working arcs that stay on the finished figure, such as the compass arcs that find the spiral's points, take style `aid`: thin, gray and dashed, and left out of the title drawing and the hub card.
 
