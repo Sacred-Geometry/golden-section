@@ -3,11 +3,17 @@
   "id": "pentagon",
   "title": "The pentagram: golden cuts in a regular pentagon",
   "short": "Pentagon and pentagram",
-  "lede": "Draw a regular pentagon in a circle and join every second corner. The five diagonals make a pentagram, and each one is cut in two places by the others, in the golden ratio: the part from a corner to the farther crossing is Φ times the rest. The crossings are the corners of a smaller pentagon, and carrying the sides on to a larger star finds more golden cuts.",
-  "summary": "A regular pentagon with its pentagram, an inner pentagon and a larger star: golden cuts along the diagonals, the sides carried on, the axes and the chords.",
+  "lede": "Draw a regular pentagon in a circle and join every second corner. The five diagonals make a pentagram, and each one is cut in two places by the others, in the golden ratio: the part from a corner to the farther crossing is Φ times the rest. The crossings are the corners of a smaller pentagon, and carrying the sides on to a larger star finds more golden cuts. Stage 1 of the steps finds the five corners in one of three ways; Stage 2 draws the figure from there.",
+  "summary": "A regular pentagon with its pentagram, an inner pentagon and a larger star: three ways to place the corners, then golden cuts along the diagonals, the sides carried on, the axes and the chords.",
   "unit": "The circle has center O = (0, 0) and radius 1, with x pointing right and y up. The pentagon's side is s = AB = √(10 − 2√5)/2 ≈ 1.1756 and its diagonal is Φ s ≈ 1.9021. A ratio of two lengths has no unit, so the same cuts hold at any size.",
   "credit": "Page by Giacomo Aureo, part of the Sacred Geometry project.",
   "sources": [
+    {
+      "label": "Golden Angle: Pentagram (P3)",
+      "text": "Golden Angle’s Pentagram drawing builds its pentagon with a circle about the midpoint of a radius, the way used in Stage 1, way 1 here, and suggests tracing the corners from a clock face instead, which is Stage 1, way 3. It credits the clock-face way to Giacomo Aureo. The steps here are rebuilt and checked on this page, with different letters.",
+      "url": "https://sacred-geometry.github.io/golden-angle/#earlier-pentagram",
+      "link": "golden-angle: Pentagram (P3)"
+    },
     {
       "label": "cut-the-knot.org: Golden Ratio in Regular Pentagon",
       "text": "Alexander Bogomolny's page of that title lists golden ratios among the diagonals and sides of a regular pentagon. This page's figure, letters and cuts are built and worked out here, not copied from it.",
@@ -23,410 +29,806 @@
   ],
   "checks": [
     "Every cut on this page was worked out exactly: each point has exact coordinates (square roots), each length is a power of φ times the side s = √(10 − 2√5)/2, the unit √5, or 1, and in each row's working long ÷ short simplifies to Φ or Φ². The page then recomputes each ratio from those coordinates in ordinary computer arithmetic, which is a check and not a proof; the gap from the exact value is at the level of computer rounding in every row.",
-    "Why the diagonals cut each other this way. By Ptolemy's theorem on the quadrilateral ABCD (diagonals AC and BD, sides AB = BC = CD = s and AD = diagonal d), AC · BD = AB · CD + BC · AD, so d² = s² + s d, and d ÷ s = Φ. At H, where AC and BD cross, angle BAH = 36° and angle ABH = 72°, so angle AHB = 72° and AH = AB = s. That leaves HC = d − s = φ s, so AH ÷ HC = Φ. By symmetry each diagonal has the three parts φ s, φ² s and φ s. Euclid's Elements XIII.8 states the diagonal result, as it is usually cited.",
-    "The search. tools/find-cuts.mjs searches every three collinear points among the 16 points of the figure (O, the five corners, the five inner corners and the five tips) and found 55 cuts whose ratio is Φ, Φ², Φ³ or Φ⁴: 45 at Φ, 10 at Φ², none at Φ³ or Φ⁴. The chords on the circle are not collinear and are counted apart: 10 chord cuts hold. Of the 55, 29 are listed here, the right-hand half of the figure: the figure is symmetric about the vertical axis through A, three listed cuts lie on that axis, and the other 26 listed cuts each have a mirror image on the left (the other 26 of the 55) that is not listed. Likewise 5 of the 10 chord cuts are listed. Every listed cut is also checked by tools/validate.mjs.",
+    "Why the diagonals cut each other this way. By Ptolemy's theorem on the quadrilateral ABCD (diagonals AC and BD, sides AB = BC = CD = s and AD = diagonal d), AC · BD = AB · CD + BC · AD, so d² = s² + s d, and d ÷ s = Φ. At G, where AC and BD cross, angle BAG = 36° and angle ABG = 72°, so angle AGB = 72° and AG = AB = s. That leaves GC = d − s = φ s, so AG ÷ GC = Φ. By symmetry each diagonal has the three parts φ s, φ² s and φ s. Euclid's Elements XIII.8 states the diagonal result, as it is usually cited.",
+    "Stage 1. All three ways were rebuilt and recomputed by tools/validate.mjs: each ends at the same five corners A to E, to 1e-12 of the exact coordinates in the points table, and leaves the same finished figure once its working marks are put away. The two compass ways share one circle, about S = (−1/2, 0) through D. It meets the horizontal axis at T = (φ, 0) and U = (−Φ, 0), so OT = φ cuts the radius in the golden ratio (the rest is φ²) and OU = Φ. The right triangles ODT and ODU have legs 1 and φ, and 1 and Φ, so DT = s and DU = Φ s. That DT² = OD² + OT² is the relation Euclid’s Elements XIII.10 states between the sides of the pentagon, the hexagon and the decagon in one circle, as it is usually cited. The measured way copies a division that someone else made, with a protractor or a clock face, so it is exact only as far as the dial is. These are three ways, not all of them.",
+    "The search. tools/find-cuts.mjs searches every three collinear points among the 16 points of the figure (O, the five corners, the five inner corners and the five tips; the working points of Stage 1 are left out) and found 55 cuts whose ratio is Φ, Φ², Φ³ or Φ⁴: 45 at Φ, 10 at Φ², none at Φ³ or Φ⁴. The chords on the circle are not collinear and are counted apart: 10 chord cuts hold. Of the 55, 29 are listed here, the right-hand half of the figure: the figure is symmetric about the vertical axis through D, three listed cuts lie on that axis, and the other 26 listed cuts each have a mirror image on the left (the other 26 of the 55) that is not listed. Likewise 5 of the 10 chord cuts are listed. Every listed cut is also checked by tools/validate.mjs.",
     "The source. cut-the-knot.org could not be opened while this page was built (the host was blocked in the session), so its text was not read: its title and address came from a web search. The cuts here are therefore this page's own finding and check, and a cut on the source page that is missing here has not been found to fail. No person is credited for the construction, because none could be confirmed from a source read here.",
     "Arcs and chords. The chords are golden: a diagonal against a side is Φ. The arcs they cut off are not: 144° and 72°, a ratio of 2."
   ],
   "legend": {
-    "intro": "O is the center. The other letters follow the order the steps draw the points, skipping I so it is not read as 1. A cut reads along its segment, from one end through the cut point to the other. The last column is empty: no source letters are used.",
+    "intro": "O is the center. The corners A to E go clockwise from the upper left. The inner corners F to K and the tips L to Q of the larger star go clockwise from the top: F to K lie on the axes through the middles of the sides AB, BC, CD, DE and EA, and L to Q on the same axes beyond the sides. S, T and U are the working points of Stage 1, listed last. The figure is symmetric about the vertical axis through D, which swaps A with B, C with E, G with K, H with J, M with Q and N with P (D, F and L lie on it), so the cuts listed on this page are the right-hand half of the figure and each has a mirror image on the left that is not listed. A cut reads along its segment, from one end through the cut point to the other. The last column is empty: no source letters are used.",
     "was": "Source letter"
   },
   "construction": {
     "id": "pentagon",
     "name": "Regular pentagon and pentagram",
     "originLabelAt": "s",
+    "fitShown": true,
     "result": {
       "vertex": "O",
       "from": "A",
       "to": "C"
     },
-    "overview": "The circle, the pentagon, its five diagonals (the pentagram), the inner pentagon at their crossings, the larger star found by carrying the sides on, and the five axes through the center.",
+    "overview": "Stage 1 finds the five corners of a regular pentagon in a circle, in one of three ways. Stage 2 draws the pentagon, its five diagonals (the pentagram), the inner pentagon at their crossings, the larger star found by carrying the sides on, and the five axes through the center.",
     "completed": "One circle and straight lines through the corners of a regular pentagon give golden cuts along the diagonals, along the sides carried on, along the axes and among the chords. Open Golden cuts to light each one on the figure.",
-    "steps": [
+    "stages": [
       {
-        "text": "Draw a circle with center O and radius 1.",
-        "draw": [
+        "name": "Place the five corners",
+        "intro": "A regular pentagon is fixed by its circle and five corners 72° apart. Pick one of three ways to find them. Each ends at the same five points, A to E going clockwise from the upper left, and Stage 2 starts from there.",
+        "ways": [
           {
-            "circle": "c",
-            "center": "O",
-            "radius": 1,
-            "style": "ring"
+            "id": "compass",
+            "label": "Compass: step the side round",
+            "summary": "The usual compass-and-straightedge pentagon. A circle through the midpoint of a radius gives the side, and the side is stepped round the circle.",
+            "steps": [
+              {
+                "text": "Draw a circle with center O and radius 1. Mark D at the bottom, D = (0, −1): the first corner.",
+                "draw": [
+                  {
+                    "circle": "c",
+                    "center": "O",
+                    "radius": 1,
+                    "style": "ring"
+                  },
+                  {
+                    "point": "D",
+                    "at": [
+                      "0",
+                      "−1"
+                    ],
+                    "labelAt": "s"
+                  }
+                ]
+              },
+              {
+                "text": "Mark S = (−1/2, 0), halfway from O to the left edge of the circle. Swing a circle about S through D. It meets the horizontal axis on the right at T = (φ, 0): OT = φ ≈ 0.618, and the rest of that radius is φ², so T cuts the radius in the golden ratio.",
+                "draw": [
+                  {
+                    "line": "axis",
+                    "y": 0,
+                    "style": "hidden",
+                    "helper": true
+                  },
+                  {
+                    "point": "S",
+                    "at": [
+                      "−1/2",
+                      "0"
+                    ],
+                    "labelAt": "n",
+                    "helper": true
+                  },
+                  {
+                    "circle": "cS",
+                    "center": "S",
+                    "through": "D",
+                    "style": "aux",
+                    "arc": {
+                      "around": "T",
+                      "sweep": 150
+                    },
+                    "helper": true
+                  },
+                  {
+                    "point": "T",
+                    "on": [
+                      "cS",
+                      "axis"
+                    ],
+                    "pick": "right",
+                    "labelAt": "n",
+                    "helper": true
+                  }
+                ]
+              },
+              {
+                "text": "In the right triangle ODT the legs are OD = 1 and OT = φ, so DT² = 1 + φ² = s², and DT is the pentagon’s side s ≈ 1.1756. Open the compass from D to T and swing it about D. It cuts the circle at C on the right and E on the left.",
+                "draw": [
+                  {
+                    "segment": "DT",
+                    "from": "D",
+                    "to": "T",
+                    "style": "compass",
+                    "helper": true
+                  },
+                  {
+                    "circle": "cD",
+                    "center": "D",
+                    "compass": [
+                      "D",
+                      "T"
+                    ],
+                    "style": "light",
+                    "arc": {
+                      "around": "O",
+                      "sweep": 150
+                    },
+                    "helper": true
+                  },
+                  {
+                    "point": "C",
+                    "on": [
+                      "cD",
+                      "c"
+                    ],
+                    "pick": "right",
+                    "labelAt": "e"
+                  },
+                  {
+                    "point": "E",
+                    "on": [
+                      "cD",
+                      "c"
+                    ],
+                    "pick": "left",
+                    "labelAt": "w"
+                  }
+                ]
+              },
+              {
+                "text": "Keep that opening and swing it about C, then about E. The new arcs cut the circle at B and A. The five corners are marked: A, B, C, D and E, going clockwise from the upper left.",
+                "draw": [
+                  {
+                    "circle": "cC",
+                    "center": "C",
+                    "compass": [
+                      "D",
+                      "T"
+                    ],
+                    "style": "light",
+                    "arc": {
+                      "around": "B",
+                      "sweep": 50
+                    },
+                    "helper": true
+                  },
+                  {
+                    "circle": "cE",
+                    "center": "E",
+                    "compass": [
+                      "D",
+                      "T"
+                    ],
+                    "style": "light",
+                    "arc": {
+                      "around": "A",
+                      "sweep": 50
+                    },
+                    "helper": true
+                  },
+                  {
+                    "point": "B",
+                    "on": [
+                      "cC",
+                      "c"
+                    ],
+                    "pick": {
+                      "far": "D"
+                    },
+                    "labelAt": "ne"
+                  },
+                  {
+                    "point": "A",
+                    "on": [
+                      "cE",
+                      "c"
+                    ],
+                    "pick": {
+                      "far": "D"
+                    },
+                    "labelAt": "nw"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "golden",
+            "label": "Compass: a golden cut, then the diagonal",
+            "summary": "The same circle through the midpoint of a radius gives a golden pair on the axis, φ and Φ. They give the pentagon’s side and its diagonal, and the diagonal finds two corners at once.",
+            "steps": [
+              {
+                "text": "Draw a circle with center O and radius 1. Mark D at the bottom, D = (0, −1): the first corner.",
+                "draw": [
+                  {
+                    "circle": "c",
+                    "center": "O",
+                    "radius": 1,
+                    "style": "ring"
+                  },
+                  {
+                    "point": "D",
+                    "at": [
+                      "0",
+                      "−1"
+                    ],
+                    "labelAt": "s"
+                  }
+                ]
+              },
+              {
+                "text": "Mark S = (−1/2, 0), halfway from O to the left edge of the circle, and swing a circle about S through D. It meets the horizontal axis at T = (φ, 0) on the right and U = (−Φ, 0) on the left. T cuts the radius from O to the right edge in the golden ratio (OT = φ, the rest is φ²), and OU = Φ.",
+                "draw": [
+                  {
+                    "line": "axis",
+                    "y": 0,
+                    "style": "hidden",
+                    "helper": true
+                  },
+                  {
+                    "point": "S",
+                    "at": [
+                      "−1/2",
+                      "0"
+                    ],
+                    "labelAt": "ne",
+                    "helper": true
+                  },
+                  {
+                    "circle": "cS",
+                    "center": "S",
+                    "through": "D",
+                    "style": "aux",
+                    "helper": true
+                  },
+                  {
+                    "point": "T",
+                    "on": [
+                      "cS",
+                      "axis"
+                    ],
+                    "pick": "right",
+                    "labelAt": "n",
+                    "helper": true
+                  },
+                  {
+                    "point": "U",
+                    "on": [
+                      "cS",
+                      "axis"
+                    ],
+                    "pick": "left",
+                    "labelAt": "n",
+                    "helper": true
+                  }
+                ]
+              },
+              {
+                "text": "The right triangles ODT and ODU have legs 1 and φ, and 1 and Φ, so DT = s, the side, and DU = Φ s, the diagonal (1 + φ² = s² and 1 + Φ² = Φ² s²). Open the compass from D to U and swing it about D. It cuts the circle at A on the upper left and B on the upper right, the two corners a diagonal away from D.",
+                "draw": [
+                  {
+                    "segment": "DU",
+                    "from": "D",
+                    "to": "U",
+                    "style": "compass",
+                    "helper": true
+                  },
+                  {
+                    "circle": "cU",
+                    "center": "D",
+                    "compass": [
+                      "D",
+                      "U"
+                    ],
+                    "style": "light",
+                    "arc": {
+                      "around": "O",
+                      "sweep": 70
+                    },
+                    "helper": true
+                  },
+                  {
+                    "point": "A",
+                    "on": [
+                      "cU",
+                      "c"
+                    ],
+                    "pick": "left",
+                    "labelAt": "nw"
+                  },
+                  {
+                    "point": "B",
+                    "on": [
+                      "cU",
+                      "c"
+                    ],
+                    "pick": "right",
+                    "labelAt": "ne"
+                  }
+                ]
+              },
+              {
+                "text": "Close the compass to DT, the side, and swing it about A and about B. The arcs cut the circle at E and C. The five corners are marked: A, B, C, D and E, going clockwise from the upper left.",
+                "draw": [
+                  {
+                    "segment": "DT",
+                    "from": "D",
+                    "to": "T",
+                    "style": "compass",
+                    "helper": true
+                  },
+                  {
+                    "circle": "cA",
+                    "center": "A",
+                    "compass": [
+                      "D",
+                      "T"
+                    ],
+                    "style": "light",
+                    "arc": {
+                      "around": "E",
+                      "sweep": 50
+                    },
+                    "helper": true
+                  },
+                  {
+                    "circle": "cB",
+                    "center": "B",
+                    "compass": [
+                      "D",
+                      "T"
+                    ],
+                    "style": "light",
+                    "arc": {
+                      "around": "C",
+                      "sweep": 50
+                    },
+                    "helper": true
+                  },
+                  {
+                    "point": "E",
+                    "on": [
+                      "cA",
+                      "c"
+                    ],
+                    "pick": {
+                      "far": "B"
+                    },
+                    "labelAt": "w"
+                  },
+                  {
+                    "point": "C",
+                    "on": [
+                      "cB",
+                      "c"
+                    ],
+                    "pick": {
+                      "far": "A"
+                    },
+                    "labelAt": "e"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "measure",
+            "label": "Measure: a clock face or a protractor",
+            "summary": "Mark the five corners 72° apart. A protractor does it, and so does a clock face laid over the circle: the minute marks 12 apart are 72° apart. This copies a division someone else made, so it is not a compass-and-straightedge step.",
+            "steps": [
+              {
+                "text": "Draw a circle with center O and radius 1. Mark D at the bottom, D = (0, −1). On a clock face laid over the circle, D is the 30-minute mark.",
+                "draw": [
+                  {
+                    "circle": "c",
+                    "center": "O",
+                    "radius": 1,
+                    "style": "ring"
+                  },
+                  {
+                    "point": "D",
+                    "at": [
+                      "0",
+                      "−1"
+                    ],
+                    "labelAt": "s"
+                  }
+                ]
+              },
+              {
+                "text": "Mark the other four corners 72° apart, going clockwise from D: E, A, B and C. A protractor sets each one 72° round from the last. On a clock face they are the marks 12 minutes apart: E at 42, A at 54, B at 6 and C at 18, since 12 minutes are 12 × 6° = 72°. The thin lines from O show the five equal angles.",
+                "draw": [
+                  {
+                    "point": "E",
+                    "at": [
+                      "−√(10 + 2√5)/4",
+                      "−(√5 − 1)/4"
+                    ],
+                    "labelAt": "w"
+                  },
+                  {
+                    "point": "A",
+                    "at": [
+                      "−√(10 − 2√5)/4",
+                      "(1 + √5)/4"
+                    ],
+                    "labelAt": "nw"
+                  },
+                  {
+                    "point": "B",
+                    "at": [
+                      "√(10 − 2√5)/4",
+                      "(1 + √5)/4"
+                    ],
+                    "labelAt": "ne"
+                  },
+                  {
+                    "point": "C",
+                    "at": [
+                      "√(10 + 2√5)/4",
+                      "−(√5 − 1)/4"
+                    ],
+                    "labelAt": "e"
+                  },
+                  {
+                    "segment": "OD",
+                    "from": "O",
+                    "to": "D",
+                    "style": "light",
+                    "helper": true
+                  },
+                  {
+                    "segment": "OE",
+                    "from": "O",
+                    "to": "E",
+                    "style": "light",
+                    "helper": true
+                  },
+                  {
+                    "segment": "OA",
+                    "from": "O",
+                    "to": "A",
+                    "style": "light",
+                    "helper": true
+                  },
+                  {
+                    "segment": "OB",
+                    "from": "O",
+                    "to": "B",
+                    "style": "light",
+                    "helper": true
+                  },
+                  {
+                    "segment": "OC",
+                    "from": "O",
+                    "to": "C",
+                    "style": "light",
+                    "helper": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       {
-        "text": "Mark the five corners of a regular pentagon on the circle: A at the bottom, then B, C, D and E going counterclockwise, each 72° round from the one before. Their exact coordinates are in the points table. (A compass and straightedge can find them; this page starts from the corners.)",
-        "draw": [
+        "name": "The pentagram and its golden cuts",
+        "intro": "From the five corners: the pentagon, its diagonals, the inner pentagon, the larger star and the axes.",
+        "steps": [
           {
-            "point": "A",
-            "at": [
-              "0",
-              "−1"
-            ],
-            "labelAt": "s"
+            "text": "Join neighboring corners to make the pentagon ABCDE. Each side has the same length, s = √(10 − 2√5)/2 ≈ 1.1756. Call that length s: the cuts on this page are written in it.",
+            "draw": [
+              {
+                "segment": "AB",
+                "from": "A",
+                "to": "B",
+                "style": "main"
+              },
+              {
+                "segment": "BC",
+                "from": "B",
+                "to": "C",
+                "style": "main"
+              },
+              {
+                "segment": "CD",
+                "from": "C",
+                "to": "D",
+                "style": "main"
+              },
+              {
+                "segment": "DE",
+                "from": "D",
+                "to": "E",
+                "style": "main"
+              },
+              {
+                "segment": "EA",
+                "from": "E",
+                "to": "A",
+                "style": "main"
+              }
+            ]
           },
           {
-            "point": "B",
-            "at": [
-              "√(10 + 2√5)/4",
-              "−(√5 − 1)/4"
-            ],
-            "labelAt": "e"
+            "text": "Draw the five diagonals AC, AD, BD, BE and CE. Together they make the pentagram, the five-pointed star. Each diagonal is Φ s ≈ 1.9021 long (Ptolemy’s theorem, in What was checked).",
+            "draw": [
+              {
+                "segment": "AC",
+                "from": "A",
+                "to": "C",
+                "style": "red"
+              },
+              {
+                "segment": "AD",
+                "from": "A",
+                "to": "D",
+                "style": "red"
+              },
+              {
+                "segment": "BD",
+                "from": "B",
+                "to": "D",
+                "style": "red"
+              },
+              {
+                "segment": "BE",
+                "from": "B",
+                "to": "E",
+                "style": "red"
+              },
+              {
+                "segment": "CE",
+                "from": "C",
+                "to": "E",
+                "style": "red"
+              }
+            ]
           },
           {
-            "point": "C",
-            "at": [
-              "√(10 − 2√5)/4",
-              "(1 + √5)/4"
-            ],
-            "labelAt": "ne"
+            "text": "Mark the five points where two diagonals cross, F, G, H, J and K, going clockwise from the top, and join neighboring crossings to make the inner pentagon FGHJK: the first pentagon turned upside down and made smaller (its side is φ² s, and its corners are φ² ≈ 0.382 from O, against 1). Each diagonal is cut at two of the crossings, and every cut is golden: on BD, DG ÷ GB = Φ (DG = s, GB = φ s), and BH ÷ HD = Φ.",
+            "draw": [
+              {
+                "point": "F",
+                "on": [
+                  "AC",
+                  "BE"
+                ],
+                "labelAt": "n"
+              },
+              {
+                "point": "G",
+                "on": [
+                  "AC",
+                  "BD"
+                ],
+                "labelAt": "e"
+              },
+              {
+                "point": "H",
+                "on": [
+                  "BD",
+                  "CE"
+                ],
+                "labelAt": "se"
+              },
+              {
+                "point": "J",
+                "on": [
+                  "CE",
+                  "AD"
+                ],
+                "labelAt": "sw"
+              },
+              {
+                "point": "K",
+                "on": [
+                  "AD",
+                  "BE"
+                ],
+                "labelAt": "w"
+              },
+              {
+                "segment": "FG",
+                "from": "F",
+                "to": "G",
+                "style": "aux"
+              },
+              {
+                "segment": "GH",
+                "from": "G",
+                "to": "H",
+                "style": "aux"
+              },
+              {
+                "segment": "HJ",
+                "from": "H",
+                "to": "J",
+                "style": "aux"
+              },
+              {
+                "segment": "JK",
+                "from": "J",
+                "to": "K",
+                "style": "aux"
+              },
+              {
+                "segment": "KF",
+                "from": "K",
+                "to": "F",
+                "style": "aux"
+              }
+            ]
           },
           {
-            "point": "D",
-            "at": [
-              "−√(10 − 2√5)/4",
-              "(1 + √5)/4"
-            ],
-            "labelAt": "nw"
+            "text": "Carry each side on past its corners with a line. Neighboring lines meet at the five tips of a larger star: L, M, N, P and Q, over the sides AB, BC, CD, DE and EA. N, over side CD, is where BC and DE meet. Triangle CDN has angles 72°, 72° and 36°, so NC = ND = Φ s, and D cuts NE in the golden ratio: ND ÷ DE = Φ.",
+            "draw": [
+              {
+                "line": "lAB",
+                "through": [
+                  "A",
+                  "B"
+                ],
+                "style": "hidden"
+              },
+              {
+                "line": "lBC",
+                "through": [
+                  "B",
+                  "C"
+                ],
+                "style": "hidden"
+              },
+              {
+                "line": "lCD",
+                "through": [
+                  "C",
+                  "D"
+                ],
+                "style": "hidden"
+              },
+              {
+                "line": "lDE",
+                "through": [
+                  "D",
+                  "E"
+                ],
+                "style": "hidden"
+              },
+              {
+                "line": "lEA",
+                "through": [
+                  "E",
+                  "A"
+                ],
+                "style": "hidden"
+              },
+              {
+                "point": "L",
+                "on": [
+                  "lEA",
+                  "lBC"
+                ],
+                "labelAt": "n"
+              },
+              {
+                "point": "M",
+                "on": [
+                  "lAB",
+                  "lCD"
+                ],
+                "labelAt": "e"
+              },
+              {
+                "point": "N",
+                "on": [
+                  "lBC",
+                  "lDE"
+                ],
+                "labelAt": "se"
+              },
+              {
+                "point": "P",
+                "on": [
+                  "lCD",
+                  "lEA"
+                ],
+                "labelAt": "sw"
+              },
+              {
+                "point": "Q",
+                "on": [
+                  "lDE",
+                  "lAB"
+                ],
+                "labelAt": "w"
+              },
+              {
+                "segment": "LA",
+                "from": "L",
+                "to": "A",
+                "style": "midline"
+              },
+              {
+                "segment": "LB",
+                "from": "L",
+                "to": "B",
+                "style": "midline"
+              },
+              {
+                "segment": "MB",
+                "from": "M",
+                "to": "B",
+                "style": "midline"
+              },
+              {
+                "segment": "MC",
+                "from": "M",
+                "to": "C",
+                "style": "midline"
+              },
+              {
+                "segment": "NC",
+                "from": "N",
+                "to": "C",
+                "style": "midline"
+              },
+              {
+                "segment": "ND",
+                "from": "N",
+                "to": "D",
+                "style": "midline"
+              },
+              {
+                "segment": "PD",
+                "from": "P",
+                "to": "D",
+                "style": "midline"
+              },
+              {
+                "segment": "PE",
+                "from": "P",
+                "to": "E",
+                "style": "midline"
+              },
+              {
+                "segment": "QE",
+                "from": "Q",
+                "to": "E",
+                "style": "midline"
+              },
+              {
+                "segment": "QA",
+                "from": "Q",
+                "to": "A",
+                "style": "midline"
+              }
+            ]
           },
           {
-            "point": "E",
-            "at": [
-              "−√(10 + 2√5)/4",
-              "−(√5 − 1)/4"
-            ],
-            "labelAt": "w"
-          }
-        ]
-      },
-      {
-        "text": "Join neighboring corners to make the pentagon ABCDE. Each side has the same length, s = √(10 − 2√5)/2 ≈ 1.1756. Call that length s: the cuts below are written in it.",
-        "draw": [
-          {
-            "segment": "AB",
-            "from": "A",
-            "to": "B",
-            "style": "main"
-          },
-          {
-            "segment": "BC",
-            "from": "B",
-            "to": "C",
-            "style": "main"
-          },
-          {
-            "segment": "CD",
-            "from": "C",
-            "to": "D",
-            "style": "main"
-          },
-          {
-            "segment": "DE",
-            "from": "D",
-            "to": "E",
-            "style": "main"
-          },
-          {
-            "segment": "EA",
-            "from": "E",
-            "to": "A",
-            "style": "main"
-          }
-        ]
-      },
-      {
-        "text": "Draw the five diagonals AC, CE, EB, BD and DA. Together they make the pentagram, the five-pointed star. Each diagonal is Φ s ≈ 1.9021 long (Ptolemy's theorem, in What was checked).",
-        "draw": [
-          {
-            "segment": "AC",
-            "from": "A",
-            "to": "C",
-            "style": "red"
-          },
-          {
-            "segment": "CE",
-            "from": "C",
-            "to": "E",
-            "style": "red"
-          },
-          {
-            "segment": "BE",
-            "from": "B",
-            "to": "E",
-            "style": "red"
-          },
-          {
-            "segment": "BD",
-            "from": "B",
-            "to": "D",
-            "style": "red"
-          },
-          {
-            "segment": "AD",
-            "from": "A",
-            "to": "D",
-            "style": "red"
-          }
-        ]
-      },
-      {
-        "text": "Mark the five points where two diagonals cross: F, G, H, J and K, going round counterclockwise from the lower left. Each diagonal is cut at two of them, and every cut is golden. On AC, H cuts the whole: AH ÷ HC = Φ (AH = s, HC = φ s), and G cuts it from the other end: CG ÷ GA = Φ. The figure is symmetric about the vertical axis through A, which swaps B with E, C with D, F with G and H with K, so the cut lists on this page give the right-hand half of the figure and each cut has a mirror image on the left.",
-        "draw": [
-          {
-            "point": "F",
-            "on": [
-              "AD",
-              "BE"
-            ],
-            "labelAt": "sw"
-          },
-          {
-            "point": "G",
-            "on": [
-              "AC",
-              "BE"
-            ],
-            "labelAt": "se"
-          },
-          {
-            "point": "H",
-            "on": [
-              "AC",
-              "BD"
-            ],
-            "labelAt": "e"
-          },
-          {
-            "point": "J",
-            "on": [
-              "BD",
-              "CE"
-            ],
-            "labelAt": "n"
-          },
-          {
-            "point": "K",
-            "on": [
-              "AD",
-              "CE"
-            ],
-            "labelAt": "w"
-          }
-        ]
-      },
-      {
-        "text": "Join the five crossings to make the inner pentagon FGHJK. It is the first pentagon turned upside down and made smaller: its side is φ² s, and its corners lie at distance φ² ≈ 0.382 from O, against 1 for the first.",
-        "draw": [
-          {
-            "segment": "FG",
-            "from": "F",
-            "to": "G",
-            "style": "aux"
-          },
-          {
-            "segment": "GH",
-            "from": "G",
-            "to": "H",
-            "style": "aux"
-          },
-          {
-            "segment": "HJ",
-            "from": "H",
-            "to": "J",
-            "style": "aux"
-          },
-          {
-            "segment": "JK",
-            "from": "J",
-            "to": "K",
-            "style": "aux"
-          },
-          {
-            "segment": "KF",
-            "from": "K",
-            "to": "F",
-            "style": "aux"
-          }
-        ]
-      },
-      {
-        "text": "Carry each side on past its corners with a line. Neighboring lines meet at the five tips of a larger star: L, M, N, P and Q. M, over side AB, is where BC and EA meet. Triangle ABM has angles 72°, 72° and 36°, so MA = MB = Φ s, and A cuts ME in the golden ratio: MA ÷ AE = Φ.",
-        "draw": [
-          {
-            "line": "lAB",
-            "through": [
-              "A",
-              "B"
-            ],
-            "style": "hidden"
-          },
-          {
-            "line": "lBC",
-            "through": [
-              "B",
-              "C"
-            ],
-            "style": "hidden"
-          },
-          {
-            "line": "lCD",
-            "through": [
-              "C",
-              "D"
-            ],
-            "style": "hidden"
-          },
-          {
-            "line": "lDE",
-            "through": [
-              "D",
-              "E"
-            ],
-            "style": "hidden"
-          },
-          {
-            "line": "lEA",
-            "through": [
-              "E",
-              "A"
-            ],
-            "style": "hidden"
-          },
-          {
-            "point": "L",
-            "on": [
-              "lAB",
-              "lDE"
-            ],
-            "labelAt": "sw"
-          },
-          {
-            "point": "M",
-            "on": [
-              "lBC",
-              "lEA"
-            ],
-            "labelAt": "se"
-          },
-          {
-            "point": "N",
-            "on": [
-              "lCD",
-              "lAB"
-            ],
-            "labelAt": "e"
-          },
-          {
-            "point": "P",
-            "on": [
-              "lBC",
-              "lDE"
-            ],
-            "labelAt": "n"
-          },
-          {
-            "point": "Q",
-            "on": [
-              "lCD",
-              "lEA"
-            ],
-            "labelAt": "w"
-          },
-          {
-            "segment": "LA",
-            "from": "L",
-            "to": "A",
-            "style": "midline"
-          },
-          {
-            "segment": "LE",
-            "from": "L",
-            "to": "E",
-            "style": "midline"
-          },
-          {
-            "segment": "MB",
-            "from": "M",
-            "to": "B",
-            "style": "midline"
-          },
-          {
-            "segment": "MA",
-            "from": "M",
-            "to": "A",
-            "style": "midline"
-          },
-          {
-            "segment": "NC",
-            "from": "N",
-            "to": "C",
-            "style": "midline"
-          },
-          {
-            "segment": "NB",
-            "from": "N",
-            "to": "B",
-            "style": "midline"
-          },
-          {
-            "segment": "PD",
-            "from": "P",
-            "to": "D",
-            "style": "midline"
-          },
-          {
-            "segment": "PC",
-            "from": "P",
-            "to": "C",
-            "style": "midline"
-          },
-          {
-            "segment": "QE",
-            "from": "Q",
-            "to": "E",
-            "style": "midline"
-          },
-          {
-            "segment": "QD",
-            "from": "Q",
-            "to": "D",
-            "style": "midline"
-          }
-        ]
-      },
-      {
-        "text": "Draw the five axes, each from a tip through the center to the opposite corner: M to D, N to E, P to A, Q to B and L to C. On MD, the inner corner G cuts MD in the golden ratio, MG ÷ GD = Φ, and the center O cuts it in the ratio Φ²: MO ÷ OD = Φ².",
-        "draw": [
-          {
-            "segment": "MD",
-            "from": "M",
-            "to": "D",
-            "style": "perp"
-          },
-          {
-            "segment": "NE",
-            "from": "N",
-            "to": "E",
-            "style": "perp"
-          },
-          {
-            "segment": "PA",
-            "from": "P",
-            "to": "A",
-            "style": "perp"
-          },
-          {
-            "segment": "QB",
-            "from": "Q",
-            "to": "B",
-            "style": "perp"
-          },
-          {
-            "segment": "LC",
-            "from": "L",
-            "to": "C",
-            "style": "perp"
+            "text": "Draw the five axes, each from a tip through the center to the opposite corner: L to D, M to E, N to A, P to B and Q to C. On NA, the inner corner H cuts NA in the golden ratio, NH ÷ HA = Φ, and the center O cuts it in the ratio Φ²: NO ÷ OA = Φ².",
+            "draw": [
+              {
+                "segment": "LD",
+                "from": "L",
+                "to": "D",
+                "style": "perp"
+              },
+              {
+                "segment": "ME",
+                "from": "M",
+                "to": "E",
+                "style": "perp"
+              },
+              {
+                "segment": "NA",
+                "from": "N",
+                "to": "A",
+                "style": "perp"
+              },
+              {
+                "segment": "PB",
+                "from": "P",
+                "to": "B",
+                "style": "perp"
+              },
+              {
+                "segment": "QC",
+                "from": "Q",
+                "to": "C",
+                "style": "perp"
+              }
+            ]
           }
         ]
       }
@@ -445,37 +847,37 @@
     {
       "id": "A",
       "exact": [
-        "0",
-        "−1"
+        "−√(10 − 2√5)/4",
+        "(1 + √5)/4"
       ],
-      "where": "bottom vertex of the pentagon, on the axis of symmetry",
+      "where": "pentagon corner, upper left (the first corner; the letters go clockwise)",
       "was": ""
     },
     {
       "id": "B",
       "exact": [
-        "√(10 + 2√5)/4",
-        "−(√5 − 1)/4"
+        "√(10 − 2√5)/4",
+        "(1 + √5)/4"
       ],
-      "where": "pentagon vertex, lower right",
+      "where": "pentagon corner, upper right",
       "was": ""
     },
     {
       "id": "C",
       "exact": [
-        "√(10 − 2√5)/4",
-        "(1 + √5)/4"
+        "√(10 + 2√5)/4",
+        "−(√5 − 1)/4"
       ],
-      "where": "pentagon vertex, upper right",
+      "where": "pentagon corner, lower right",
       "was": ""
     },
     {
       "id": "D",
       "exact": [
-        "−√(10 − 2√5)/4",
-        "(1 + √5)/4"
+        "0",
+        "−1"
       ],
-      "where": "pentagon vertex, upper left",
+      "where": "pentagon corner, bottom, on the axis of symmetry",
       "was": ""
     },
     {
@@ -484,29 +886,20 @@
         "−√(10 + 2√5)/4",
         "−(√5 − 1)/4"
       ],
-      "where": "pentagon vertex, lower left",
+      "where": "pentagon corner, lower left",
       "was": ""
     },
     {
       "id": "F",
       "exact": [
-        "−φ²√(10 − 2√5)/4",
-        "−(√5 − 1)/4"
+        "0",
+        "φ²"
       ],
-      "where": "where diagonals AD and BE cross; a corner of the inner pentagon, lower left",
+      "where": "where diagonals AC and BE cross; a corner of the inner pentagon, top, on the axis",
       "was": ""
     },
     {
       "id": "G",
-      "exact": [
-        "φ²√(10 − 2√5)/4",
-        "−(√5 − 1)/4"
-      ],
-      "where": "where diagonals AC and BE cross; a corner of the inner pentagon, lower right",
-      "was": ""
-    },
-    {
-      "id": "H",
       "exact": [
         "φ²√(10 + 2√5)/4",
         "φ³/2"
@@ -515,12 +908,21 @@
       "was": ""
     },
     {
+      "id": "H",
+      "exact": [
+        "φ²√(10 − 2√5)/4",
+        "−(√5 − 1)/4"
+      ],
+      "where": "where diagonals BD and CE cross; a corner of the inner pentagon, lower right",
+      "was": ""
+    },
+    {
       "id": "J",
       "exact": [
-        "0",
-        "φ²"
+        "−φ²√(10 − 2√5)/4",
+        "−(√5 − 1)/4"
       ],
-      "where": "where diagonals BD and CE cross; a corner of the inner pentagon, top",
+      "where": "where diagonals CE and AD cross; a corner of the inner pentagon, lower left",
       "was": ""
     },
     {
@@ -529,43 +931,43 @@
         "−φ²√(10 + 2√5)/4",
         "φ³/2"
       ],
-      "where": "where diagonals AD and CE cross; a corner of the inner pentagon, left",
+      "where": "where diagonals AD and BE cross; a corner of the inner pentagon, left",
       "was": ""
     },
     {
       "id": "L",
       "exact": [
-        "−Φ²√(10 − 2√5)/4",
-        "−Φ³/2"
+        "0",
+        "Φ²"
       ],
-      "where": "tip of the star over side EA: sides AB and DE, carried on, meet here",
+      "where": "tip of the star over side AB (top): sides EA and BC, carried on, meet here; on the axis",
       "was": ""
     },
     {
       "id": "M",
       "exact": [
-        "Φ²√(10 − 2√5)/4",
-        "−Φ³/2"
+        "Φ²√(10 + 2√5)/4",
+        "Φ/2"
       ],
-      "where": "tip of the star over side AB: sides BC and EA, carried on, meet here",
+      "where": "tip of the star over side BC: sides AB and CD, carried on, meet here",
       "was": ""
     },
     {
       "id": "N",
       "exact": [
-        "Φ²√(10 + 2√5)/4",
-        "Φ/2"
+        "Φ²√(10 − 2√5)/4",
+        "−Φ³/2"
       ],
-      "where": "tip of the star over side BC: sides CD and AB, carried on, meet here",
+      "where": "tip of the star over side CD: sides BC and DE, carried on, meet here",
       "was": ""
     },
     {
       "id": "P",
       "exact": [
-        "0",
-        "Φ²"
+        "−Φ²√(10 − 2√5)/4",
+        "−Φ³/2"
       ],
-      "where": "tip of the star over side CD: sides BC and DE, carried on, meet here",
+      "where": "tip of the star over side DE: sides CD and EA, carried on, meet here",
       "was": ""
     },
     {
@@ -574,77 +976,107 @@
         "−Φ²√(10 + 2√5)/4",
         "Φ/2"
       ],
-      "where": "tip of the star over side DE: sides CD and EA, carried on, meet here",
+      "where": "tip of the star over side EA: sides DE and AB, carried on, meet here",
       "was": ""
+    },
+    {
+      "id": "S",
+      "exact": [
+        "−1/2",
+        "0"
+      ],
+      "where": "Stage 1, ways 1 and 2: the midpoint of the radius from O to the left edge of the circle",
+      "was": "",
+      "helper": true
+    },
+    {
+      "id": "T",
+      "exact": [
+        "φ",
+        "0"
+      ],
+      "where": "Stage 1, ways 1 and 2: where the circle about S through D meets the horizontal axis on the right; OT = φ",
+      "was": "",
+      "helper": true
+    },
+    {
+      "id": "U",
+      "exact": [
+        "−Φ",
+        "0"
+      ],
+      "where": "Stage 1, way 2: where the same circle meets the axis on the left; OU = Φ",
+      "was": "",
+      "helper": true
     }
   ],
   "lengths": {
-    "CG": "√(10 − 2√5)/2",
-    "GA": "√(10 − 2√5) φ/2",
-    "CA": "√(10 − 2√5) Φ/2",
-    "AH": "√(10 − 2√5)/2",
-    "HC": "√(10 − 2√5) φ/2",
-    "DH": "√(10 − 2√5)/2",
-    "HB": "√(10 − 2√5) φ/2",
-    "DB": "√(10 − 2√5) Φ/2",
-    "BJ": "√(10 − 2√5)/2",
-    "JD": "√(10 − 2√5) φ/2",
-    "EG": "√(10 − 2√5)/2",
+    "BH": "√(10 − 2√5)/2",
+    "HD": "√(10 − 2√5) φ/2",
+    "BD": "√(10 − 2√5) Φ/2",
+    "DG": "√(10 − 2√5)/2",
     "GB": "√(10 − 2√5) φ/2",
-    "EB": "√(10 − 2√5) Φ/2",
-    "GH": "√(10 − 2√5) φ²/2",
-    "GF": "√(10 − 2√5) φ²/2",
-    "BF": "√(10 − 2√5)/2",
-    "HJ": "√(10 − 2√5) φ²/2",
-    "CJ": "√(10 − 2√5) φ/2",
-    "JK": "√(10 − 2√5) φ²/2",
-    "CK": "√(10 − 2√5)/2",
-    "NB": "√(10 − 2√5) Φ/2",
-    "BA": "√(10 − 2√5)/2",
-    "NA": "√(10 − 2√5) Φ²/2",
-    "MA": "√(10 − 2√5) Φ/2",
-    "AE": "√(10 − 2√5)/2",
-    "ME": "√(10 − 2√5) Φ²/2",
-    "AL": "√(10 − 2√5) Φ/2",
-    "NL": "√(10 − 2√5) Φ³/2",
-    "MB": "√(10 − 2√5) Φ/2",
-    "BC": "√(10 − 2√5)/2",
-    "MC": "√(10 − 2√5) Φ²/2",
-    "PC": "√(10 − 2√5) Φ/2",
-    "PB": "√(10 − 2√5) Φ²/2",
-    "LB": "√(10 − 2√5) Φ²/2",
-    "PM": "√(10 − 2√5) Φ³/2",
-    "NC": "√(10 − 2√5) Φ/2",
-    "CD": "√(10 − 2√5)/2",
-    "ND": "√(10 − 2√5) Φ²/2",
-    "QC": "√(10 − 2√5) Φ²/2",
-    "QN": "√(10 − 2√5) Φ³/2",
-    "AO": "1",
-    "OJ": "φ²",
-    "AJ": "√5 φ",
-    "PO": "Φ²",
-    "PA": "√5 Φ",
-    "BO": "1",
-    "OK": "φ²",
-    "BK": "√5 φ",
-    "CO": "1",
-    "OF": "φ²",
-    "CF": "√5 φ",
-    "MO": "Φ²",
-    "OD": "1",
-    "MD": "√5 Φ",
-    "NO": "Φ²",
-    "OE": "1",
-    "NE": "√5 Φ",
-    "PJ": "√5",
-    "MG": "√5",
-    "GD": "√5 φ",
-    "NH": "√5",
-    "HE": "√5 φ",
-    "AD": "√(10 − 2√5) Φ/2",
+    "AG": "√(10 − 2√5)/2",
+    "GC": "√(10 − 2√5) φ/2",
+    "AC": "√(10 − 2√5) Φ/2",
+    "CF": "√(10 − 2√5)/2",
+    "FA": "√(10 − 2√5) φ/2",
+    "EH": "√(10 − 2√5)/2",
+    "HC": "√(10 − 2√5) φ/2",
     "EC": "√(10 − 2√5) Φ/2",
-    "AB": "√(10 − 2√5)/2",
-    "AC": "√(10 − 2√5) Φ/2"
+    "HG": "√(10 − 2√5) φ²/2",
+    "HJ": "√(10 − 2√5) φ²/2",
+    "CJ": "√(10 − 2√5)/2",
+    "GF": "√(10 − 2√5) φ²/2",
+    "BF": "√(10 − 2√5) φ/2",
+    "FK": "√(10 − 2√5) φ²/2",
+    "BK": "√(10 − 2√5)/2",
+    "MC": "√(10 − 2√5) Φ/2",
+    "CD": "√(10 − 2√5)/2",
+    "MD": "√(10 − 2√5) Φ²/2",
+    "ND": "√(10 − 2√5) Φ/2",
+    "DE": "√(10 − 2√5)/2",
+    "NE": "√(10 − 2√5) Φ²/2",
+    "DP": "√(10 − 2√5) Φ/2",
+    "MP": "√(10 − 2√5) Φ³/2",
+    "NC": "√(10 − 2√5) Φ/2",
+    "CB": "√(10 − 2√5)/2",
+    "NB": "√(10 − 2√5) Φ²/2",
+    "LB": "√(10 − 2√5) Φ/2",
+    "LC": "√(10 − 2√5) Φ²/2",
+    "PC": "√(10 − 2√5) Φ²/2",
+    "LN": "√(10 − 2√5) Φ³/2",
+    "MB": "√(10 − 2√5) Φ/2",
+    "BA": "√(10 − 2√5)/2",
+    "MA": "√(10 − 2√5) Φ²/2",
+    "QB": "√(10 − 2√5) Φ²/2",
+    "QM": "√(10 − 2√5) Φ³/2",
+    "DO": "1",
+    "OF": "φ²",
+    "DF": "√5 φ",
+    "LO": "Φ²",
+    "LD": "√5 Φ",
+    "CO": "1",
+    "OK": "φ²",
+    "CK": "√5 φ",
+    "BO": "1",
+    "OJ": "φ²",
+    "BJ": "√5 φ",
+    "NO": "Φ²",
+    "OA": "1",
+    "NA": "√5 Φ",
+    "MO": "Φ²",
+    "OE": "1",
+    "ME": "√5 Φ",
+    "LF": "√5",
+    "NH": "√5",
+    "HA": "√5 φ",
+    "MG": "√5",
+    "GE": "√5 φ",
+    "DA": "√(10 − 2√5) Φ/2",
+    "EB": "√(10 − 2√5) Φ/2",
+    "DC": "√(10 − 2√5)/2",
+    "DB": "√(10 − 2√5) Φ/2"
   },
   "groups": [
     {
@@ -675,288 +1107,266 @@
   ],
   "cuts": [
     {
-      "id": "G on CA",
+      "id": "H on BD",
       "group": "diag",
-      "from": "C",
-      "at": "G",
-      "to": "A",
+      "from": "B",
+      "at": "H",
+      "to": "D",
       "ratio": "Φ",
-      "work": "CG = s and GA = φ s, so CG ÷ GA = 1 ÷ φ = Φ."
+      "work": "BH = s and HD = φ s, so BH ÷ HD = 1 ÷ φ = Φ."
     },
     {
-      "id": "H on AC",
+      "id": "G on DB",
       "group": "diag",
-      "from": "A",
-      "at": "H",
-      "to": "C",
+      "from": "D",
+      "at": "G",
+      "to": "B",
       "ratio": "Φ",
-      "work": "AH = s and HC = φ s, so AH ÷ HC = 1 ÷ φ = Φ.",
+      "work": "DG = s and GB = φ s, so DG ÷ GB = 1 ÷ φ = Φ.",
       "note": "The classic cut. Euclid's Elements XIII.8 states it for the diagonals of a regular pentagon, as it is usually cited."
     },
     {
-      "id": "H on DB",
+      "id": "G on AC",
       "group": "diag",
-      "from": "D",
-      "at": "H",
-      "to": "B",
-      "ratio": "Φ",
-      "work": "DH = s and HB = φ s, so DH ÷ HB = 1 ÷ φ = Φ."
-    },
-    {
-      "id": "J on BD",
-      "group": "diag",
-      "from": "B",
-      "at": "J",
-      "to": "D",
-      "ratio": "Φ",
-      "work": "BJ = s and JD = φ s, so BJ ÷ JD = 1 ÷ φ = Φ."
-    },
-    {
-      "id": "G on EB",
-      "group": "diag",
-      "from": "E",
-      "at": "G",
-      "to": "B",
-      "ratio": "Φ",
-      "work": "EG = s and GB = φ s, so EG ÷ GB = 1 ÷ φ = Φ."
-    },
-    {
-      "id": "G on AH",
-      "group": "mid",
       "from": "A",
       "at": "G",
-      "to": "H",
+      "to": "C",
       "ratio": "Φ",
-      "work": "AG = φ s and GH = φ² s, so AG ÷ GH = 1 ÷ φ = Φ."
+      "work": "AG = s and GC = φ s, so AG ÷ GC = 1 ÷ φ = Φ."
     },
     {
-      "id": "G on BF",
-      "group": "mid",
-      "from": "B",
-      "at": "G",
-      "to": "F",
-      "ratio": "Φ",
-      "work": "BG = φ s and GF = φ² s, so BG ÷ GF = 1 ÷ φ = Φ."
-    },
-    {
-      "id": "H on BJ",
-      "group": "mid",
-      "from": "B",
-      "at": "H",
-      "to": "J",
-      "ratio": "Φ",
-      "work": "BH = φ s and HJ = φ² s, so BH ÷ HJ = 1 ÷ φ = Φ."
-    },
-    {
-      "id": "H on CG",
-      "group": "mid",
+      "id": "F on CA",
+      "group": "diag",
       "from": "C",
+      "at": "F",
+      "to": "A",
+      "ratio": "Φ",
+      "work": "CF = s and FA = φ s, so CF ÷ FA = 1 ÷ φ = Φ."
+    },
+    {
+      "id": "H on EC",
+      "group": "diag",
+      "from": "E",
+      "at": "H",
+      "to": "C",
+      "ratio": "Φ",
+      "work": "EH = s and HC = φ s, so EH ÷ HC = 1 ÷ φ = Φ."
+    },
+    {
+      "id": "H on DG",
+      "group": "mid",
+      "from": "D",
       "at": "H",
       "to": "G",
       "ratio": "Φ",
-      "work": "CH = φ s and HG = φ² s, so CH ÷ HG = 1 ÷ φ = Φ."
+      "work": "DH = φ s and HG = φ² s, so DH ÷ HG = 1 ÷ φ = Φ."
     },
     {
-      "id": "J on CK",
+      "id": "H on CJ",
       "group": "mid",
       "from": "C",
-      "at": "J",
+      "at": "H",
+      "to": "J",
+      "ratio": "Φ",
+      "work": "CH = φ s and HJ = φ² s, so CH ÷ HJ = 1 ÷ φ = Φ."
+    },
+    {
+      "id": "G on CF",
+      "group": "mid",
+      "from": "C",
+      "at": "G",
+      "to": "F",
+      "ratio": "Φ",
+      "work": "CG = φ s and GF = φ² s, so CG ÷ GF = 1 ÷ φ = Φ."
+    },
+    {
+      "id": "G on BH",
+      "group": "mid",
+      "from": "B",
+      "at": "G",
+      "to": "H",
+      "ratio": "Φ",
+      "work": "BG = φ s and GH = φ² s, so BG ÷ GH = 1 ÷ φ = Φ."
+    },
+    {
+      "id": "F on BK",
+      "group": "mid",
+      "from": "B",
+      "at": "F",
       "to": "K",
       "ratio": "Φ",
-      "work": "CJ = φ s and JK = φ² s, so CJ ÷ JK = 1 ÷ φ = Φ."
+      "work": "BF = φ s and FK = φ² s, so BF ÷ FK = 1 ÷ φ = Φ."
     },
     {
-      "id": "B on NA",
-      "group": "tip",
-      "from": "N",
-      "at": "B",
-      "to": "A",
-      "ratio": "Φ",
-      "work": "NB = Φ s and BA = s, so NB ÷ BA = Φ s ÷ s = Φ."
-    },
-    {
-      "id": "A on ME",
+      "id": "C on MD",
       "group": "tip",
       "from": "M",
-      "at": "A",
+      "at": "C",
+      "to": "D",
+      "ratio": "Φ",
+      "work": "MC = Φ s and CD = s, so MC ÷ CD = Φ s ÷ s = Φ."
+    },
+    {
+      "id": "D on NE",
+      "group": "tip",
+      "from": "N",
+      "at": "D",
       "to": "E",
       "ratio": "Φ",
-      "work": "MA = Φ s and AE = s, so MA ÷ AE = Φ s ÷ s = Φ."
+      "work": "ND = Φ s and DE = s, so ND ÷ DE = Φ s ÷ s = Φ."
     },
     {
-      "id": "A on NL",
-      "group": "tip",
-      "from": "N",
-      "at": "A",
-      "to": "L",
-      "ratio": "Φ",
-      "work": "NA = Φ² s and AL = Φ s, so NA ÷ AL = 1 ÷ φ = Φ."
-    },
-    {
-      "id": "B on MC",
+      "id": "D on MP",
       "group": "tip",
       "from": "M",
-      "at": "B",
-      "to": "C",
+      "at": "D",
+      "to": "P",
       "ratio": "Φ",
-      "work": "MB = Φ s and BC = s, so MB ÷ BC = Φ s ÷ s = Φ."
+      "work": "MD = Φ² s and DP = Φ s, so MD ÷ DP = 1 ÷ φ = Φ."
     },
     {
-      "id": "C on PB",
+      "id": "C on NB",
       "group": "tip",
-      "from": "P",
+      "from": "N",
       "at": "C",
       "to": "B",
       "ratio": "Φ",
-      "work": "PC = Φ s and CB = s, so PC ÷ CB = Φ s ÷ s = Φ."
+      "work": "NC = Φ s and CB = s, so NC ÷ CB = Φ s ÷ s = Φ."
     },
     {
-      "id": "B on LN",
+      "id": "B on LC",
       "group": "tip",
       "from": "L",
       "at": "B",
-      "to": "N",
+      "to": "C",
       "ratio": "Φ",
-      "work": "LB = Φ² s and BN = Φ s, so LB ÷ BN = 1 ÷ φ = Φ."
+      "work": "LB = Φ s and BC = s, so LB ÷ BC = Φ s ÷ s = Φ."
     },
     {
-      "id": "B on PM",
+      "id": "C on PM",
       "group": "tip",
       "from": "P",
+      "at": "C",
+      "to": "M",
+      "ratio": "Φ",
+      "work": "PC = Φ² s and CM = Φ s, so PC ÷ CM = 1 ÷ φ = Φ."
+    },
+    {
+      "id": "C on LN",
+      "group": "tip",
+      "from": "L",
+      "at": "C",
+      "to": "N",
+      "ratio": "Φ",
+      "work": "LC = Φ² s and CN = Φ s, so LC ÷ CN = 1 ÷ φ = Φ."
+    },
+    {
+      "id": "B on MA",
+      "group": "tip",
+      "from": "M",
+      "at": "B",
+      "to": "A",
+      "ratio": "Φ",
+      "work": "MB = Φ s and BA = s, so MB ÷ BA = Φ s ÷ s = Φ."
+    },
+    {
+      "id": "B on NL",
+      "group": "tip",
+      "from": "N",
+      "at": "B",
+      "to": "L",
+      "ratio": "Φ",
+      "work": "NB = Φ² s and BL = Φ s, so NB ÷ BL = 1 ÷ φ = Φ."
+    },
+    {
+      "id": "B on QM",
+      "group": "tip",
+      "from": "Q",
       "at": "B",
       "to": "M",
       "ratio": "Φ",
-      "work": "PB = Φ² s and BM = Φ s, so PB ÷ BM = 1 ÷ φ = Φ."
+      "work": "QB = Φ² s and BM = Φ s, so QB ÷ BM = 1 ÷ φ = Φ."
     },
     {
-      "id": "C on ND",
-      "group": "tip",
-      "from": "N",
-      "at": "C",
-      "to": "D",
-      "ratio": "Φ",
-      "work": "NC = Φ s and CD = s, so NC ÷ CD = Φ s ÷ s = Φ."
-    },
-    {
-      "id": "C on MP",
-      "group": "tip",
-      "from": "M",
-      "at": "C",
-      "to": "P",
-      "ratio": "Φ",
-      "work": "MC = Φ² s and CP = Φ s, so MC ÷ CP = 1 ÷ φ = Φ."
-    },
-    {
-      "id": "C on QN",
-      "group": "tip",
-      "from": "Q",
-      "at": "C",
-      "to": "N",
-      "ratio": "Φ",
-      "work": "QC = Φ² s and CN = Φ s, so QC ÷ CN = 1 ÷ φ = Φ."
-    },
-    {
-      "id": "O on AJ",
+      "id": "O on DF",
       "group": "axis",
-      "from": "A",
-      "at": "O",
-      "to": "J",
-      "ratio": "Φ²",
-      "work": "AO = 1 and OJ = φ², so AO ÷ OJ = 1 ÷ φ² = Φ²."
-    },
-    {
-      "id": "O on PA",
-      "group": "axis",
-      "from": "P",
-      "at": "O",
-      "to": "A",
-      "ratio": "Φ²",
-      "work": "PO = Φ² and OA = 1, so PO ÷ OA = Φ² ÷ 1 = Φ²."
-    },
-    {
-      "id": "O on BK",
-      "group": "axis",
-      "from": "B",
-      "at": "O",
-      "to": "K",
-      "ratio": "Φ²",
-      "work": "BO = 1 and OK = φ², so BO ÷ OK = 1 ÷ φ² = Φ²."
-    },
-    {
-      "id": "O on CF",
-      "group": "axis",
-      "from": "C",
+      "from": "D",
       "at": "O",
       "to": "F",
       "ratio": "Φ²",
-      "work": "CO = 1 and OF = φ², so CO ÷ OF = 1 ÷ φ² = Φ²."
+      "work": "DO = 1 and OF = φ², so DO ÷ OF = 1 ÷ φ² = Φ²."
     },
     {
-      "id": "O on MD",
+      "id": "O on LD",
       "group": "axis",
-      "from": "M",
+      "from": "L",
       "at": "O",
       "to": "D",
       "ratio": "Φ²",
-      "work": "MO = Φ² and OD = 1, so MO ÷ OD = Φ² ÷ 1 = Φ²."
+      "work": "LO = Φ² and OD = 1, so LO ÷ OD = Φ² ÷ 1 = Φ²."
     },
     {
-      "id": "O on NE",
+      "id": "O on CK",
+      "group": "axis",
+      "from": "C",
+      "at": "O",
+      "to": "K",
+      "ratio": "Φ²",
+      "work": "CO = 1 and OK = φ², so CO ÷ OK = 1 ÷ φ² = Φ²."
+    },
+    {
+      "id": "O on BJ",
+      "group": "axis",
+      "from": "B",
+      "at": "O",
+      "to": "J",
+      "ratio": "Φ²",
+      "work": "BO = 1 and OJ = φ², so BO ÷ OJ = 1 ÷ φ² = Φ²."
+    },
+    {
+      "id": "O on NA",
       "group": "axis",
       "from": "N",
       "at": "O",
-      "to": "E",
-      "ratio": "Φ²",
-      "work": "NO = Φ² and OE = 1, so NO ÷ OE = Φ² ÷ 1 = Φ²."
-    },
-    {
-      "id": "J on PA",
-      "group": "axis",
-      "from": "P",
-      "at": "J",
       "to": "A",
-      "ratio": "Φ",
-      "work": "PJ = √5 and JA = √5 φ, so PJ ÷ JA = 1 ÷ φ = Φ."
+      "ratio": "Φ²",
+      "work": "NO = Φ² and OA = 1, so NO ÷ OA = Φ² ÷ 1 = Φ²."
     },
     {
-      "id": "G on MD",
+      "id": "O on ME",
       "group": "axis",
       "from": "M",
-      "at": "G",
-      "to": "D",
-      "ratio": "Φ",
-      "work": "MG = √5 and GD = √5 φ, so MG ÷ GD = 1 ÷ φ = Φ."
+      "at": "O",
+      "to": "E",
+      "ratio": "Φ²",
+      "work": "MO = Φ² and OE = 1, so MO ÷ OE = Φ² ÷ 1 = Φ²."
     },
     {
-      "id": "H on NE",
+      "id": "F on LD",
+      "group": "axis",
+      "from": "L",
+      "at": "F",
+      "to": "D",
+      "ratio": "Φ",
+      "work": "LF = √5 and FD = √5 φ, so LF ÷ FD = 1 ÷ φ = Φ."
+    },
+    {
+      "id": "H on NA",
       "group": "axis",
       "from": "N",
       "at": "H",
+      "to": "A",
+      "ratio": "Φ",
+      "work": "NH = √5 and HA = √5 φ, so NH ÷ HA = 1 ÷ φ = Φ."
+    },
+    {
+      "id": "G on ME",
+      "group": "axis",
+      "from": "M",
+      "at": "G",
       "to": "E",
       "ratio": "Φ",
-      "work": "NH = √5 and HE = √5 φ, so NH ÷ HE = 1 ÷ φ = Φ."
-    },
-    {
-      "id": "C on arc AD",
-      "group": "chord",
-      "from": "A",
-      "at": "C",
-      "to": "D",
-      "ratio": "Φ",
-      "work": "AC = Φ s and CD = s, so AC ÷ CD = Φ s ÷ s = Φ.",
-      "kind": "chords",
-      "note": "The chords are golden; the arcs are not (144° and 72°)."
-    },
-    {
-      "id": "A on arc DB",
-      "group": "chord",
-      "from": "D",
-      "at": "A",
-      "to": "B",
-      "ratio": "Φ",
-      "work": "DA = Φ s and AB = s, so DA ÷ AB = Φ s ÷ s = Φ.",
-      "kind": "chords",
-      "note": "The chords are golden; the arcs are not (144° and 72°)."
+      "work": "MG = √5 and GE = √5 φ, so MG ÷ GE = 1 ÷ φ = Φ."
     },
     {
       "id": "B on arc DA",
@@ -970,13 +1380,24 @@
       "note": "The chords are golden; the arcs are not (144° and 72°)."
     },
     {
-      "id": "B on arc EC",
+      "id": "D on arc AC",
       "group": "chord",
-      "from": "E",
-      "at": "B",
+      "from": "A",
+      "at": "D",
       "to": "C",
       "ratio": "Φ",
-      "work": "EB = Φ s and BC = s, so EB ÷ BC = Φ s ÷ s = Φ.",
+      "work": "AD = Φ s and DC = s, so AD ÷ DC = Φ s ÷ s = Φ.",
+      "kind": "chords",
+      "note": "The chords are golden; the arcs are not (144° and 72°)."
+    },
+    {
+      "id": "C on arc AD",
+      "group": "chord",
+      "from": "A",
+      "at": "C",
+      "to": "D",
+      "ratio": "Φ",
+      "work": "AC = Φ s and CD = s, so AC ÷ CD = Φ s ÷ s = Φ.",
       "kind": "chords",
       "note": "The chords are golden; the arcs are not (144° and 72°)."
     },
@@ -988,6 +1409,17 @@
       "to": "B",
       "ratio": "Φ",
       "work": "EC = Φ s and CB = s, so EC ÷ CB = Φ s ÷ s = Φ.",
+      "kind": "chords",
+      "note": "The chords are golden; the arcs are not (144° and 72°)."
+    },
+    {
+      "id": "B on arc EC",
+      "group": "chord",
+      "from": "E",
+      "at": "B",
+      "to": "C",
+      "ratio": "Φ",
+      "work": "EB = Φ s and BC = s, so EB ÷ BC = Φ s ÷ s = Φ.",
       "kind": "chords",
       "note": "The chords are golden; the arcs are not (144° and 72°)."
     }

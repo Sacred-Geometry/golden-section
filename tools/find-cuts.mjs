@@ -8,6 +8,7 @@
 //   node tools/find-cuts.mjs pentagon --all    print every cut found
 //
 // A page that lists only half of a symmetric figure (the pentagon page) will show the mirror images here.
+// Points marked "helper": true in `points` (the working points of a stage) are left out.
 
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +20,7 @@ const page = process.argv[2];
 if (!page) { console.error('usage: node tools/find-cuts.mjs <page folder> [--all]'); process.exit(1); }
 const data = JSON.parse(await readFile(join(root, page, 'figure.json'), 'utf8'));
 const pts = pointMap(data);
-const ids = [...pts.keys()];
+const ids = [...pts.keys()].filter((id) => !pts.get(id).helper); // a stage's working points ("helper") are not part of the figure
 const P = (id) => pts.get(id);
 const dist = (a, b) => Math.hypot(P(a).x - P(b).x, P(a).y - P(b).y);
 const listed = new Set((data.cuts || []).filter((c) => c.kind !== 'chords').map((c) => c.from + c.at + c.to));

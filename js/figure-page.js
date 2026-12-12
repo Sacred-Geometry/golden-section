@@ -9,7 +9,7 @@ import { Figure } from './figure.js';
 import { initCalipers } from './calipers.js';
 import { drawThumb } from './thumb.js';
 import { initReplay } from './replay.js';
-import { pointMap, cutFacts, compareFacts, applyLayers, mirrorFigure, segment, slug, TARGETS } from './figure-data.js';
+import { pointMap, cutFacts, compareFacts, applyLayers, mirrorFigure, stagedConstruction, defaultWay, setHelpersHidden, segment, slug, TARGETS } from './figure-data.js';
 import { svgDocument, geogebraCommands, geogebraScript } from './export.js';
 import { drawChart, rowCard, tableHtml } from './compare.js';
 
@@ -54,8 +54,12 @@ async function main() {
   if (!res.ok) throw new Error(`Could not load figure.json (${res.status}).`);
   const data = await res.json();
   // The figure now shown: the data's own, or its mirror image when the page's mirror switch is on.
-  let cons = data.construction;
+  // A page with `construction.stages` (the pentagon page) joins them, with the default way of the stage that has ways.
+  const stages = data.construction.stages || null;
+  let way = stages ? defaultWay(data.construction) : null;
+  let cons = stagedConstruction(data.construction, way);
   let c = buildConstruction(cons);
+  const stageName = (k) => `Stage ${k + 1} · ${stages[k].name}`;
   let pts = pointMap(data);
   c.objects.get('O').spec = { labelAt: cons.originLabelAt || 'sw' };
   const layers = data.layers || [];
@@ -69,7 +73,9 @@ async function main() {
   $('page-lede').textContent = data.lede;
   $('page-unit').textContent = data.unit;
   $('page-credit').textContent = data.credit;
+  setHelpersHidden(c, true); // the title drawing is the finished figure, without a stage's working marks
   drawThumb($('hero-figure'), c, { pad: 0.04, clockwise: !!data.construction.arcsClockwise });
+  setHelpersHidden(c, false);
   $('checks').innerHTML = (data.checks || []).map((t) => `<li>${esc(t)}</li>`).join('');
   $('sources-list').innerHTML = (data.sources || []).map((s) => `
     <li><h3>${esc(s.label)}</h3><p>${esc(s.text)}</p>${s.url ? `<p><a href="${esc(s.url)}">${esc(s.link || s.url)} ↗</a></p>` : ''}</li>`).join('');
@@ -93,8 +99,8 @@ async function main() {
   const gMarks = el('g', { class: 'layer-marks' });
   svg.appendChild(gMarks);
   const show = { labels: true, grid: false };
-  const recipe = data.construction.steps;
-  const N = recipe.length;
+  let recipe = cons.steps;
+  let N = recipe.length;
   let step = null; // null: the finished figure; 0…N-1: a step; N: Completed
   let cutNow = null; // index into data.cuts while a cut is lit
   let pointNow = null; // id of a point picked on the figure or in the table
@@ -201,6 +207,8 @@ async function main() {
     }
   }
   fig.render = (animate) => {
+    // a stage's working marks (items marked "helper") show during that stage only
+    if (cons.helperEnd) setHelpersHidden(fig.c, fig.completed || fig.shown > cons.helperEnd);
     render0(animate);
     trimCompasses();
     reverseArcs();
@@ -312,7 +320,11 @@ async function main() {
     const built = buildConstruction(cons);
     built.objects.get('O').spec = { labelAt: cons.originLabelAt || 'sw' };
     applyLayers(built, layers, layerOn);
-    const steps = built.steps.map((st) => `<li>${esc(st.caption)}</li>`).join('');
+    setHelpersHidden(built, true);
+    const items = built.steps.map((st) => `<li>${esc(st.caption)}</li>`);
+    const steps = stages
+      ? stages.map((st, k) => `<h3>${esc(stageName(k))}</h3><ol>${items.filter((_, i) => cons.stageOf[i] === k).join('')}</ol>`).join('')
+      : `<ol>${items.join('')}</ol>`;
     const cutList = cuts.length ? `<h2>Golden cuts</h2><ol>${cuts.map((ct, k) => `<li>${esc(ct.id)}: ${esc(facts[k].long.name)} ÷ ${esc(facts[k].short.name)} = ${esc(facts[k].target)} <span class="num">(${esc(ct.work)})</span></li>`).join('')}</ol>` : '';
     $('print-sheet').innerHTML = `
       <h1>${esc(data.title)}</h1>
@@ -320,7 +332,7 @@ async function main() {
       <div class="ps-figure">${svgDocument(built, { title: data.title })}</div>
       <p>${esc($('page-unit').textContent)}</p>
       <h2>Steps</h2>
-      <ol>${steps}</ol>
+      ${steps}
       ${cutList}
       <p class="ps-foot">${esc(data.credit)}<br>Golden Section by Giacomo Aureo · ${esc(location.origin + location.pathname)}</p>`;
   }
@@ -366,7 +378,42 @@ async function main() {
   const PAUSE_LABEL = '<span aria-hidden="true">❚❚</span> Pause';
   const baseLabel = svg.getAttribute('aria-label');
   const playing = { on: false, timer: null };
-  const hashFor = (i) => (i === null ? '#recipe' : i >= N ? '#recipe-done' : `#recipe-${i + 1}`);
+  const wayTail = () => (stages && way !== defaultWay(data.construction) ? `-${way}` : ''); // #recipe-2-measure
+  const hashFor = (i) => (i === null ? '#recipe' : i >= N ? `#recipe-done${wayTail()}` : `#recipe-${i + 1}${wayTail()}`);
+
+  // ----- stages: the stage with `ways` lets the reader pick one; every way ends with the same corners -----
+  const wayStage = stages ? stages.findIndex((st) => st.ways) : -1;
+  const stageStart = (k) => cons.stageOf.indexOf(k);
+  const stageLen = (k) => cons.stageOf.filter((x) => x === k).length;
+  function setWay(id) {
+    if (wayStage < 0 || id === way || !stages[wayStage].ways.some((w) => w.id === id)) return false;
+    stopPlay();
+    way = id;
+    cons = stagedConstruction(data.construction, way);
+    c = buildConstruction(cons);
+    c.objects.get('O').spec = { labelAt: cons.originLabelAt || 'sw' };
+    applyLayers(c, layers, layerOn);
+    recipe = cons.steps;
+    N = recipe.length;
+    pointNow = null;
+    fig.set(c);
+    return true;
+  }
+  function waysHtml(compact) {
+    const st = stages[wayStage];
+    return `<div class="ways" role="group" aria-label="${esc(stageName(wayStage))}: ways to find the corners">
+      ${compact ? '' : `<p class="way-intro">${esc(st.intro)}</p>`}
+      ${st.ways.map((w) => `<button type="button" class="way${w.id === way ? ' on' : ''}" data-way="${esc(w.id)}" aria-pressed="${w.id === way}"><span class="way-label">${esc(w.label)}</span>${compact && w.id !== way ? '' : `<span class="way-sum">${esc(w.summary)}</span>`}</button>`).join('')}
+    </div>`;
+  }
+  function chooseWay(id) { // choosing a way starts the stage again (the overview stays the overview)
+    const was = step;
+    if (!setWay(id)) return;
+    step = null;
+    if (was === null) showOverview(false); else goStep(0, { focus: false });
+    panel.querySelector('.way.on')?.focus({ preventScroll: true });
+  }
+  const bindWays = () => panel.querySelectorAll('.way').forEach((b) => b.addEventListener('click', () => chooseWay(b.dataset.way)));
   const setHash = (h) => history.replaceState(null, '', location.pathname + location.search + h);
 
   function stopPlay() {
@@ -406,15 +453,18 @@ async function main() {
       <h3 id="recipe-title">${esc(data.construction.name)}</h3>
       <dl class="stats">
         <div><dt>Steps</dt><dd class="num">${N}</dd></div>
+        ${stages ? `<div><dt>Ways to find the corners</dt><dd class="num">${stages[wayStage].ways.length}</dd></div>` : ''}
         ${cuts.length ? `<div><dt>Golden cuts</dt><dd class="num">${golden}</dd></div>` : ''}
         ${groups.map((g) => `<div><dt>${esc(g.title)}</dt><dd class="num">${g.n}</dd></div>`).join('')}
         ${(data.construction.stats || []).map((st) => `<div><dt>${esc(st.label)}</dt><dd class="num">${esc(st.value)}</dd></div>`).join('')}
       </dl>
       <p class="step-text">${esc(cons.overview || '')}</p>
+      ${stages ? `<p class="stage-name">${esc(stageName(wayStage))}</p>${waysHtml(false)}` : ''}
       <div class="step-nav"><button type="button" class="primary" id="start-steps">See steps to construct <span aria-hidden="true">→</span></button></div>
       ${cuts.length ? '<button type="button" class="link" id="to-cuts">Show the golden cuts</button>' : ''}
       ${compare.length ? '<a class="link" href="#compare">See every row of the comparison</a>' : ''}`;
     $('start-steps').addEventListener('click', () => goStep(0));
+    if (stages) bindWays();
     $('to-cuts')?.addEventListener('click', () => { showTab('cuts', { focus: true }); setHash('#cuts'); });
     renderCompare();
     refreshInfo();
@@ -433,13 +483,17 @@ async function main() {
     fig.show(done ? N : i + 1, done, forward);
     refit(forward);
     if (hash) setHash(hashFor(i));
-    const dots = recipe.map((_, k) => `<button type="button" class="dot${k < i ? ' past' : ''}${k === i ? ' now' : ''}" data-step="${k}" aria-label="Step ${k + 1}"${k === i ? ' aria-current="step"' : ''}></button>`).join('')
+    const dots = recipe.map((_, k) => `<button type="button" class="dot${k < i ? ' past' : ''}${k === i ? ' now' : ''}${stages && k > 0 && cons.stageOf[k] !== cons.stageOf[k - 1] ? ' stage-start' : ''}" data-step="${k}" aria-label="Step ${k + 1}"${k === i ? ' aria-current="step"' : ''}></button>`).join('')
       + `<button type="button" class="dot end${done ? ' now' : ''}" data-step="${N}" aria-label="Completed"${done ? ' aria-current="step"' : ''}></button>`;
     if (!done) {
-      svg.setAttribute('aria-label', `Step ${i + 1} of ${N}: ${c.steps[i].caption}`);
+      const k = stages ? cons.stageOf[i] : null; // the stage of this step, when the page has stages
+      const where = stages ? `Stage ${k + 1}, step ${i - stageStart(k) + 1} of ${stageLen(k)}` : `Step ${i + 1} of ${N}`;
+      svg.setAttribute('aria-label', `${where}: ${c.steps[i].caption}`);
       panel.innerHTML = `
         <h3 id="recipe-title">${esc(data.construction.name)}</h3>
-        <p class="eyebrow">Step ${i + 1} of ${N}</p>
+        <p class="eyebrow">${esc(where)}</p>
+        ${stages ? `<p class="stage-name">${esc(stages[k].name)}</p>` : ''}
+        ${stages && k === wayStage ? waysHtml(true) : ''}
         <p class="step-text" aria-live="polite">${esc(c.steps[i].caption)}</p>
         ${compareNow(i + 1)}
         <div class="dots">${dots}</div>
@@ -452,6 +506,7 @@ async function main() {
         <p class="hint">Tip: use the ← → keys; P plays or pauses; Esc shows the finished figure.</p>`;
       $('next').addEventListener('click', () => goStep(i + 1));
       $('back').addEventListener('click', () => goStep(i - 1));
+      if (stages && k === wayStage) bindWays();
       $('exit').addEventListener('click', () => showOverview());
       $('play').addEventListener('click', togglePlay);
       if (playing.on) { const b = $('play'); b.setAttribute('aria-pressed', 'true'); b.innerHTML = PAUSE_LABEL; schedule(); if (focus) b.focus({ preventScroll: true }); }
@@ -612,8 +667,14 @@ async function main() {
   $('points-body').addEventListener('click', (e) => {
     const row = e.target.closest('tr[data-point]');
     if (!row) return;
-    if (step !== null) showOverview(false);
-    pointNow = row.dataset.point; drawMarks(); refreshInfo();
+    const id = row.dataset.point;
+    const drawn = (w) => w.steps.some((st) => st.draw.some((it) => it.point === id));
+    if (pts.get(id)?.helper && stages) { // a stage's working point: show it at the end of the stage that draws it
+      const ways = stages[wayStage].ways;
+      const w = ways.find((x) => x.id === way && drawn(x)) || ways.find(drawn);
+      if (w) { const moved = setWay(w.id); if (moved) step = null; goStep(cons.helperEnd - 1, { focus: false }); }
+    } else if (step !== null) showOverview(false);
+    pointNow = id; drawMarks(); refreshInfo();
     $('explorer').scrollIntoView({ block: 'start', behavior: scrollMotion() });
   });
 
@@ -626,8 +687,9 @@ async function main() {
       if (k >= 0) { if (k !== cutNow) selectCut(k, { hash: false }); $('explorer').scrollIntoView({ block: 'start' }); return; }
     }
     if (location.hash === '#cuts') { showTab('cuts'); if (!initial) $('explorer').scrollIntoView({ block: 'start' }); return; }
-    const r = /^#recipe-(\d+|done)$/.exec(location.hash);
+    const r = /^#recipe-(\d+|done)(?:-([a-z0-9]+))?$/.exec(location.hash);
     if (r) {
+      if (r[2]) setWay(r[2]);
       const i = r[1] === 'done' ? N : Number(r[1]) - 1;
       if (i >= 0 && i <= N) { goStep(i, { focus: false, hash: false }); if (!initial) panel.scrollIntoView({ block: 'nearest' }); return; }
     }

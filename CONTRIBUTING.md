@@ -57,16 +57,29 @@ Added here:
 | `fitShown` | Optional, `true`: during the steps the view fits only what is drawn so far, so a growing figure (a spiral) starts large and zooms out step by step. The overview and Completed fit everything. |
 | `arcsClockwise` | Optional, `true`: arcs are drawn and animated clockwise (the engine draws them counterclockwise), so a figure that turns clockwise, like the spiral page, draws each turn in its own direction. The title drawing and hub card follow it too. |
 | `mirror` | Optional `{label, steps: [...], unit?, overview?, completed?}`: a switch that shows the figure in a mirror (x → −x), e.g. the spiral turning counter-clockwise. The page mirrors every coordinate, point, label side, left/right pick and the arc direction; `steps` gives each step's text for the mirror image (texts name coordinates, so write them out), and `unit`, `overview`, `completed` replace those texts when given. The title drawing keeps the data's own direction. The validator checks that the mirrored figure builds, its points match and every step has a text. |
+| `stages` | Optional, instead of `steps`: the steps in stages, with ways to do the first one. See "Stages and ways" below. |
 | `compassStyles` | Optional list of styles, e.g. `["fib"]`: only new arcs of these styles get the drawing compass. Use it when a step draws several arcs at once. |
 | `stats` | Optional `[{label, value}]` added to the overview's numbers. |
 
+A draw item may also carry `"helper": true`: a working mark of the stage that has ways (see below). The page puts helpers away once that stage is over, and the hub card, the title drawing and the finished figure leave them out.
+
 Styles an item may name: `ring` (gold circle), `midline` (blue), `red`, `perp` (violet), `aux` (teal), `arcchord` (gold, dashed), the spiral page's `fib` (blue), `fib-square` (gray), `golden` (gold), `golden-square` (gold, dashed) and `golden-same` (violet, dashed), and the engine's `main` (default), `light`, `compass`, `hidden`. A new style is one rule in `css/golden-section.css`: `.shape.style-<name>, .thumb-shape.style-<name>`.
+
+### Stages and ways (optional)
+
+A construction has `steps` or `stages`, not both. `stages` is a list; each entry is `{name, intro, steps}`, and one entry may instead have `ways: [{id, label, summary, steps}]` in place of `steps`: several ways to do that stage. The page joins the stages into one list of steps (the first way unless the reader picks another), shows "Stage 1, step 2 of 4" in the player, and lets the reader pick the way, from the overview or during that stage. The pentagon page has two stages: Stage 1 finds the five corners in three ways, Stage 2 draws the figure from there.
+
+- Every way must end at the same drawing. Mark the stage's working items (extra circles, arcs, points, spokes) with `"helper": true`; everything not marked stays in the finished figure. The validator builds every way and checks that each draws only points that `points` lists, puts them at their exact coordinates, and leaves the same finished figure once the helpers are put away.
+- Helper points (the pentagon's S, T and U) are listed in `points` like any point, with `"helper": true`. `tools/find-cuts.mjs` leaves them out; the points table lists them last.
+- The step player's hash is `#recipe-<n>` and `#recipe-done`, counting over the way shown, with `-<way id>` added for a way that is not the first (`#recipe-3-measure`).
+- `fitShown: true` suits a staged page: the view fits what is drawn so far, so Stage 1 is drawn large and the view zooms out as the figure grows.
+- `mirror` does not work with `stages`.
 
 ### `points` and letters
 
-One entry per drawn point, including `O`: `{id, exact: [x, y], where, was}`. `exact` is text (`"(3√15 − 5√3)/5"`); the page computes the decimals. `where` describes the point; `was` is its letter in the source figure, or `""`.
+One entry per drawn point, including `O`: `{id, exact: [x, y], where, was}` (and `helper: true` for a stage's working point). `exact` is text (`"(3√15 − 5√3)/5"`); the page computes the decimals. `where` describes the point; `was` is its letter in the source figure, or `""`.
 
-The rule: `O` is the center. Other points take one capital letter in the order the steps draw them, skipping `I` so it is not read as 1. The validator checks that every drawn point has an entry and that its exact text matches the construction.
+The rule: `O` is the center. Other points take one capital letter in the order the steps draw them, skipping `I` so it is not read as 1. A page may set a clearer order and say so in `legend.intro`: the pentagon goes clockwise from the upper left for its corners and from the top for its inner corners and tips, and a stage's helper points take the last letters (S, T, U). The validator checks that every drawn point has an entry and that its exact text matches the construction.
 
 ### `lengths`
 

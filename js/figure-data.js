@@ -112,6 +112,45 @@ export function applyLayers(c, layers = [], on = {}) {
   }
 }
 
+/**
+ * Stages (optional). A `construction` may have `stages` instead of `steps`: a list of
+ * `{name, intro, steps}` or, for a stage with several ways to do the same thing, `{name, intro, ways: [{id, label,
+ * summary, steps}]}`. Every way must end with the same drawing. `defaultWay` is the first way (or the stage's
+ * `default`). `stagedConstruction` joins the stages into the flat entry `buildConstruction` reads:
+ * `{...construction, steps, stageOf, way, helperEnd}`, where `stageOf[i]` is the stage of step i and `helperEnd` is
+ * how many steps end the stage that has the ways (a draw item with `"helper": true` is a working mark of that
+ * stage and is put away after it; see `setHelpersHidden`). A construction without `stages` comes back unchanged.
+ */
+export function defaultWay(cons) {
+  const st = (cons.stages || []).find((s) => s.ways);
+  return st ? (st.default || st.ways[0].id) : null;
+}
+export function stagedConstruction(cons, wayId = defaultWay(cons)) {
+  if (!Array.isArray(cons.stages)) return cons;
+  const steps = [];
+  const stageOf = [];
+  let helperEnd = 0;
+  cons.stages.forEach((st, k) => {
+    const list = st.ways ? (st.ways.find((w) => w.id === wayId) || st.ways[0]).steps : st.steps;
+    for (const step of list) { steps.push(step); stageOf.push(k); }
+    if (st.ways) helperEnd = steps.length;
+  });
+  return { ...cons, steps, stageOf, way: wayId, helperEnd };
+}
+
+/**
+ * Put a stage's working marks away (or bring them back): every drawn item whose data says `"helper": true` is set
+ * to the engine's "hidden" style, or back to the style it was drawn with. The hub cards and the title drawing call
+ * it with `true` so they show the finished figure.
+ */
+export function setHelpersHidden(c, hide) {
+  for (const o of c.objects.values()) {
+    if (o.builtin || !o.spec?.helper) continue;
+    if (o.baseStyle === undefined) o.baseStyle = o.style;
+    o.style = hide ? 'hidden' : o.baseStyle;
+  }
+}
+
 /** Exact text for −v: "2" → "−2", "−1/5" → "1/5", "(3 + √5)/5" → "−(3 + √5)/5", "0" stays. */
 export function negateText(t) {
   const s = String(t).trim();
