@@ -251,3 +251,47 @@ export function logSpiralAt(eye, start, turn, growth, t, clockwise = true) {
 
 /** The angle, in degrees, at which a logarithmic spiral growing by `growth` every `turn` degrees crosses each circle about its eye. */
 export const pitchOf = (turn, growth) => (Math.atan(Math.abs(Math.log(growth)) / ((turn * Math.PI) / 180)) * 180) / Math.PI;
+
+/**
+ * Circles about O (optional, the Circles tab). `circles` lists circles about O, each `{id, name, label, radius,
+ * through[] | touches[], draw, at?}`: `radius` is exact text, `through` names points on it and `touches` names
+ * segments (two letters) whose lines it touches, `draw` is the construction's circle that draws it, and `at` the
+ * point its radius is shown to (default: the first point it passes through, or where it touches the first
+ * segment). `circlePairs` lists `{id, group, outer, inner, ratio, work, note?}`: `ratio` is the exact text of the
+ * outer radius ÷ the inner one; the pair is golden when that text is Φ, Φ², Φ³ or Φ⁴.
+ * Returns a Map of circle id → the numbers the page draws and tools/validate.mjs checks.
+ */
+export function circleFacts(data, pts) {
+  const O = pts.get('O') || { x: 0, y: 0 };
+  const out = new Map();
+  for (const ci of data.circles || []) {
+    const ctx = `circle "${ci.id}"`;
+    const r = evalExact(ci.radius, `${ctx}, radius`);
+    const through = (ci.through || []).map((id) => {
+      const p = pts.get(id);
+      if (!p) throw new Error(`${ctx}: "through" names "${id}", which is not in "points".`);
+      return { id, x: p.x, y: p.y, d: dist(O, p) };
+    });
+    const touches = (ci.touches || []).map((name) => {
+      const A = pts.get(name[0]); const B = pts.get(name.slice(1));
+      if (!A || !B) throw new Error(`${ctx}: "touches" names "${name}"; both letters must be in "points".`);
+      const L = dist(A, B);
+      const t = ((O.x - A.x) * (B.x - A.x) + (O.y - A.y) * (B.y - A.y)) / (L * L); // the foot of the perpendicular from O
+      const foot = { x: A.x + t * (B.x - A.x), y: A.y + t * (B.y - A.y) };
+      return { name, t, foot, d: dist(O, foot) };
+    });
+    const atP = typeof ci.at === 'string' ? pts.get(ci.at) : null;
+    const at = atP || through[0] || touches[0]?.foot || { x: O.x, y: O.y + r };
+    out.set(ci.id, { ...ci, r, radiusText: String(ci.radius), through, touches, at, center: O });
+  }
+  return out;
+}
+
+/** One `circlePairs` entry worked out: both circles, the ratio of their radii, and whether it is golden. */
+export function circlePairFacts(circles, pair) {
+  const outer = circles.get(pair.outer); const inner = circles.get(pair.inner);
+  if (!outer || !inner) throw new Error(`circle pair "${pair.id}": "outer" and "inner" must name circles.`);
+  const value = outer.r / inner.r;
+  const claimed = evalExact(pair.ratio, `circle pair "${pair.id}", ratio`);
+  return { outer, inner, value, claimed, ratioText: String(pair.ratio), golden: Object.hasOwn(TARGETS, pair.ratio) };
+}

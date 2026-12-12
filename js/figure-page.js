@@ -9,7 +9,7 @@ import { Figure } from './figure.js';
 import { initCalipers } from './calipers.js';
 import { drawThumb } from './thumb.js';
 import { initReplay } from './replay.js';
-import { pointMap, cutFacts, compareFacts, applyLayers, mirrorFigure, stagedConstruction, defaultWay, setHelpersHidden, segment, slug, spiralFacts, thumbOf, logSpiralAt, pitchOf, evalExact, TARGETS } from './figure-data.js';
+import { pointMap, cutFacts, compareFacts, applyLayers, mirrorFigure, stagedConstruction, defaultWay, setHelpersHidden, segment, slug, spiralFacts, circleFacts, circlePairFacts, thumbOf, logSpiralAt, pitchOf, evalExact, TARGETS } from './figure-data.js';
 import { svgDocument, geogebraCommands, geogebraScript } from './export.js';
 import { drawChart, rowCard, tableHtml } from './compare.js';
 
@@ -18,6 +18,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 const dec = (v, d = 4) => minus(String(Number(v.toFixed(d))));
 const dec12 = (v) => minus(v.toFixed(12));
+const cap = (t) => String(t).charAt(0).toUpperCase() + String(t).slice(1);
 const scrollMotion = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 function el(name, attrs = {}, parent) {
   const n = document.createElementNS(NS, name);
@@ -65,8 +66,11 @@ async function main() {
   const layers = data.layers || [];
   const layerOn = Object.fromEntries(layers.map((l) => [l.id, l.checked !== false]));
   applyLayers(c, layers, layerOn); // a layer that starts off stays out of the title drawing too
+  // a layer with "title": false (the pentagon page's circles) is left out of the title drawing and the hub card
+  const titleLayers = { ...layerOn, ...Object.fromEntries(layers.filter((l) => l.title === false).map((l) => [l.id, false])) };
   const cuts = data.cuts || [];
   const spirals = data.spirals || [];
+  const circlePairs = data.circlePairs || [];
   const compare = (data.compare || []).map((block) => ({ block, facts: compareFacts(block) }));
 
   // ----- text from the data -----
@@ -77,7 +81,7 @@ async function main() {
   // the title drawing is the finished figure, without a stage's working marks (a page with thumbSteps: its first steps)
   const heroC = buildConstruction(thumbOf(cons));
   heroC.objects.get('O').spec = { labelAt: cons.originLabelAt || 'sw' };
-  applyLayers(heroC, layers, layerOn);
+  applyLayers(heroC, layers, titleLayers);
   setHelpersHidden(heroC, true);
   drawThumb($('hero-figure'), heroC, { pad: 0.04, clockwise: data.construction.arcsClockwise !== false });
   $('checks').innerHTML = (data.checks || []).map((t) => `<li>${esc(t)}</li>`).join('');
@@ -111,6 +115,7 @@ async function main() {
   let spiralNow = null; // index into data.spirals while a spiral is drawn
   let spiralPlay = false; // draw the picked spiral in, arc by arc (once per pick or Replay, not on every redraw)
   let spiralLog = false; // also draw the true logarithmic spiral through the picked spiral's points
+  let circleNow = null; // index into data.circlePairs while a pair of circles is lit
   let pointNow = null; // id of a point picked on the figure or in the table
   const P = (id) => pts.get(id);
 
@@ -195,10 +200,30 @@ async function main() {
       el('path', { d: `M${ex - 9} ${ey}H${ex + 9}M${ex} ${ey - 9}V${ey + 9}` }, eye);
     });
   }
+  // A pair from the Circles tab, over the finished figure: the outer circle solid, the inner one dashed, each with
+  // its radius from O and dots where it passes through a point or touches a line.
+  function drawCirclePair() {
+    svg.classList.toggle('circle-on', circleNow !== null);
+    if (circleNow === null) return;
+    const f = circlePairFacts(circleFacts(data, pts), circlePairs[circleNow]);
+    const g = el('g', { class: 'circle-layer' }, gMarks);
+    const [ox, oy] = fig.px(f.outer.center.x, f.outer.center.y);
+    for (const [ci, cls] of [[f.outer, 'circle-outer'], [f.inner, 'circle-inner']]) {
+      const r = ci.r * fig.view.scale;
+      el('circle', { cx: ox, cy: oy, r, class: 'circle-band' }, g);
+      el('circle', { cx: ox, cy: oy, r, class: `circle-line ${cls}` }, g);
+      line(g, ci.center, ci.at, `circle-radius ${cls}`);
+      for (const q of [...ci.through, ...ci.touches.map((t) => t.foot)]) {
+        const [x, y] = fig.px(q.x, q.y);
+        el('circle', { cx: x, cy: y, r: 4.2, class: `circle-dot ${cls}` }, g);
+      }
+    }
+  }
   function drawMarks() {
     gMarks.replaceChildren();
     drawCurves();
     drawSpiral();
+    drawCirclePair();
     drawCut();
     if (pointNow && P(pointNow)) {
       const [x, y] = fig.px(P(pointNow).x, P(pointNow).y);
@@ -215,6 +240,12 @@ async function main() {
     if (spiralNow !== null) {
       const sp = spirals[spiralNow];
       info.innerHTML = `<strong>${esc(sp.title)}</strong>: ${esc(sp.path || '')}, each arc ${esc(String(sp.turn))}° clockwise, each radius ${esc(sp.growth)} times the last. The cross marks its eye.`;
+      return;
+    }
+    if (circleNow !== null) {
+      const pr = circlePairs[circleNow];
+      const f = circlePairFacts(circleFacts(data, pts), pr);
+      info.innerHTML = `<strong>${esc(cap(f.outer.name))} ÷ ${esc(f.inner.name)}</strong>: radius ${esc(f.outer.radius)} ≈ ${dec(f.outer.r)} (solid) ÷ radius ${esc(f.inner.radius)} ≈ ${dec(f.inner.r)} (dashed) = ${esc(f.ratioText)} ≈ ${dec(f.value, 6)}${f.golden ? '' : ', not golden'}.`;
       return;
     }
     if (cutNow !== null) {
@@ -424,12 +455,14 @@ async function main() {
   });
 
   // ----- tabs: the steps and the golden cuts share the panel beside the figure -----
-  const ALL_TABS = ['recipe', 'cuts', 'spirals'];
-  const TABS = ALL_TABS.filter((n) => n === 'recipe' || (n === 'cuts' ? cuts.length : spirals.length)); // the tabs this page shows
+  const ALL_TABS = ['recipe', 'cuts', 'spirals', 'circles'];
+  const tabCount = { cuts: cuts.length, spirals: spirals.length, circles: circlePairs.length };
+  const TABS = ALL_TABS.filter((n) => n === 'recipe' || tabCount[n]); // the tabs this page shows
   const tabEls = Object.fromEntries(ALL_TABS.map((n) => [n, $(`tab-${n}`)]));
   let tab = 'recipe';
   const tabHash = (n) => (n === 'cuts' ? (cutNow === null ? '#cuts' : `#cut-${slug(data.cuts[cutNow].id)}`)
-    : n === 'spirals' ? (spiralNow === null ? '#spirals' : `#spiral-${slug(spirals[spiralNow].id)}`) : hashFor(step));
+    : n === 'spirals' ? (spiralNow === null ? '#spirals' : `#spiral-${slug(spirals[spiralNow].id)}`)
+      : n === 'circles' ? (circleNow === null ? '#circles' : `#circle-${slug(circlePairs[circleNow].id)}`) : hashFor(step));
   function showTab(name, { focus = false } = {}) {
     tab = name;
     for (const n of ALL_TABS) {
@@ -538,6 +571,7 @@ async function main() {
         ${stages ? `<div><dt>Ways to find the corners</dt><dd class="num">${stages[wayStage].ways.length}</dd></div>` : ''}
         ${cuts.length ? `<div><dt>Golden cuts</dt><dd class="num">${golden}</dd></div>` : ''}
         ${spirals.length ? `<div><dt>Spirals</dt><dd class="num">${spirals.length}</dd></div>` : ''}
+        ${circlePairs.length ? `<div><dt>Circles about O</dt><dd class="num">${(data.circles || []).length}</dd></div>` : ''}
         ${groups.map((g) => `<div><dt>${esc(g.title)}</dt><dd class="num">${g.n}</dd></div>`).join('')}
         ${(data.construction.stats || []).map((st) => `<div><dt>${esc(st.label)}</dt><dd class="num">${esc(st.value)}</dd></div>`).join('')}
       </dl>
@@ -546,11 +580,13 @@ async function main() {
       <div class="step-nav"><button type="button" class="primary" id="start-steps">See steps to construct <span aria-hidden="true">→</span></button></div>
       ${cuts.length ? '<button type="button" class="link" id="to-cuts">Show the golden cuts</button>' : ''}
       ${spirals.length ? '<button type="button" class="link" id="to-spirals">Show the spirals</button>' : ''}
+      ${circlePairs.length ? '<button type="button" class="link" id="to-circles">Compare the circles</button>' : ''}
       ${compare.length ? '<a class="link" href="#compare">See every row of the comparison</a>' : ''}`;
     $('start-steps').addEventListener('click', () => goStep(0));
     if (stages) bindWays();
     $('to-cuts')?.addEventListener('click', () => { showTab('cuts', { focus: true }); setHash('#cuts'); });
     $('to-spirals')?.addEventListener('click', () => { showTab('spirals', { focus: true }); setHash('#spirals'); });
+    $('to-circles')?.addEventListener('click', () => { showTab('circles', { focus: true }); setHash('#circles'); });
     renderCompare();
     refreshInfo();
   }
@@ -582,6 +618,7 @@ async function main() {
     pointNow = null;
     if (cutNow !== null) { cutNow = null; renderCuts(); }
     if (spiralNow !== null) { spiralNow = null; renderSpirals(); }
+    if (circleNow !== null) { circleNow = null; renderCircles(); }
     const done = i === N;
     if (!done) earlyAt = null;
     const shown = done ? (earlyAt ?? N) : i + 1; // the steps on the figure now (fewer after a Complete at the choice)
@@ -698,6 +735,7 @@ async function main() {
       if (step !== null && tab === 'recipe') { showOverview(); return; }
       if (cutNow !== null) { selectCut(null); return; }
       if (spiralNow !== null) { selectSpiral(null); return; }
+      if (circleNow !== null) { selectCircle(null); return; }
       if (pointNow) { pointNow = null; drawMarks(); refreshInfo(); }
       return;
     }
@@ -762,6 +800,7 @@ async function main() {
     const hadFocus = cutsBox.contains(document.activeElement); // renderCuts rebuilds the focused row
     if (k !== null && step !== null) showOverview(false, { hash: false }); // cuts are shown on the finished figure
     if (k !== null && spiralNow !== null) { spiralNow = null; renderSpirals(); }
+    if (k !== null && circleNow !== null) { circleNow = null; renderCircles(); }
     cutNow = k;
     pointNow = null;
     showTab('cuts');
@@ -775,6 +814,7 @@ async function main() {
   renderCuts();
   tabEls.cuts.hidden = !cuts.length; // a page with no golden cuts (the spiral page) has no cuts tab
   if (tabEls.spirals) tabEls.spirals.hidden = !spirals.length;
+  if (tabEls.circles) tabEls.circles.hidden = !circlePairs.length;
   if (TABS.length === 1) tabEls.recipe.closest('.tabs').classList.add('single');
 
   // ----- spirals: pick one, see it drawn over the finished figure, with its arcs worked out -----
@@ -834,6 +874,7 @@ async function main() {
     const hadFocus = spiralsBox.contains(document.activeElement);
     if (k !== null && step !== null) showOverview(false, { hash: false }); // spirals are drawn over the finished figure
     if (k !== null && cutNow !== null) { cutNow = null; renderCuts(); }
+    if (k !== null && circleNow !== null) { circleNow = null; renderCircles(); }
     spiralNow = k;
     spiralPlay = k !== null;
     pointNow = null;
@@ -846,6 +887,64 @@ async function main() {
     } else if (hadFocus) tabEls.spirals.focus({ preventScroll: true });
   }
   renderSpirals();
+
+  // ----- circles about O: pick a pair, see both circles lit on the finished figure, with the ratio worked out -----
+  const circlesBox = $('circles-body');
+  function circleDetail(k) {
+    const pr = circlePairs[k];
+    const f = circlePairFacts(circleFacts(data, pts), pr);
+    const about = (ci) => `${esc(ci.label)}; radius <span class="num">${esc(ci.radius)} ≈ ${dec(ci.r)}</span>`;
+    return `
+      <h3 id="circle-title">${esc(cap(f.outer.name))} ÷ ${esc(f.inner.name)}</h3>
+      <p class="cut-statement num">${esc(f.outer.radius)} ÷ ${esc(f.inner.radius)} = ${esc(f.ratioText)} <span class="circle-badge${f.golden ? ' golden' : ''}">${f.golden ? 'golden' : 'not golden'}</span></p>
+      <dl class="cut-facts">
+        <dt>Outer</dt><dd><strong>${esc(f.outer.name)}</strong> (solid), ${about(f.outer)}</dd>
+        <dt>Inner</dt><dd><strong>${esc(f.inner.name)}</strong> (dashed), ${about(f.inner)}</dd>
+        <dt>Exactly</dt><dd class="num">${esc(pr.work)}</dd>
+        <dt>Computed</dt><dd class="num">${esc(f.outer.name)} ÷ ${esc(f.inner.name)} = ${dec12(f.value)}<br>${esc(f.ratioText)} = ${dec12(f.claimed)}</dd>
+      </dl>
+      ${pr.note ? `<p class="cut-note">${esc(pr.note)}</p>` : ''}`;
+  }
+  function renderCircles() {
+    if (!circlesBox || !circlePairs.length) return;
+    const cf = circleFacts(data, pts);
+    const rows = (g) => circlePairs.map((pr, k) => {
+      if (pr.group !== g.id) return '';
+      const f = circlePairFacts(cf, pr);
+      return `
+      <li><button type="button" class="cut-row" data-circle="${k}" aria-pressed="${k === circleNow}">
+        <span class="cut-name">${esc(cap(f.outer.name))} ÷ ${esc(f.inner.name)}</span><span class="cut-eq num">${esc(f.outer.radius)} ÷ ${esc(f.inner.radius)} = ${esc(f.ratioText)}</span>
+      </button></li>`;
+    }).join('');
+    circlesBox.innerHTML = `
+      <div id="circle-detail" class="cut-detail" aria-live="polite">${circleNow === null
+        ? '<p class="muted">Pick a pair. Both circles light up on the finished figure (the outer one solid, the inner one dashed), each with its radius from O, and the ratio of the radii is worked out here.</p>'
+        : circleDetail(circleNow)}</div>
+      ${circleNow === null ? '' : '<button type="button" class="link" id="circle-clear">Clear the circles</button>'}
+      ${(data.circleGroups || []).map((g) => `
+        <h4 class="cut-group">${esc(g.title)}</h4>
+        ${g.intro ? `<p class="cut-group-intro muted small">${esc(g.intro)}</p>` : ''}
+        <ul class="cut-list">${rows(g)}</ul>`).join('')}`;
+    circlesBox.querySelectorAll('.cut-row').forEach((b) => b.addEventListener('click', () => selectCircle(Number(b.dataset.circle))));
+    $('circle-clear')?.addEventListener('click', () => selectCircle(null));
+  }
+  function selectCircle(k, { hash = true } = {}) {
+    k = k === circleNow ? null : k;
+    const hadFocus = circlesBox.contains(document.activeElement);
+    if (k !== null && step !== null) showOverview(false, { hash: false }); // the circles are lit on the finished figure
+    if (k !== null && cutNow !== null) { cutNow = null; renderCuts(); }
+    if (k !== null && spiralNow !== null) { spiralNow = null; renderSpirals(); }
+    circleNow = k;
+    pointNow = null;
+    showTab('circles');
+    if (hash) setHash(tabHash('circles'));
+    drawMarks(); refreshInfo(); renderCircles();
+    if (k !== null) {
+      showLit();
+      circlesBox.querySelector(`.cut-row[data-circle="${k}"]`)?.focus({ preventScroll: true });
+    } else if (hadFocus) tabEls.circles.focus({ preventScroll: true });
+  }
+  renderCircles();
 
   // Points table: a row lights its point on the finished figure.
   $('points-body').addEventListener('click', (e) => {
@@ -863,7 +962,8 @@ async function main() {
   });
 
   // #recipe-4 is step 4; #recipe-done is Completed; #recipe the finished figure; #cuts the cuts tab;
-  // #cut-f-on-ej lights one cut; #spirals the spirals tab; #spiral-golden-in draws one spiral.
+  // #cut-f-on-ej lights one cut; #spirals the spirals tab; #spiral-golden-in draws one spiral;
+  // #circles the circles tab; #circle-ring-l-to-ring-v lights one pair of circles.
   function fromHash(initial) {
     const m = /^#cut-([a-z0-9-]+)$/.exec(location.hash.toLowerCase());
     if (m) {
@@ -876,6 +976,12 @@ async function main() {
       const k = spirals.findIndex((sp) => slug(sp.id) === sm[1]);
       if (k >= 0) { if (k !== spiralNow) selectSpiral(k, { hash: false }); $('explorer').scrollIntoView({ block: 'start' }); return; }
     }
+    const cm = /^#circle-([a-z0-9-]+)$/.exec(location.hash.toLowerCase());
+    if (cm) {
+      const k = circlePairs.findIndex((pr) => slug(pr.id) === cm[1]);
+      if (k >= 0) { if (k !== circleNow) selectCircle(k, { hash: false }); $('explorer').scrollIntoView({ block: 'start' }); return; }
+    }
+    if (location.hash === '#circles' && circlePairs.length) { showTab('circles'); if (!initial) $('explorer').scrollIntoView({ block: 'start' }); return; }
     if (location.hash === '#spirals' && spirals.length) { showTab('spirals'); if (!initial) $('explorer').scrollIntoView({ block: 'start' }); return; }
     const r = /^#recipe-(\d+|done)(?:-([a-z0-9]+))?$/.exec(location.hash);
     if (r) {
