@@ -24,6 +24,9 @@
 .shape.style-arcchord, .thumb-shape.style-arcchord { stroke: var(--gold); stroke-width: 1.8; stroke-dasharray: 7 5; }
 .shape.style-aid { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; opacity: 0.85; } /* working arcs that stay on the figure (left out of title drawings) */
 .shape.is-new.style-aid { stroke: var(--accent); stroke-width: 1.4; }
+.shape.style-golden-ring, .thumb-shape.style-golden-ring { stroke: var(--gold-strong); stroke-width: 1.3; opacity: 0.8; } /* circles about O through a ring of points */
+.shape.style-incircle, .thumb-shape.style-incircle { stroke: var(--violet); stroke-width: 1.2; stroke-dasharray: 5 4; opacity: 0.8; } /* circles about O that touch the lines */
+.shape.is-new.style-golden-ring, .shape.is-new.style-incircle { stroke: var(--accent); stroke-width: 1.8; opacity: 1; }
 .shape.is-new.style-ring, .shape.is-new.style-midline, .shape.is-new.style-red, .shape.is-new.style-perp, .shape.is-new.style-aux { stroke: var(--accent); }
 
 /* The coordinate grid is a switch, off by default: these figures are about lengths, not coordinates. */
@@ -323,3 +326,16 @@ main > section.phi + section { border-top: 0; }
 .way-label { font: 600 0.92rem/1.3 var(--sans); }
 .way-sum { font: 0.82rem/1.4 var(--sans); color: var(--ink-soft); }
 .dots .dot.stage-start { margin-left: 0.5rem; }
+
+/* ---------- circles about O (the Circles tab): a pair lit over the finished figure ---------- */
+.figure.circle-on .layer-shapes, .figure.circle-on .layer-points { opacity: 0.45; transition: opacity 0.25s; }
+.circle-band { fill: none; stroke: var(--gold); stroke-width: 10; opacity: 0.22; pointer-events: none; }
+.circle-line { fill: none; stroke: var(--gold-strong); stroke-width: 2.6; pointer-events: none; }
+.circle-line.circle-inner { stroke-dasharray: 8 5; }
+.circle-radius { fill: none; stroke: var(--gold-strong); stroke-width: 2.6; stroke-linecap: round; pointer-events: none; }
+.circle-radius.circle-inner { stroke-dasharray: 6 4; }
+.circle-dot { fill: var(--surface); stroke: var(--gold-strong); stroke-width: 2; pointer-events: none; }
+.circles .cut-row { flex-wrap: wrap; }
+.circles .cut-eq { white-space: normal; }
+.circle-badge { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.5rem; border-radius: 999px; font: 600 0.75rem var(--sans); border: 1px solid var(--line); color: var(--ink-soft); vertical-align: middle; }
+.circle-badge.golden { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-strong); }

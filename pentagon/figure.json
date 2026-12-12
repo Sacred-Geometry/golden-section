@@ -3,8 +3,8 @@
   "id": "pentagon",
   "title": "The pentagram: golden cuts in a regular pentagon",
   "short": "Pentagon and pentagram",
-  "lede": "Draw a regular pentagon in a circle and join every second corner. The five diagonals make a pentagram, and each one is cut in two places by the others, in the golden ratio: the part from a corner to the farther crossing is Φ times the rest. The crossings are the corners of a smaller pentagon, and carrying the sides on to a larger star finds more golden cuts. Stage 1 of the steps finds the five corners in one of three ways; Stage 2 draws the figure from there, and Stage 3 finds a golden spiral's points with the compass and draws it. The Spirals tab winds twelve spirals through the figure.",
-  "summary": "A regular pentagon with its pentagram, an inner pentagon and a larger star: three ways to place the corners, golden cuts along the diagonals, the sides carried on, the axes and the chords, and seven clockwise spirals through the figure.",
+  "lede": "Draw a regular pentagon in a circle and join every second corner. The five diagonals make a pentagram, and each one is cut in two places by the others, in the golden ratio: the part from a corner to the farther crossing is Φ times the rest. The crossings are the corners of a smaller pentagon, and carrying the sides on to a larger star finds more golden cuts. Stage 1 of the steps finds the five corners in one of three ways; Stage 2 draws the figure from there, and Stage 3 finds a golden spiral's points with the compass and draws it. Stage 4 draws circles about the center through each ring of points; neighboring rings are in the golden ratio. The Spirals tab winds twelve spirals through the figure, and the Circles tab compares the circles.",
+  "summary": "A regular pentagon with its pentagram, an inner pentagon and a larger star: three ways to place the corners, golden cuts along the diagonals, the sides carried on, the axes and the chords, twelve clockwise spirals through the figure, and circles about the center whose radii step by Φ.",
   "unit": "The circle has center O = (0, 0) and radius 1, with x pointing right and y up. The pentagon's side is s = AB = √(10 − 2√5)/2 ≈ 1.1756 and its diagonal is Φ s ≈ 1.9021. A ratio of two lengths has no unit, so the same cuts hold at any size.",
   "credit": "Page by Giacomo Aureo, part of the Sacred Geometry project.",
   "sources": [
@@ -35,7 +35,8 @@
     "The spirals. tools/check-spirals.py (SymPy) checks every spiral in the Spirals tab in exact arithmetic, with square roots and no decimals: each arc's center is equally far from its two ends, each arc turns clockwise by exactly 90°, 108°, 144° or 36°, the next arc starts where it ends with the two centers and the joint in line (so they meet without a corner), each radius is the same factor times the last (φ or φ² going in, Φ or Φ² going out), the points it passes through turn about the eye by the same angle and scale by the same factor at every step, and the marks lie on the lines they are said to. tools/validate.mjs recomputes the same in ordinary computer arithmetic to 1e-12. The arcs are circle arcs: their points lie on a logarithmic spiral, but between those points a circle arc stays close to that curve and is not the same. Each spiral's card gives its pitch, the angle at which that logarithmic spiral crosses every circle about its eye: tan(pitch) = ln(growth) ÷ turn, with the turn in radians, about 17.03° for the golden spiral (Φ per 90°), 14.32° for golden triangles (Φ per 108°), 10.84° for golden gnomons (Φ per 144°) and 56.86° for the 36° pentagram spiral (Φ² per 36°). The switch above the list draws that true spiral, dashed, through the same points.",
     "The search. tools/find-cuts.mjs searches every three collinear points among the 21 points of the figure (O, the five corners, the five inner corners, the five tips and the five points V to Z of Stage 3; the working points of Stage 1 are left out) and found 62 cuts whose ratio is Φ, Φ², Φ³ or Φ⁴: 49 at Φ, 13 at Φ², none at Φ³ or Φ⁴. The chords on the circle are not collinear and are counted apart: 10 chord cuts hold. Of the 62, 34 are listed here, the right-hand half of the figure: the figure is symmetric about the vertical axis through D, six listed cuts lie on that axis, and the other 28 listed cuts each have a mirror image on the left (the other 28 of the 62) that is not listed. Likewise 5 of the 10 chord cuts are listed. Every listed cut is also checked by tools/validate.mjs.",
     "The source. cut-the-knot.org could not be opened while this page was built (the host was blocked in the session), so its text was not read: its title and address came from a web search. The cuts here are therefore this page's own finding and check, and a cut on the source page that is missing here has not been found to fail. No person is credited for the construction, because none could be confirmed from a source read here.",
-    "Arcs and chords. The chords are golden: a diagonal against a side is Φ. The arcs they cut off are not: 144° and 72°, a ratio of 2."
+    "Arcs and chords. The chords are golden: a diagonal against a side is Φ. The arcs they cut off are not: 144° and 72°, a ratio of 2.",
+    "The circles. tools/check-circles.py (SymPy) checks the Circles tab in exact arithmetic: each circle's radius is the exact distance from O to every point it is said to pass through, and from O to every line it is said to touch, at a point inside that side or diagonal; and each pair's ratio is the ratio of the two radii. tools/validate.mjs recomputes the same to 1e-12 and checks that each circle is the one Stage 4 draws. The rings through L, V, the corners, Y and F are Φ², Φ, 1, φ and φ²: neighboring rings are Φ apart and every second ring Φ² apart. The inscribed circles are not golden against their own pentagon's circle (2φ ≈ 1.236); they are exactly half of the rings through V and Y. Since an area goes with the square of the radius, the areas of neighboring rings are Φ² apart."
   ],
   "legend": {
     "intro": "O is the center. The corners A to E go clockwise from the upper left. The inner corners F to K and the tips L to Q of the larger star go clockwise from the top: F to K lie on the axes through the middles of the sides AB, BC, CD, DE and EA, and L to Q on the same axes beyond the sides. S, T and U are the working points of Stage 1. V to Z are found in Stage 3 for the golden spiral, ring by ring from the outside: V and W at distance Φ from O on the horizontal axis, X at the top of the circle, Y and Z at distance φ. Y is where T was, and W where U was: Stage 3 finds them again with the compass, so they are there whichever way Stage 1 took. The figure is symmetric about the vertical axis through D, which swaps A with B, C with E, G with K, H with J, M with Q, N with P, V with W and Y with Z (D, F, L and X lie on it), so the cuts listed on this page are the right-hand half of the figure and each has a mirror image on the left that is not listed. A cut reads along its segment, from one end through the cut point to the other. The last column is empty: no source letters are used.",
@@ -50,6 +51,16 @@
         "aid"
       ],
       "checked": true
+    },
+    {
+      "id": "circles",
+      "label": "Circles about O",
+      "styles": [
+        "golden-ring",
+        "incircle"
+      ],
+      "checked": true,
+      "title": false
     }
   ],
   "construction": {
@@ -61,15 +72,17 @@
       "ring",
       "aux",
       "light",
-      "aid"
+      "aid",
+      "golden-ring",
+      "incircle"
     ],
     "result": {
       "vertex": "O",
       "from": "A",
       "to": "C"
     },
-    "overview": "Stage 1 finds the five corners of a regular pentagon in a circle, in one of three ways. Stage 2 draws the pentagon, its five diagonals (the pentagram), the inner pentagon at their crossings, the larger star found by carrying the sides on, and the five axes through the center. Stage 3 finds the golden spiral's points with the compass and draws the spiral.",
-    "completed": "One circle and straight lines through the corners of a regular pentagon give golden cuts along the diagonals, along the sides carried on, along the axes and among the chords. A golden spiral about O winds clockwise and inward from the tip L, through V, D and Z, to the inner corner F. Open Golden cuts to light each cut on the figure, or Spirals for twelve ways to wind a spiral through it.",
+    "overview": "Stage 1 finds the five corners of a regular pentagon in a circle, in one of three ways. Stage 2 draws the pentagon, its five diagonals (the pentagram), the inner pentagon at their crossings, the larger star found by carrying the sides on, and the five axes through the center. Stage 3 finds the golden spiral's points with the compass and draws the spiral. Stage 4 draws circles about O through each ring of points: neighboring rings are in the golden ratio.",
+    "completed": "One circle and straight lines through the corners of a regular pentagon give golden cuts along the diagonals, along the sides carried on, along the axes and among the chords. A golden spiral about O winds clockwise and inward from the tip L, through V, D and Z, to the inner corner F. Five circles about O, through L, V, the corners, Y and F, step in by φ from ring to ring. Open Golden cuts to light each cut on the figure, Spirals for twelve ways to wind a spiral through it, or Circles to compare the circles pair by pair.",
     "stages": [
       {
         "name": "Place the five corners",
@@ -1031,6 +1044,58 @@
                   "sweep": 90
                 },
                 "style": "golden"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "Circles about O",
+        "intro": "Circles about the center O: one through each ring of points, then the two that touch the lines. The Circles tab beside Steps compares them pair by pair and says which pairs are golden.",
+        "steps": [
+          {
+            "text": "Draw circles about O, ring by ring from the outside: through the tip L (it passes through M, N, P and Q too), through V (and W), through Y (and Z) and through the inner corner F (and G to K). With the first circle, through the corners A to E, that makes five rings at distances Φ², Φ, 1, φ and φ² from O. Each ring's radius is φ ≈ 0.618 times the radius of the ring outside it, so any two neighboring rings are in the golden ratio, Φ ≈ 1.618, and every second ring is Φ² ≈ 2.618 apart: the circle through a star's tips against the circle through its inner corners. The golden spiral of Stage 3 passes through one ring at each quarter turn: L, V, D, Z and F.",
+            "draw": [
+              {
+                "circle": "rL",
+                "center": "O",
+                "through": "L",
+                "style": "golden-ring"
+              },
+              {
+                "circle": "rV",
+                "center": "O",
+                "through": "V",
+                "style": "golden-ring"
+              },
+              {
+                "circle": "rY",
+                "center": "O",
+                "through": "Y",
+                "style": "golden-ring"
+              },
+              {
+                "circle": "rF",
+                "center": "O",
+                "through": "F",
+                "style": "golden-ring"
+              }
+            ]
+          },
+          {
+            "text": "Draw the two circles about O that touch the lines, dashed. The first touches the five sides AB to EA at their middles, Φ/2 ≈ 0.809 from O: it is the pentagon's inscribed circle, and it touches the larger star's lines, which carry the sides on, at the same points. The second touches the five diagonals at their middles, φ/2 ≈ 0.309 from O: it is the inner pentagon's inscribed circle. They are Φ² apart, like the rings through the two pentagons' corners. A pentagon's own two circles are not golden: through the corners against touching the sides is 1 ÷ (Φ/2) = 2φ ≈ 1.236. Each dashed circle is half a golden ring instead: Φ/2 is half the ring through V, and φ/2 half the ring through Y.",
+            "draw": [
+              {
+                "circle": "iS",
+                "center": "O",
+                "radius": "(1 + √5)/4",
+                "style": "incircle"
+              },
+              {
+                "circle": "iD",
+                "center": "O",
+                "radius": "(√5 − 1)/4",
+                "style": "incircle"
               }
             ]
           }
@@ -2822,6 +2887,215 @@
           ]
         }
       ]
+    }
+  ],
+  "circleGroups": [
+    {
+      "id": "ring",
+      "title": "Neighboring rings: Φ",
+      "intro": "The circles about O through the rings of points, from the outside in: the star's tips, V and W, the corners, Y and Z, the inner corners. Each is Φ times the next one in."
+    },
+    {
+      "id": "star",
+      "title": "A star's tips to its inner corners: Φ²",
+      "intro": "Two rings apart. The pentagram's tips are the corners A to E and its inner corners are F to K; the larger star's tips are L to Q and its inner corners are A to E. The two inscribed circles are Φ² apart too."
+    },
+    {
+      "id": "not",
+      "title": "Not golden",
+      "intro": "A pentagon's circle through its corners against the circle that touches its sides is 2φ = √5 − 1 ≈ 1.236, and each inscribed circle is exactly half a ring. Listed so the page says where the golden ratio stops."
+    }
+  ],
+  "circles": [
+    {
+      "id": "tips",
+      "name": "ring L",
+      "label": "through the larger star's tips L, M, N, P and Q",
+      "radius": "Φ²",
+      "through": [
+        "L",
+        "M",
+        "N",
+        "P",
+        "Q"
+      ],
+      "draw": "rL"
+    },
+    {
+      "id": "vw",
+      "name": "ring V",
+      "label": "through V and W, found in Stage 3",
+      "radius": "Φ",
+      "through": [
+        "V",
+        "W"
+      ],
+      "draw": "rV"
+    },
+    {
+      "id": "corners",
+      "name": "the circle",
+      "label": "through the corners A to E (and X): the first circle, the pentagram's tips",
+      "radius": "1",
+      "through": [
+        "X",
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "draw": "c"
+    },
+    {
+      "id": "yz",
+      "name": "ring Y",
+      "label": "through Y and Z, found in Stage 3",
+      "radius": "φ",
+      "through": [
+        "Y",
+        "Z"
+      ],
+      "draw": "rY"
+    },
+    {
+      "id": "inner",
+      "name": "ring F",
+      "label": "through the inner corners F to K: the pentagram's inner corners",
+      "radius": "φ²",
+      "through": [
+        "F",
+        "G",
+        "H",
+        "J",
+        "K"
+      ],
+      "draw": "rF"
+    },
+    {
+      "id": "in-sides",
+      "name": "the inscribed circle",
+      "label": "touching the sides AB to EA at their middles (and the larger star's lines)",
+      "radius": "Φ/2",
+      "touches": [
+        "AB",
+        "BC",
+        "CD",
+        "DE",
+        "EA"
+      ],
+      "draw": "iS"
+    },
+    {
+      "id": "in-diagonals",
+      "name": "the inner inscribed circle",
+      "label": "touching the diagonals at their middles, and the inner pentagon's sides",
+      "radius": "φ/2",
+      "touches": [
+        "AC",
+        "BD",
+        "CE",
+        "AD",
+        "BE",
+        "FG",
+        "GH",
+        "HJ",
+        "JK",
+        "KF"
+      ],
+      "draw": "iD"
+    }
+  ],
+  "circlePairs": [
+    {
+      "id": "ring L to ring V",
+      "group": "ring",
+      "outer": "tips",
+      "inner": "vw",
+      "ratio": "Φ",
+      "work": "Φ² ÷ Φ = Φ"
+    },
+    {
+      "id": "ring V to the circle",
+      "group": "ring",
+      "outer": "vw",
+      "inner": "corners",
+      "ratio": "Φ",
+      "work": "Φ ÷ 1 = Φ"
+    },
+    {
+      "id": "the circle to ring Y",
+      "group": "ring",
+      "outer": "corners",
+      "inner": "yz",
+      "ratio": "Φ",
+      "work": "1 ÷ φ = Φ, since φ = 1/Φ"
+    },
+    {
+      "id": "ring Y to ring F",
+      "group": "ring",
+      "outer": "yz",
+      "inner": "inner",
+      "ratio": "Φ",
+      "work": "φ ÷ φ² = 1/φ = Φ"
+    },
+    {
+      "id": "pentagram tips to inner corners",
+      "group": "star",
+      "outer": "corners",
+      "inner": "inner",
+      "ratio": "Φ²",
+      "work": "1 ÷ φ² = Φ². The points table has F = (0, φ²), so OF = φ².",
+      "note": "The inner pentagon FGHJK is the outer one turned upside down and made φ² times as big, so everything about it (its circles, sides and diagonals) is φ² times the same thing on ABCDE."
+    },
+    {
+      "id": "larger star tips to inner corners",
+      "group": "star",
+      "outer": "tips",
+      "inner": "corners",
+      "ratio": "Φ²",
+      "work": "Φ² ÷ 1 = Φ². The points table has L = (0, Φ²), so OL = Φ²."
+    },
+    {
+      "id": "inscribed to inner inscribed",
+      "group": "star",
+      "outer": "in-sides",
+      "inner": "in-diagonals",
+      "ratio": "Φ²",
+      "work": "(Φ/2) ÷ (φ/2) = Φ/φ = Φ². The side AB is (1 + √5)/4 = Φ/2 from O (its middle is (0, Φ/2)); the side HJ is (√5 − 1)/4 = φ/2 from O."
+    },
+    {
+      "id": "the circle to the inscribed circle",
+      "group": "not",
+      "outer": "corners",
+      "inner": "in-sides",
+      "ratio": "2φ",
+      "work": "1 ÷ (Φ/2) = 2/Φ = 2φ = √5 − 1 ≈ 1.236. This is 1 ÷ cos 36°: the middle of a side is cos 36° = Φ/2 from O. Not a power of Φ.",
+      "note": "The same holds for every regular pentagon, so the inner pentagon's two circles are 2φ apart too (next row)."
+    },
+    {
+      "id": "ring F to the inner inscribed circle",
+      "group": "not",
+      "outer": "inner",
+      "inner": "in-diagonals",
+      "ratio": "2φ",
+      "work": "φ² ÷ (φ/2) = 2φ ≈ 1.236. Not a power of Φ."
+    },
+    {
+      "id": "ring V to the inscribed circle",
+      "group": "not",
+      "outer": "vw",
+      "inner": "in-sides",
+      "ratio": "2",
+      "work": "Φ ÷ (Φ/2) = 2: the inscribed circle is exactly half the ring through V."
+    },
+    {
+      "id": "ring Y to the inner inscribed circle",
+      "group": "not",
+      "outer": "yz",
+      "inner": "in-diagonals",
+      "ratio": "2",
+      "work": "φ ÷ (φ/2) = 2: the inner inscribed circle is exactly half the ring through Y."
     }
   ]
 }

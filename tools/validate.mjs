@@ -15,6 +15,10 @@
 //    tools/check-spirals.py checks the same in exact arithmetic (SymPy).
 //  - every `curves` entry (a true logarithmic spiral): its layer exists, and each arc drawn in the styles it names
 //    has both ends on the curve at whole turns (also in the mirror view, where it turns the other way).
+//  - every `circles` entry (the Circles tab): the construction draws it about O with its radius, every point it
+//    passes through is that far from O, and every segment it touches has its nearest point to O inside the
+//    segment at that distance; every `circlePairs` ratio is the outer radius ÷ the inner one.
+//    tools/check-circles.py checks the same in exact arithmetic (SymPy).
 //
 //   node tools/validate.mjs            check and print a summary
 //   node tools/validate.mjs --quiet    check only
@@ -27,7 +31,7 @@ import { dirname, join } from 'node:path';
 import { buildConstruction, exactValue } from '../js/geometry.js';
 import { svgDocument, geogebraCommands, geogebraScript, ggbNames } from '../js/export.js';
 import { replay, unpackExecute } from './ggb-replay.mjs';
-import { evalExact, pointMap, segment, cutFacts, compareFacts, mirrorFigure, stagedConstruction, setHelpersHidden, spiralFacts, logSpiralAt, TARGETS, slug } from '../js/figure-data.js';
+import { evalExact, pointMap, segment, cutFacts, compareFacts, mirrorFigure, stagedConstruction, setHelpersHidden, spiralFacts, circleFacts, circlePairFacts, logSpiralAt, TARGETS, slug } from '../js/figure-data.js';
 
 // Exports (S6): the SVG has no bad number, the one-line GeoGebra Execute command unpacks to its commands,
 // and a replay of those commands lands every drawn point where the page puts it.
@@ -263,6 +267,44 @@ for (const page of hub?.pages || []) {
     spirals += 1;
   }
 
+  // 9b. Circles about O (the Circles tab): each circle is drawn, and every claim the tab makes holds to 1e-12.
+  let circles = 0;
+  if (data.circles || data.circlePairs) {
+    let cf = null;
+    try { cf = circleFacts(data, pts); } catch (err) { problems.push(where(err.message)); }
+    const ids = new Set();
+    for (const f of cf ? cf.values() : []) {
+      const cn = `circle "${f.id}"`;
+      for (const k of ['id', 'name', 'label', 'radius', 'draw']) if (f[k] === undefined) problems.push(where(`${cn} needs "${k}".`));
+      if (ids.has(f.id)) problems.push(where(`${cn}: two circles share this id.`));
+      ids.add(f.id);
+      if (!f.through.length && !f.touches.length) problems.push(where(`${cn}: needs "through" or "touches".`));
+      const o = c.objects.get(f.draw);
+      if (!o || o.kind !== 'circle' || o.arc) problems.push(where(`${cn}: "draw" must name a full circle the construction draws.`));
+      else if (Math.hypot(o.cx - f.center.x, o.cy - f.center.y) > TOL * scale || Math.abs(o.r - f.r) > TOL * scale) problems.push(where(`${cn}: the construction's circle "${f.draw}" is not about O with radius ${f.radius}.`));
+      for (const t of f.through) if (Math.abs(t.d - f.r) > TOL * scale) problems.push(where(`${cn}: ${t.id} is ${t.d} from O, not ${f.radius}.`));
+      for (const t of f.touches) {
+        if (Math.abs(t.d - f.r) > TOL * scale) problems.push(where(`${cn}: the line ${t.name} is ${t.d} from O, not ${f.radius}.`));
+        if (t.t < -TOL || t.t > 1 + TOL) problems.push(where(`${cn}: it touches the line ${t.name} outside the segment.`));
+      }
+      circles += 1;
+    }
+    const groups = new Set((data.circleGroups || []).map((g) => g.id));
+    const pairIds = new Set();
+    for (const pr of cf ? data.circlePairs || [] : []) {
+      const pn = `circle pair "${pr.id ?? '?'}"`;
+      for (const k of ['id', 'group', 'outer', 'inner', 'ratio', 'work']) if (pr[k] === undefined) problems.push(where(`${pn} needs "${k}".`));
+      if (pr.group && !groups.has(pr.group)) problems.push(where(`${pn}: group "${pr.group}" is not in "circleGroups".`));
+      if (pairIds.has(slug(pr.id || ''))) problems.push(where(`${pn}: its link #circle-${slug(pr.id || '')} is already used.`));
+      pairIds.add(slug(pr.id || ''));
+      try {
+        const f = circlePairFacts(cf, pr);
+        if (Math.abs(f.value - f.claimed) > TOL * Math.max(1, f.value)) problems.push(where(`${pn}: ${f.outer.radius} ÷ ${f.inner.radius} = ${f.value}, but "ratio" = "${pr.ratio}" reads ${f.claimed}.`));
+        if (!(f.value > 1)) problems.push(where(`${pn}: "outer" must be the larger circle.`));
+      } catch (err) { problems.push(where(err.message)); }
+    }
+  }
+
   // 6b. Curves: the true logarithmic spiral meets each of its arcs' circles at whole turns, both ends.
   const layerIds = new Set((data.layers || []).map((l) => l.id));
   const curveCheck = (cc, ptsNow, clockwise, label) => {
@@ -303,7 +345,7 @@ for (const page of hub?.pages || []) {
   for (const s of data.sources || []) if (s.url && !/^https:\/\//.test(s.url)) problems.push(where(`source "${s.label}": use an https:// link.`));
 
   say(`${page.path}  ${data.title}`);
-  say(`  ${c.steps.length} steps, ${pts.size} points, ${golden} golden cuts, ${(data.cuts || []).length - golden} other ratios${rows ? `, ${rows} comparison rows` : ''}${spirals ? `, ${spirals} spirals` : ''}`);
+  say(`  ${c.steps.length} steps, ${pts.size} points, ${golden} golden cuts, ${(data.cuts || []).length - golden} other ratios${rows ? `, ${rows} comparison rows` : ''}${spirals ? `, ${spirals} spirals` : ''}${circles ? `, ${circles} circles, ${(data.circlePairs || []).length} pairs` : ''}`);
 }
 
 if (hub) {

@@ -30,7 +30,7 @@ The hub draws each card's figure from the page's own `figure.json` and counts it
 
 ## `<page>/figure.json`
 
-Top level: `{version, id, title, short, lede, summary, unit, credit, sources, checks, legend, construction, points, lengths, groups, cuts}`, plus the optional `layers`, `curves`, `compare`, `spiralGroups` and `spirals` (below). `groups` and `cuts` may be empty lists: a page with no golden cuts (the spiral page) hides the Golden cuts tab.
+Top level: `{version, id, title, short, lede, summary, unit, credit, sources, checks, legend, construction, points, lengths, groups, cuts}`, plus the optional `layers`, `curves`, `compare`, `spiralGroups`, `spirals`, `circles`, `circleGroups` and `circlePairs` (below). `groups` and `cuts` may be empty lists: a page with no golden cuts (the spiral page) hides the Golden cuts tab.
 
 | key | meaning |
 | --- | --- |
@@ -65,7 +65,7 @@ Added here:
 
 A draw item may also carry `"helper": true`: a working mark of the stage that has ways (see below). The page puts helpers away once that stage is over, and the hub card, the title drawing and the finished figure leave them out.
 
-Styles an item may name: `ring` (gold circle), `midline` (blue), `red`, `perp` (violet), `aux` (teal), `arcchord` (gold, dashed), the spiral page's `fib` (blue), `fib-square` (gray), `golden` (gold), `golden-square` (gold, dashed), `golden-inner` (gold, thinner) and `golden-inner-square` (gold, fine dashes) for the golden spiral's turns inside O, `golden-eye` (a point ringed in gold) and `golden-same` (violet, dashed), and the engine's `main` (default), `light`, `compass`, `hidden`. A new style is one rule in `css/golden-section.css`: `.shape.style-<name>, .thumb-shape.style-<name>`.
+Styles an item may name: `ring` (gold circle), `midline` (blue), `red`, `perp` (violet), `aux` (teal), `arcchord` (gold, dashed), the spiral page's `fib` (blue), `fib-square` (gray), `golden` (gold), `golden-square` (gold, dashed), `golden-inner` (gold, thinner) and `golden-inner-square` (gold, fine dashes) for the golden spiral's turns inside O, `golden-eye` (a point ringed in gold) and `golden-same` (violet, dashed), the pentagon page's `golden-ring` (thin gold circle through a ring of points) and `incircle` (thin violet dashed circle that touches lines), and the engine's `main` (default), `light`, `compass`, `hidden`. A new style is one rule in `css/golden-section.css`: `.shape.style-<name>, .thumb-shape.style-<name>`.
 
 ### Stages and ways (optional)
 
@@ -106,7 +106,7 @@ The page computes each ratio from the coordinates and shows its gap from the cla
 
 ### `layers` (optional)
 
-Extra switches above the steps, each showing or hiding every drawn item of some styles: `{id, label, styles: [...], checked}`. A layer with `"checked": false` starts off and stays out of the title drawing and the hub card. A style in two layers shows only while both are on. The validator checks that each style is drawn. A layer may have no styles (`"styles": []`) when it only switches a `curves` entry.
+Extra switches above the steps, each showing or hiding every drawn item of some styles: `{id, label, styles: [...], checked}`. A layer with `"checked": false` starts off and stays out of the title drawing and the hub card. A layer with `"title": false` starts on but still stays out of the title drawing and the hub card (the pentagon page's circles about O). A style in two layers shows only while both are on. The validator checks that each style is drawn. A layer may have no styles (`"styles": []`) when it only switches a `curves` entry.
 
 ### `curves` (optional)
 
@@ -134,6 +134,17 @@ Keep every spiral clockwise. For a symmetric figure, list the right-hand spiral 
 Each spiral's card shows its pitch, the angle at which the true logarithmic spiral through its points crosses every circle about the eye: tan(pitch) = ln(growth) ÷ turn, the turn in radians (17.03° for Φ per 90°). A switch above the list draws that true spiral, dashed, over the arcs (`logSpiralAt` and `pitchOf` in `js/figure-data.js`); nothing in the data is needed for it.
 
 A spiral drawn in the steps is ordinary draw items (`circle` with `arc`, style `golden`). Working arcs that stay on the finished figure, such as the compass arcs that find the spiral's points, take style `aid`: thin, gray and dashed, and left out of the title drawing and the hub card.
+
+### `circles`, `circleGroups` and `circlePairs` (optional)
+
+Circles about O, compared pair by pair in a Circles tab beside Steps (the tab is hidden on a page without `circlePairs`). Picking a pair lights both circles over the finished figure, the outer one solid and the inner one dashed, each with its radius from O and dots where it passes through a point or touches a line; `#circles` opens the tab and `#circle-<id>` lights one pair. Each circle:
+
+```json
+{"id": "vw", "name": "ring V", "label": "through V and W, found in Stage 3", "radius": "Φ", "through": ["V", "W"], "draw": "rV"}
+{"id": "in-sides", "name": "the inscribed circle", "label": "touching the sides AB to EA at their middles", "radius": "Φ/2", "touches": ["AB", "BC", "CD", "DE", "EA"], "draw": "iS"}
+```
+
+`radius` is exact text (Φ and φ allowed); `through` names points on the circle, `touches` names segments (two letters) whose lines it touches; `draw` is the construction's full circle about O that draws it (`"c"` for the first circle); `at` (optional) names the point its radius is drawn to (default: the first `through` point, or where it touches the first `touches` segment). List the circles from the outside in. `circleGroups` are `{id, title, intro}`. Each pair: `{id, group, outer, inner, ratio, work, note?}`, where `outer` and `inner` name circles and `ratio` is the exact outer radius ÷ inner radius. The pair is shown as golden when `ratio` is `Φ`, `Φ²`, `Φ³` or `Φ⁴`; list the pairs that are not golden too, with their exact ratio (`2φ`, `2`), so the page says where the golden ratio stops. The validator checks to 1e-12 that each circle is drawn about O with its radius, every `through` point is that far from O, every `touches` line is that far from O and is touched inside the segment, and each `ratio` is the ratio of the radii. `python3 tools/check-circles.py <page>` checks the same in exact arithmetic and also that a pair called golden is that power of Φ and a pair not called golden is no power of Φ.
 
 ### `compare` (optional)
 

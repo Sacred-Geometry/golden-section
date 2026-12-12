@@ -55,7 +55,8 @@ async function main() {
       const data = await r.json();
       const full = stagedConstruction(data.construction); // a staged page: its first way
       const c = buildConstruction(thumbOf(full)); // the card's drawing (a page with thumbSteps: its first steps)
-      applyLayers(c, data.layers); // layers that start off stay out of the card drawing
+      const titleOff = Object.fromEntries((data.layers || []).filter((l) => l.title === false).map((l) => [l.id, false]));
+      applyLayers(c, data.layers, titleOff); // layers that start off, or say "title": false, stay out of the card drawing
       setHelpersHidden(c, true); // a stage's working marks stay out of the finished figure
       drawThumb(card.querySelector('svg'), c, { pad: 0.05, clockwise: data.construction.arcsClockwise !== false });
       const golden = (data.cuts || []).filter((ct) => (ct.ratio || 'Φ') === 'Φ').length;
