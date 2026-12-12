@@ -60,7 +60,7 @@
       "to": "C"
     },
     "overview": "Stage 1 finds the five corners of a regular pentagon in a circle, in one of three ways. Stage 2 draws the pentagon, its five diagonals (the pentagram), the inner pentagon at their crossings, the larger star found by carrying the sides on, the five axes through the center, and the golden spiral.",
-    "completed": "One circle and straight lines through the corners of a regular pentagon give golden cuts along the diagonals, along the sides carried on, along the axes and among the chords. A golden spiral about O runs from a tip through the corners on one axis. Open Golden cuts to light each one on the figure.",
+    "completed": "One circle and straight lines through the corners of a regular pentagon give golden cuts along the diagonals, along the sides carried on, along the axes and among the chords. A golden spiral about O winds clockwise from the inner corner F, through the corner D, out to the tip L, all on one axis. Open Golden cuts to light each one on the figure.",
     "stages": [
       {
         "name": "Place the five corners",
@@ -841,35 +841,19 @@
             ]
           },
           {
-            "text": "Draw the golden spiral about O, in four quarter turns from the tip L through U, D and T to the inner corner F. U = (−Φ, 0) and T = (φ, 0) lie on the horizontal axis, at distances Φ and φ from O. Going once round O the distances to L, U, D, T and F are Φ², Φ, 1, φ and φ²: a factor φ at every quarter turn, which is the golden spiral. Each turn is a quarter circle with its center at (½, ½), (−φ/2, φ/2), (−φ²/2, −φ²/2) and (φ³/2, −φ³/2), and each center lies on the line through the joint it shares with the next arc, so the arcs run into each other without a corner. Turning the figure by 72° about O gives four more such spirals, one on each axis.",
+            "text": "Draw the golden spiral about O, in four quarter turns clockwise from the inner corner F through T, D and U out to the tip L. T = (φ, 0) and U = (−Φ, 0) lie on the horizontal axis, at distances φ and Φ from O. Going once round O the distances to F, T, D, U and L are φ², φ, 1, Φ and Φ²: a factor Φ at every quarter turn, which is the golden spiral. Each turn is a quarter circle with its center at (φ³/2, −φ³/2), (−φ²/2, −φ²/2), (−φ/2, φ/2) and (½, ½), and each center lies on the line through the joint it shares with the next arc, so the arcs run into each other without a corner. Turning the figure by 72° about O gives four more such spirals, one on each axis.",
             "draw": [
               {
-                "circle": "gs0",
+                "circle": "gs3",
                 "center": [
-                  "1/2",
-                  "1/2"
+                  "(√5 − 2)/2",
+                  "(2 − √5)/2"
                 ],
-                "radius": "√(10 + 4√5)/2",
+                "radius": "√(10 − 4√5)/2",
                 "arc": {
                   "around": [
-                    "(−2 − √5)/2",
-                    "(2 + √5)/2"
-                  ],
-                  "sweep": 90
-                },
-                "style": "golden"
-              },
-              {
-                "circle": "gs1",
-                "center": [
-                  "(1 − √5)/4",
-                  "(√5 − 1)/4"
-                ],
-                "radius": "√(5 + √5)/2",
-                "arc": {
-                  "around": [
-                    "(−3 − √5)/4",
-                    "(−3 − √5)/4"
+                    "1/2",
+                    "1/2"
                   ],
                   "sweep": 90
                 },
@@ -892,16 +876,32 @@
                 "style": "golden"
               },
               {
-                "circle": "gs3",
+                "circle": "gs1",
                 "center": [
-                  "(√5 − 2)/2",
-                  "(2 − √5)/2"
+                  "(1 − √5)/4",
+                  "(√5 − 1)/4"
                 ],
-                "radius": "√(10 − 4√5)/2",
+                "radius": "√(5 + √5)/2",
                 "arc": {
                   "around": [
-                    "1/2",
-                    "1/2"
+                    "(−3 − √5)/4",
+                    "(−3 − √5)/4"
+                  ],
+                  "sweep": 90
+                },
+                "style": "golden"
+              },
+              {
+                "circle": "gs0",
+                "center": [
+                  "1/2",
+                  "1/2"
+                ],
+                "radius": "√(10 + 4√5)/2",
+                "arc": {
+                  "around": [
+                    "(−2 − √5)/2",
+                    "(2 + √5)/2"
                   ],
                   "sweep": 90
                 },

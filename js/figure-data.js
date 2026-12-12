@@ -175,7 +175,7 @@ export function mirrorFigure(data) {
   const m = data.construction.mirror || {};
   const cons = JSON.parse(JSON.stringify(data.construction));
   delete cons.mirror;
-  cons.arcsClockwise = !data.construction.arcsClockwise;
+  cons.arcsClockwise = data.construction.arcsClockwise === false; // the mirror turns the other way
   if (cons.originLabelAt) cons.originLabelAt = MIRROR_SIDE[cons.originLabelAt] || cons.originLabelAt;
   cons.steps.forEach((st, i) => {
     if (m.steps?.[i]) st.text = m.steps[i];

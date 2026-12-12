@@ -74,7 +74,7 @@ async function main() {
   $('page-unit').textContent = data.unit;
   $('page-credit').textContent = data.credit;
   setHelpersHidden(c, true); // the title drawing is the finished figure, without a stage's working marks
-  drawThumb($('hero-figure'), c, { pad: 0.04, clockwise: !!data.construction.arcsClockwise });
+  drawThumb($('hero-figure'), c, { pad: 0.04, clockwise: data.construction.arcsClockwise !== false });
   setHelpersHidden(c, false);
   $('checks').innerHTML = (data.checks || []).map((t) => `<li>${esc(t)}</li>`).join('');
   $('sources-list').innerHTML = (data.sources || []).map((s) => `
@@ -180,14 +180,19 @@ async function main() {
     const arcs = [...fig.c.objects.values()].filter((o) => o.kind === 'circle' && !o.builtin && o.style !== 'hidden' && o.step === current);
     fig.layers.points.querySelectorAll('g.compass').forEach((g, k) => { if (!compassStyles.includes(arcs[k]?.baseStyle ?? arcs[k]?.style)) g.remove(); });
   }
-  // "arcsClockwise": the engine draws every arc counterclockwise; a figure that turns clockwise (the spiral)
-  // reverses each arc's path and its compass, so the draw-in follows the figure's own direction.
+  // House rule: circles and arcs are drawn clockwise, and the engine does so. "arcsClockwise": false (set by
+  // the mirror switch, e.g. the spiral's Counter-clockwise view) reverses each arc's path and its compass,
+  // so the draw-in follows the mirrored figure's own direction.
   const ARC = /^M(\S+) (\S+)A(\S+) (\S+) 0 ([01]) ([01]) (\S+) (\S+)$/;
+  const FULL = /^(M\S+ \S+A\S+ \S+ 0 1 )([01])( \S+ \S+A\S+ \S+ 0 1 )([01])( \S+ \S+)$/;
   function reverseArcs() {
-    if (!cons.arcsClockwise) return;
+    if (cons.arcsClockwise !== false) return;
     for (const path of fig.layers.shapes.querySelectorAll('path.shape')) {
-      const m = ARC.exec(path.getAttribute('d') || '');
+      const d = path.getAttribute('d') || '';
+      const m = ARC.exec(d);
+      const f = !m && FULL.exec(d);
       if (m) path.setAttribute('d', `M${m[7]} ${m[8]}A${m[3]} ${m[4]} 0 ${m[5]} ${1 - Number(m[6])} ${m[1]} ${m[2]}`);
+      else if (f) path.setAttribute('d', `${f[1]}${1 - Number(f[2])}${f[3]}${1 - Number(f[4])}${f[5]}`);
     }
     for (const g of fig.layers.points.querySelectorAll('g.compass')) {
       const leg = g.querySelector('.compass-leg');
@@ -195,7 +200,7 @@ async function main() {
       const pen = leg?.querySelector('.compass-pencil');
       if (!line || !pen) continue;
       const sweep = parseFloat(leg.style.getPropertyValue('--sweep'));
-      const rad = (sweep * Math.PI) / 180; // where the pen stopped: the start of the clockwise arc
+      const rad = (sweep * Math.PI) / 180; // where the pen stopped: the start of the reversed arc
       const [cx, cy] = [Number(line.getAttribute('x1')), Number(line.getAttribute('y1'))];
       const [dx, dy] = [Number(line.getAttribute('x2')) - cx, Number(line.getAttribute('y2')) - cy];
       const x = cx + dx * Math.cos(rad) - dy * Math.sin(rad);
