@@ -16,3 +16,8 @@ jobs:
         with:
           node-version: 22
       - run: node tools/validate.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install sympy==1.14.0
+      - run: python3 tools/check-spirals.py pentagon

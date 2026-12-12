@@ -15,7 +15,7 @@ function boundsOf(c) {
   const b = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
   const add = (x, y) => { b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y); };
   for (const o of c.objects.values()) {
-    if (o.style === 'hidden' || o.style === 'compass') continue;
+    if (o.style === 'hidden' || o.style === 'compass' || o.style === 'aid') continue;
     if (o.kind === 'point') add(o.x, o.y);
     else if (o.kind === 'segment' || o.kind === 'ray') { add(o.a.x, o.a.y); add(o.b.x, o.b.y); }
     else if (o.kind === 'circle' && o.arcMid === undefined) { add(o.cx - o.r, o.cy - o.r); add(o.cx + o.r, o.cy + o.r); }
@@ -42,7 +42,7 @@ export function drawThumb(svg, c, { pad = 0.06, points = true, labels = false, c
   const cls = (o) => `thumb-shape style-${o.style || 'main'}`;
   const line = (x0, y0, x1, y1, o) => el('path', { d: `M${x0} ${-y0}L${x1} ${-y1}`, class: cls(o), 'vector-effect': 'non-scaling-stroke', pathLength: 1 }, g);
   for (const o of c.objects.values()) {
-    if (o.builtin || o.style === 'hidden' || o.style === 'compass' || o.kind === 'point') continue; // compass arcs are working marks
+    if (o.builtin || o.style === 'hidden' || o.style === 'compass' || o.style === 'aid' || o.kind === 'point') continue; // compass and aid arcs are working marks
     if (o.kind === 'circle') {
       if (o.arcMid !== undefined) {
         const a0 = o.arcMid - o.arcSweep / 2;

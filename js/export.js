@@ -46,6 +46,7 @@ const STYLES = {
   golden: { stroke: GOLD, width: 1.7 },
   'golden-square': { stroke: GOLD, width: 1, dash: '5 4', opacity: 0.7 },
   'golden-same': { stroke: '#7a4fb8', width: 2, dash: '8 5' },
+  aid: { stroke: MUTED, width: 1, dash: '4 4', opacity: 0.85 },
 };
 
 // ---------- the finished figure ----------

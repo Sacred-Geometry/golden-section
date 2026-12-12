@@ -124,13 +124,17 @@
             <span id="export-status" class="export-status small muted" role="status"></span>
           </div>
           <p class="stage-hint muted small">Drag to pan. Pinch or Ctrl + scroll to zoom. Hover, tap or Tab to a point for its exact coordinates.</p>
-          <div class="tabs" role="tablist" aria-label="Steps or golden cuts">
+          <div class="tabs" role="tablist" aria-label="Steps, golden cuts or spirals">
             <button type="button" role="tab" id="tab-recipe" aria-controls="recipe" aria-selected="true">Steps</button>
             <button type="button" role="tab" id="tab-cuts" aria-controls="cuts" aria-selected="false" tabindex="-1">Golden cuts</button>
+            <button type="button" role="tab" id="tab-spirals" aria-controls="spirals" aria-selected="false" tabindex="-1" hidden>Spirals</button>
           </div>
           <div id="recipe" class="recipe" role="tabpanel" aria-labelledby="tab-recipe"></div>
           <div id="cuts" class="cuts" role="tabpanel" aria-labelledby="tab-cuts" hidden>
             <div id="cuts-body" class="cuts-body"></div>
+          </div>
+          <div id="spirals" class="cuts spirals" role="tabpanel" aria-labelledby="tab-spirals" hidden>
+            <div id="spirals-body" class="cuts-body"></div>
           </div>
         </aside>
       </div>

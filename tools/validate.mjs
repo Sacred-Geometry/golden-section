@@ -8,7 +8,11 @@
 //  - every `compare` row's value − target equals its exact gap to 1e-12, and its step is a real step,
 //  - every `layers` style is drawn by the construction,
 //  - a page with `stages`: every way of the stage that has ways builds, draws only points that `points` lists, puts each
-//    at its exact coordinates, and leaves the same finished figure (the items not marked "helper") as the first way.
+//    at its exact coordinates, and leaves the same finished figure (the items not marked "helper") as the first way,
+//  - every `spirals` entry: each arc's center is equally far from its ends, each arc turns clockwise by `turn`, the
+//    arcs join end to end without a corner, each radius is `growth` times the last (and equals `radius` where written),
+//    the points it passes through turn by `turn` about the eye and scale by `growth`, and each mark lies on its lines.
+//    tools/check-spirals.py checks the same in exact arithmetic (SymPy).
 //
 //   node tools/validate.mjs            check and print a summary
 //   node tools/validate.mjs --quiet    check only
@@ -21,7 +25,7 @@ import { dirname, join } from 'node:path';
 import { buildConstruction, exactValue } from '../js/geometry.js';
 import { svgDocument, geogebraCommands, geogebraScript, ggbNames } from '../js/export.js';
 import { replay, unpackExecute } from './ggb-replay.mjs';
-import { evalExact, pointMap, segment, cutFacts, compareFacts, mirrorFigure, stagedConstruction, setHelpersHidden, TARGETS, slug } from '../js/figure-data.js';
+import { evalExact, pointMap, segment, cutFacts, compareFacts, mirrorFigure, stagedConstruction, setHelpersHidden, spiralFacts, TARGETS, slug } from '../js/figure-data.js';
 
 // Exports (S6): the SVG has no bad number, the one-line GeoGebra Execute command unpacks to its commands,
 // and a replay of those commands lands every drawn point where the page puts it.
@@ -213,6 +217,50 @@ for (const page of hub?.pages || []) {
     } catch (err) { problems.push(where(`mirror: ${err.message}`)); }
   }
 
+  // 9. Spirals (the Spirals tab): every claim the tab makes, recomputed to 1e-12.
+  const spiralGroups = new Set((data.spiralGroups || []).map((g) => g.id));
+  const spiralIds = new Set();
+  let spirals = 0;
+  for (const sp of data.spirals || []) {
+    const sn = `spiral "${sp.id ?? '?'}"`;
+    for (const k of ['id', 'group', 'title', 'turn', 'growth', 'arcs']) if (sp[k] === undefined) problems.push(where(`${sn} needs "${k}".`));
+    if (sp.group && !spiralGroups.has(sp.group)) problems.push(where(`${sn}: group "${sp.group}" is not in "spiralGroups".`));
+    if (spiralIds.has(slug(sp.id || ''))) problems.push(where(`${sn}: its link #spiral-${slug(sp.id || '')} is already used.`));
+    spiralIds.add(slug(sp.id || ''));
+    let f;
+    try { f = spiralFacts(data, pts, sp); } catch (err) { problems.push(where(err.message)); continue; }
+    if (!f.arcs.length) { problems.push(where(`${sn}: no arcs.`)); continue; }
+    const turn = f.turn * (Math.PI / 180);
+    const same = (p, q) => Math.hypot(p.x - q.x, p.y - q.y) <= TOL * scale;
+    f.arcs.forEach((a, k) => {
+      const an = `${sn}, arc ${k + 1}`;
+      if (Math.abs(a.r - a.rTo) > TOL * Math.max(1, a.r)) problems.push(where(`${an}: the center is ${a.r} from one end and ${a.rTo} from the other.`));
+      if (Math.abs(a.sweep - f.turn) > 1e-9) problems.push(where(`${an}: it turns ${a.sweep}° clockwise, not ${f.turn}°.`));
+      if (a.radius !== null && Math.abs(a.radius - a.r) > TOL * Math.max(1, a.r)) problems.push(where(`${an}: "radius" ${a.radiusText} = ${a.radius}, but the arc's radius is ${a.r}.`));
+      if (!k) return;
+      const b = f.arcs[k - 1];
+      const j = a.from;
+      if (!same(b.to, j)) problems.push(where(`${an} does not start where arc ${k} ends.`));
+      const cross = (b.center.x - j.x) * (a.center.y - j.y) - (b.center.y - j.y) * (a.center.x - j.x);
+      const dot = (b.center.x - j.x) * (a.center.x - j.x) + (b.center.y - j.y) * (a.center.y - j.y);
+      if (Math.abs(cross) > TOL * Math.max(1, b.r * a.r) || dot <= 0) problems.push(where(`${sn}: arcs ${k} and ${k + 1} meet at a corner (the centers are not in line with the joint).`));
+      if (Math.abs(a.r - f.growth * b.r) > TOL * Math.max(1, a.r)) problems.push(where(`${an}: its radius ${a.r} is not ${sp.growth} times ${b.r}.`));
+    });
+    for (let k = 0; k + 1 < f.through.length; k++) { // the eye: each point turned by `turn` clockwise and scaled by `growth`
+      const p = f.through[k];
+      const q = f.through[k + 1];
+      const x = f.eye.x + f.growth * ((p.x - f.eye.x) * Math.cos(turn) + (p.y - f.eye.y) * Math.sin(turn));
+      const y = f.eye.y + f.growth * (-(p.x - f.eye.x) * Math.sin(turn) + (p.y - f.eye.y) * Math.cos(turn));
+      if (Math.hypot(x - q.x, y - q.y) > TOL * scale) problems.push(where(`${sn}: point ${k + 2} is not point ${k + 1} turned ${f.turn}° clockwise about the eye and scaled by ${sp.growth}.`));
+    }
+    for (const m of f.marks) for (const [a, b] of m.on) {
+      const cross = (b.x - a.x) * (m.y - a.y) - (b.y - a.y) * (m.x - a.x);
+      if (Math.abs(cross) > TOL * Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)) * scale) problems.push(where(`${sn}: a mark (${m.exact.join(', ')}) is not on the line ${a.name ?? 'through its pair'}${b.name ?? ''}.`));
+    }
+    for (const r of sp.rotate || []) if (!(typeof r === 'number' && r > 0 && r < 360)) problems.push(where(`${sn}: "rotate" takes angles between 0 and 360.`));
+    spirals += 1;
+  }
+
   // 7. Each page has its own share card.
   try { await readFile(join(root, `${page.path}og-image.png`)); } catch { problems.push(`${page.path}og-image.png: missing (the page's share card, 1200 × 630).`); }
 
@@ -220,7 +268,7 @@ for (const page of hub?.pages || []) {
   for (const s of data.sources || []) if (s.url && !/^https:\/\//.test(s.url)) problems.push(where(`source "${s.label}": use an https:// link.`));
 
   say(`${page.path}  ${data.title}`);
-  say(`  ${c.steps.length} steps, ${pts.size} points, ${golden} golden cuts, ${(data.cuts || []).length - golden} other ratios${rows ? `, ${rows} comparison rows` : ''}`);
+  say(`  ${c.steps.length} steps, ${pts.size} points, ${golden} golden cuts, ${(data.cuts || []).length - golden} other ratios${rows ? `, ${rows} comparison rows` : ''}${spirals ? `, ${spirals} spirals` : ''}`);
 }
 
 if (hub) {
