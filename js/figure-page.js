@@ -470,6 +470,23 @@ async function main() {
     refreshInfo();
   }
 
+  /**
+   * After a step change, keep the steps and the Back / Next buttons on screen with the least scrolling.
+   * Wide layout: the side column scrolls inside itself; if the steps scrolled out of its view, bring them back.
+   * Narrow layout (figure sticky on top, steps under it): put the step heading just under the figure; the
+   * buttons then stick to the bottom of the screen. The scroll is instant, in the same frame as the change.
+   */
+  function keepStepInView() {
+    const side = document.querySelector('.side');
+    const r = panel.getBoundingClientRect();
+    if (matchMedia('(min-width: 821px)').matches) {
+      const s = side.getBoundingClientRect();
+      if (r.top < s.top || r.top > s.bottom - 200) side.scrollTop += document.querySelector('.tabs').getBoundingClientRect().top - s.top;
+    } else {
+      const under = document.querySelector('.stage').getBoundingClientRect().bottom + 4;
+      if (r.top < under || r.top > innerHeight - 200) window.scrollBy({ top: r.top - under, behavior: 'instant' });
+    }
+  }
   function goStep(i, { auto = false, focus = true, hash = true } = {}) {
     if (!auto) stopPlay();
     i = Math.max(0, Math.min(i, N));
@@ -539,6 +556,7 @@ async function main() {
     });
     renderCompare();
     refreshInfo();
+    if (focus && !auto) keepStepInView();
   }
 
   // ----- compare: the rows of the current step beside the player, every row in its own section -----
