@@ -124,6 +124,8 @@ main > section.phi + section { border-top: 0; }
 .recipe { padding: 0.9rem; }
 .recipe h3 { margin: 0 0 0.5rem; font-size: 1.05rem; }
 .recipe .step-text { min-height: 5.5em; }
+.choice { margin: 0 0 1rem; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 10px; background: var(--gold-soft); }
+.choice .choice-text { margin: 0 0 0.6rem; font: 0.95rem var(--sans); color: var(--ink-soft); }
 .recipe .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .recipe .link { margin-top: 0.2rem; }
 /* Back / Next stay on screen however long the step text is: they stick to the bottom of the side column (wide

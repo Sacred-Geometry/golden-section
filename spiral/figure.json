@@ -35,7 +35,7 @@
     "The golden spiral is drawn the usual way, as quarter circles in its squares. That is an approximation of the true logarithmic spiral, r = r₀·e^(bθ) with b = 2 ln Φ ÷ π (θ in radians), which grows by Φ every quarter turn, r(θ + π/2) = Φ·r(θ); the two pass through the same square corners (each corner is the eye B plus a fixed step turned by 90° and stretched by Φ each time; B = (φ/5, Φ²/5) is where the golden squares from O close in, the limit of the inner turns)."
   ],
   "legend": {
-    "intro": "O is where both spirals start. The other points take capital letters in drawing order, skipping I: the end of each Fibonacci turn, and B, the eye of the golden spiral (shown with its inner turns).",
+    "intro": "O is where both spirals start. The other points take capital letters in drawing order, skipping I and O (the center): the end of each Fibonacci turn, and B, the eye of the golden spiral (shown with its inner turns).",
     "was": "source letter"
   },
   "layers": [
@@ -49,9 +49,11 @@
     "name": "Fibonacci turns against the golden spiral",
     "originLabelAt": "se",
     "fitShown": true,
+    "thumbSteps": 8,
     "compassStyles": ["fib"],
     "overview": "Two spirals from the same mark. Both start at O, in the same corner of the first square, and turn clockwise: the Fibonacci spiral (blue) with quarter circles of radius 1, 1, 2, 3, 5, 8, 13, 21, the golden spiral (gold) with radius Φ/√5 ≈ 0.724 and then Φ times more every quarter turn. Step through: each Fibonacci turn lands alternately bigger and smaller than the golden turn, and each Fibonacci rectangle alternately over and under Φ, closer every time.",
-    "completed": "Eight turns: the rectangle is 34 by 21, and 34 ÷ 21 is about 0.001 over Φ. The Fibonacci turn 8 has radius 21 and the golden turn 8 has radius Φ⁸/√5 ≈ 21.009. The two spirals left O together, and their corners stay about a third of a unit apart (J is 0.33 from the golden corner) while the squares grow to 21. The tables below carry the count on.",
+    "completed": "Twenty-one turns: the rectangle is 17711 by 10946, and 17711 ÷ 10946 is about 3.7 × 10⁻⁹ under Φ. The Fibonacci turn 21 has radius 10946 and the golden turn 21 has radius Φ²¹/√5 ≈ 10945.99998. The two spirals left O together, and their corners stay about a third of a unit apart (the last is 0.33 from its golden corner) while the squares grow to 10946. The tables below list the first 12 turns.",
+    "choice": {"after": 12, "text": "Twelve turns already show the pattern. Complete the figure here, or keep going to 21 turns.", "completed": "Twelve turns: the rectangle is 233 by 144, and 233 ÷ 144 is about 0.00002 over Φ. The Fibonacci turn 12 has radius 144 and the golden turn 12 has radius Φ¹²/√5 ≈ 144.00139. The two spirals left O together, and their corners stay about a third of a unit apart (the 12th is 0.33 from its golden corner) while the squares grow to 144."},
     "steps": [
       {
         "text": "Start at O with a square of side 1. The Fibonacci spiral turns a quarter circle of radius 1 about (0, 1), from O to A = (−1, 1). The golden spiral (gold) starts at O too: its first square, of side Φ/√5 ≈ 0.724, sits in the same corner, on the two sides through O, so both spirals square off at the same mark. Its turn 1 has radius Φ/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.39 from A. Carried inward, the golden spiral winds into its eye B = (φ/5, Φ²/5): switch on its inner turns to see them.",
@@ -219,6 +221,214 @@
           {"circle": "", "center": ["−6", "−3"], "radius": "21", "arc": {"around": ["15", "−24"], "sweep": 90}, "style": "fib"},
           {"point": "J", "at": ["−6", "−24"], "labelAt": "s"}
         ]
+      },
+      {
+        "text": "Square 9, side 13 + 21 = 34, goes on the left. The turn from J to K = (−40, 10) has radius 34, about (−6, 10). The golden spiral's turn 9 has radius Φ⁹/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from K. The rectangle is now 55 by 34.",
+        "draw": [
+          {"segment": "", "from": ["−6", "−24"], "to": ["−40", "−24"], "style": "fib-square"},
+          {"segment": "", "from": ["−40", "−24"], "to": ["−40", "10"], "style": "fib-square"},
+          {"segment": "", "from": ["−40", "10"], "to": ["−6", "10"], "style": "fib-square"},
+          {"segment": "", "from": ["(−100 − 44√5)/5", "(−60 − 27√5)/5"], "to": ["(−15 − 6√5)/5", "(−60 − 27√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(−15 − 6√5)/5", "(−60 − 27√5)/5"], "to": ["(−15 − 6√5)/5", "(25 + 11√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(−15 − 6√5)/5", "(25 + 11√5)/5"], "to": ["(−100 − 44√5)/5", "(25 + 11√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(−100 − 44√5)/5", "(25 + 11√5)/5"], "to": ["(−100 − 44√5)/5", "(−60 − 27√5)/5"], "style": "golden-square"},
+          {"circle": "", "center": ["(−15 − 6√5)/5", "(25 + 11√5)/5"], "radius": "(85 + 38√5)/5", "arc": {"around": ["(−100 − 44√5)/5", "(−60 − 27√5)/5"], "sweep": 90}, "style": "golden"},
+          {"circle": "", "center": ["(−9 − 3√5)/2", "(7 + 3√5)"], "radius": "(47 + 21√5)/2", "arc": {"around": ["(−28 − 12√5)", "(−33 − 15√5)/2"], "sweep": 90}, "style": "golden-same"},
+          {"circle": "", "center": ["−6", "10"], "radius": "34", "arc": {"around": ["−40", "−24"], "sweep": 90}, "style": "fib"},
+          {"point": "K", "at": ["−40", "10"], "labelAt": "w"}
+        ]
+      },
+      {
+        "text": "Square 10, side 21 + 34 = 55, goes above. The turn from K to L = (15, 65) has radius 55, about (15, 10). The golden spiral's turn 10 has radius Φ¹⁰/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.34 from L. The rectangle is now 89 by 55.",
+        "draw": [
+          {"segment": "", "from": ["−40", "10"], "to": ["−40", "65"], "style": "fib-square"},
+          {"segment": "", "from": ["−40", "65"], "to": ["15", "65"], "style": "fib-square"},
+          {"segment": "", "from": ["15", "65"], "to": ["15", "10"], "style": "fib-square"},
+          {"segment": "", "from": ["(−100 − 44√5)/5", "(25 + 11√5)/5"], "to": ["(15 + 7√5)/2", "(25 + 11√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(15 + 7√5)/2", "(25 + 11√5)/5"], "to": ["(15 + 7√5)/2", "(65 + 29√5)/2"], "style": "golden-square"},
+          {"segment": "", "from": ["(15 + 7√5)/2", "(65 + 29√5)/2"], "to": ["(−100 − 44√5)/5", "(65 + 29√5)/2"], "style": "golden-square"},
+          {"segment": "", "from": ["(−100 − 44√5)/5", "(65 + 29√5)/2"], "to": ["(−100 − 44√5)/5", "(25 + 11√5)/5"], "style": "golden-square"},
+          {"circle": "", "center": ["(15 + 7√5)/2", "(25 + 11√5)/5"], "radius": "(275 + 123√5)/10", "arc": {"around": ["(−100 − 44√5)/5", "(65 + 29√5)/2"], "sweep": 90}, "style": "golden"},
+          {"circle": "", "center": ["(10 + 5√5)", "(7 + 3√5)"], "radius": "(38 + 17√5)", "arc": {"around": ["(−28 − 12√5)", "(45 + 20√5)"], "sweep": 90}, "style": "golden-same"},
+          {"circle": "", "center": ["15", "10"], "radius": "55", "arc": {"around": ["−40", "65"], "sweep": 90}, "style": "fib"},
+          {"point": "L", "at": ["15", "65"], "labelAt": "n"}
+        ]
+      },
+      {
+        "text": "Square 11, side 34 + 55 = 89, goes on the right. The turn from L to M = (104, −24) has radius 89, about (15, −24). The golden spiral's turn 11 has radius Φ¹¹/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from M. The rectangle is now 144 by 89.",
+        "draw": [
+          {"segment": "", "from": ["15", "65"], "to": ["104", "65"], "style": "fib-square"},
+          {"segment": "", "from": ["104", "65"], "to": ["104", "−24"], "style": "fib-square"},
+          {"segment": "", "from": ["104", "−24"], "to": ["15", "−24"], "style": "fib-square"},
+          {"segment": "", "from": ["(15 + 7√5)/2", "(−60 − 27√5)/5"], "to": ["(260 + 117√5)/5", "(−60 − 27√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(260 + 117√5)/5", "(−60 − 27√5)/5"], "to": ["(260 + 117√5)/5", "(65 + 29√5)/2"], "style": "golden-square"},
+          {"segment": "", "from": ["(260 + 117√5)/5", "(65 + 29√5)/2"], "to": ["(15 + 7√5)/2", "(65 + 29√5)/2"], "style": "golden-square"},
+          {"segment": "", "from": ["(15 + 7√5)/2", "(65 + 29√5)/2"], "to": ["(15 + 7√5)/2", "(−60 − 27√5)/5"], "style": "golden-square"},
+          {"circle": "", "center": ["(15 + 7√5)/2", "(−60 − 27√5)/5"], "radius": "(445 + 199√5)/10", "arc": {"around": ["(260 + 117√5)/5", "(65 + 29√5)/2"], "sweep": 90}, "style": "golden"},
+          {"circle": "", "center": ["(10 + 5√5)", "(−33 − 15√5)/2"], "radius": "(123 + 55√5)/2", "arc": {"around": ["(143 + 65√5)/2", "(45 + 20√5)"], "sweep": 90}, "style": "golden-same"},
+          {"circle": "", "center": ["15", "−24"], "radius": "89", "arc": {"around": ["104", "65"], "sweep": 90}, "style": "fib"},
+          {"point": "M", "at": ["104", "−24"], "labelAt": "e"}
+        ]
+      },
+      {
+        "text": "Square 12, side 55 + 89 = 144, goes below. The turn from M to N = (−40, −168) has radius 144, about (−40, −24). The golden spiral's turn 12 has radius Φ¹²/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.33 from N. The rectangle is now 233 by 144.",
+        "draw": [
+          {"segment": "", "from": ["104", "−24"], "to": ["104", "−168"], "style": "fib-square"},
+          {"segment": "", "from": ["104", "−168"], "to": ["−40", "−168"], "style": "fib-square"},
+          {"segment": "", "from": ["−40", "−168"], "to": ["−40", "−24"], "style": "fib-square"},
+          {"segment": "", "from": ["(−100 − 44√5)/5", "(−420 − 188√5)/5"], "to": ["(260 + 117√5)/5", "(−420 − 188√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(260 + 117√5)/5", "(−420 − 188√5)/5"], "to": ["(260 + 117√5)/5", "(−60 − 27√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(260 + 117√5)/5", "(−60 − 27√5)/5"], "to": ["(−100 − 44√5)/5", "(−60 − 27√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(−100 − 44√5)/5", "(−60 − 27√5)/5"], "to": ["(−100 − 44√5)/5", "(−420 − 188√5)/5"], "style": "golden-square"},
+          {"circle": "", "center": ["(−100 − 44√5)/5", "(−60 − 27√5)/5"], "radius": "(360 + 161√5)/5", "arc": {"around": ["(260 + 117√5)/5", "(−420 − 188√5)/5"], "sweep": 90}, "style": "golden"},
+          {"circle": "", "center": ["(−28 − 12√5)", "(−33 − 15√5)/2"], "radius": "(199 + 89√5)/2", "arc": {"around": ["(143 + 65√5)/2", "(−116 − 52√5)"], "sweep": 90}, "style": "golden-same"},
+          {"circle": "", "center": ["−40", "−24"], "radius": "144", "arc": {"around": ["104", "−168"], "sweep": 90}, "style": "fib"},
+          {"point": "N", "at": ["−40", "−168"], "labelAt": "s"}
+        ]
+      },
+      {
+        "text": "Square 13, side 89 + 144 = 233, goes on the left. The turn from N to P = (−273, 65) has radius 233, about (−40, 65). The golden spiral's turn 13 has radius Φ¹³/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from P. The rectangle is now 377 by 233.",
+        "draw": [
+          {"segment": "", "from": ["−40", "−168"], "to": ["−273", "−168"], "style": "fib-square"},
+          {"segment": "", "from": ["−273", "−168"], "to": ["−273", "65"], "style": "fib-square"},
+          {"segment": "", "from": ["−273", "65"], "to": ["−40", "65"], "style": "fib-square"},
+          {"segment": "", "from": ["(−1365 − 609√5)/10", "(−420 − 188√5)/5"], "to": ["(−100 − 44√5)/5", "(−420 − 188√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(−100 − 44√5)/5", "(−420 − 188√5)/5"], "to": ["(−100 − 44√5)/5", "(65 + 29√5)/2"], "style": "golden-square"},
+          {"segment": "", "from": ["(−100 − 44√5)/5", "(65 + 29√5)/2"], "to": ["(−1365 − 609√5)/10", "(65 + 29√5)/2"], "style": "golden-square"},
+          {"segment": "", "from": ["(−1365 − 609√5)/10", "(65 + 29√5)/2"], "to": ["(−1365 − 609√5)/10", "(−420 − 188√5)/5"], "style": "golden-square"},
+          {"circle": "", "center": ["(−100 − 44√5)/5", "(65 + 29√5)/2"], "radius": "(1165 + 521√5)/10", "arc": {"around": ["(−1365 − 609√5)/10", "(−420 − 188√5)/5"], "sweep": 90}, "style": "golden"},
+          {"circle": "", "center": ["(−28 − 12√5)", "(45 + 20√5)"], "radius": "(161 + 72√5)", "arc": {"around": ["(−189 − 84√5)", "(−116 − 52√5)"], "sweep": 90}, "style": "golden-same"},
+          {"circle": "", "center": ["−40", "65"], "radius": "233", "arc": {"around": ["−273", "−168"], "sweep": 90}, "style": "fib"},
+          {"point": "P", "at": ["−273", "65"], "labelAt": "w"}
+        ]
+      },
+      {
+        "text": "Square 14, side 144 + 233 = 377, goes above. The turn from P to Q = (104, 442) has radius 377, about (104, 65). The golden spiral's turn 14 has radius Φ¹⁴/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.33 from Q. The rectangle is now 610 by 377.",
+        "draw": [
+          {"segment": "", "from": ["−273", "65"], "to": ["−273", "442"], "style": "fib-square"},
+          {"segment": "", "from": ["−273", "442"], "to": ["104", "442"], "style": "fib-square"},
+          {"segment": "", "from": ["104", "442"], "to": ["104", "65"], "style": "fib-square"},
+          {"segment": "", "from": ["(−1365 − 609√5)/10", "(65 + 29√5)/2"], "to": ["(260 + 117√5)/5", "(65 + 29√5)/2"], "style": "golden-square"},
+          {"segment": "", "from": ["(260 + 117√5)/5", "(65 + 29√5)/2"], "to": ["(260 + 117√5)/5", "(1105 + 494√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(260 + 117√5)/5", "(1105 + 494√5)/5"], "to": ["(−1365 − 609√5)/10", "(1105 + 494√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(−1365 − 609√5)/10", "(1105 + 494√5)/5"], "to": ["(−1365 − 609√5)/10", "(65 + 29√5)/2"], "style": "golden-square"},
+          {"circle": "", "center": ["(260 + 117√5)/5", "(65 + 29√5)/2"], "radius": "(1885 + 843√5)/10", "arc": {"around": ["(−1365 − 609√5)/10", "(1105 + 494√5)/5"], "sweep": 90}, "style": "golden"},
+          {"circle": "", "center": ["(143 + 65√5)/2", "(45 + 20√5)"], "radius": "(521 + 233√5)/2", "arc": {"around": ["(−189 − 84√5)", "(611 + 273√5)/2"], "sweep": 90}, "style": "golden-same"},
+          {"circle": "", "center": ["104", "65"], "radius": "377", "arc": {"around": ["−273", "442"], "sweep": 90}, "style": "fib"},
+          {"point": "Q", "at": ["104", "442"], "labelAt": "n"}
+        ]
+      },
+      {
+        "text": "Square 15, side 233 + 377 = 610, goes on the right. The turn from Q to R = (714, −168) has radius 610, about (104, −168). The golden spiral's turn 15 has radius Φ¹⁵/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from R. The rectangle is now 987 by 610.",
+        "draw": [
+          {"segment": "", "from": ["104", "442"], "to": ["714", "442"], "style": "fib-square"},
+          {"segment": "", "from": ["714", "442"], "to": ["714", "−168"], "style": "fib-square"},
+          {"segment": "", "from": ["714", "−168"], "to": ["104", "−168"], "style": "fib-square"},
+          {"segment": "", "from": ["(260 + 117√5)/5", "(−420 − 188√5)/5"], "to": ["(1785 + 799√5)/5", "(−420 − 188√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(1785 + 799√5)/5", "(−420 − 188√5)/5"], "to": ["(1785 + 799√5)/5", "(1105 + 494√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(1785 + 799√5)/5", "(1105 + 494√5)/5"], "to": ["(260 + 117√5)/5", "(1105 + 494√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(260 + 117√5)/5", "(1105 + 494√5)/5"], "to": ["(260 + 117√5)/5", "(−420 − 188√5)/5"], "style": "golden-square"},
+          {"circle": "", "center": ["(260 + 117√5)/5", "(−420 − 188√5)/5"], "radius": "(1525 + 682√5)/5", "arc": {"around": ["(1785 + 799√5)/5", "(1105 + 494√5)/5"], "sweep": 90}, "style": "golden"},
+          {"circle": "", "center": ["(143 + 65√5)/2", "(−116 − 52√5)"], "radius": "(843 + 377√5)/2", "arc": {"around": ["(493 + 221√5)", "(611 + 273√5)/2"], "sweep": 90}, "style": "golden-same"},
+          {"circle": "", "center": ["104", "−168"], "radius": "610", "arc": {"around": ["714", "442"], "sweep": 90}, "style": "fib"},
+          {"point": "R", "at": ["714", "−168"], "labelAt": "e"}
+        ]
+      },
+      {
+        "text": "Square 16, side 377 + 610 = 987, goes below. The turn from R to S = (−273, −1155) has radius 987, about (−273, −168). The golden spiral's turn 16 has radius Φ¹⁶/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.33 from S. The rectangle is now 1597 by 987.",
+        "draw": [
+          {"segment": "", "from": ["714", "−168"], "to": ["714", "−1155"], "style": "fib-square"},
+          {"segment": "", "from": ["714", "−1155"], "to": ["−273", "−1155"], "style": "fib-square"},
+          {"segment": "", "from": ["−273", "−1155"], "to": ["−273", "−168"], "style": "fib-square"},
+          {"segment": "", "from": ["(−1365 − 609√5)/10", "(−5775 − 2583√5)/10"], "to": ["(1785 + 799√5)/5", "(−5775 − 2583√5)/10"], "style": "golden-square"},
+          {"segment": "", "from": ["(1785 + 799√5)/5", "(−5775 − 2583√5)/10"], "to": ["(1785 + 799√5)/5", "(−420 − 188√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(1785 + 799√5)/5", "(−420 − 188√5)/5"], "to": ["(−1365 − 609√5)/10", "(−420 − 188√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(−1365 − 609√5)/10", "(−420 − 188√5)/5"], "to": ["(−1365 − 609√5)/10", "(−5775 − 2583√5)/10"], "style": "golden-square"},
+          {"circle": "", "center": ["(−1365 − 609√5)/10", "(−420 − 188√5)/5"], "radius": "(4935 + 2207√5)/10", "arc": {"around": ["(1785 + 799√5)/5", "(−5775 − 2583√5)/10"], "sweep": 90}, "style": "golden"},
+          {"circle": "", "center": ["(−189 − 84√5)", "(−116 − 52√5)"], "radius": "(682 + 305√5)", "arc": {"around": ["(493 + 221√5)", "(−798 − 357√5)"], "sweep": 90}, "style": "golden-same"},
+          {"circle": "", "center": ["−273", "−168"], "radius": "987", "arc": {"around": ["714", "−1155"], "sweep": 90}, "style": "fib"},
+          {"point": "S", "at": ["−273", "−1155"], "labelAt": "s"}
+        ]
+      },
+      {
+        "text": "Square 17, side 610 + 987 = 1597, goes on the left. The turn from S to T = (−1870, 442) has radius 1597, about (−273, 442). The golden spiral's turn 17 has radius Φ¹⁷/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from T. The rectangle is now 2584 by 1597.",
+        "draw": [
+          {"segment": "", "from": ["−273", "−1155"], "to": ["−1870", "−1155"], "style": "fib-square"},
+          {"segment": "", "from": ["−1870", "−1155"], "to": ["−1870", "442"], "style": "fib-square"},
+          {"segment": "", "from": ["−1870", "442"], "to": ["−273", "442"], "style": "fib-square"},
+          {"segment": "", "from": ["(−935 − 418√5)", "(−5775 − 2583√5)/10"], "to": ["(−1365 − 609√5)/10", "(−5775 − 2583√5)/10"], "style": "golden-square"},
+          {"segment": "", "from": ["(−1365 − 609√5)/10", "(−5775 − 2583√5)/10"], "to": ["(−1365 − 609√5)/10", "(1105 + 494√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(−1365 − 609√5)/10", "(1105 + 494√5)/5"], "to": ["(−935 − 418√5)", "(1105 + 494√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(−935 − 418√5)", "(1105 + 494√5)/5"], "to": ["(−935 − 418√5)", "(−5775 − 2583√5)/10"], "style": "golden-square"},
+          {"circle": "", "center": ["(−1365 − 609√5)/10", "(1105 + 494√5)/5"], "radius": "(7985 + 3571√5)/10", "arc": {"around": ["(−935 − 418√5)", "(−5775 − 2583√5)/10"], "sweep": 90}, "style": "golden"},
+          {"circle": "", "center": ["(−189 − 84√5)", "(611 + 273√5)/2"], "radius": "(2207 + 987√5)/2", "arc": {"around": ["(−2585 − 1155√5)/2", "(−798 − 357√5)"], "sweep": 90}, "style": "golden-same"},
+          {"circle": "", "center": ["−273", "442"], "radius": "1597", "arc": {"around": ["−1870", "−1155"], "sweep": 90}, "style": "fib"},
+          {"point": "T", "at": ["−1870", "442"], "labelAt": "w"}
+        ]
+      },
+      {
+        "text": "Square 18, side 987 + 1597 = 2584, goes above. The turn from T to U = (714, 3026) has radius 2584, about (714, 442). The golden spiral's turn 18 has radius Φ¹⁸/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.33 from U. The rectangle is now 4181 by 2584.",
+        "draw": [
+          {"segment": "", "from": ["−1870", "442"], "to": ["−1870", "3026"], "style": "fib-square"},
+          {"segment": "", "from": ["−1870", "3026"], "to": ["714", "3026"], "style": "fib-square"},
+          {"segment": "", "from": ["714", "3026"], "to": ["714", "442"], "style": "fib-square"},
+          {"segment": "", "from": ["(−935 − 418√5)", "(1105 + 494√5)/5"], "to": ["(1785 + 799√5)/5", "(1105 + 494√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(1785 + 799√5)/5", "(1105 + 494√5)/5"], "to": ["(1785 + 799√5)/5", "(7565 + 3383√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(1785 + 799√5)/5", "(7565 + 3383√5)/5"], "to": ["(−935 − 418√5)", "(7565 + 3383√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(−935 − 418√5)", "(7565 + 3383√5)/5"], "to": ["(−935 − 418√5)", "(1105 + 494√5)/5"], "style": "golden-square"},
+          {"circle": "", "center": ["(1785 + 799√5)/5", "(1105 + 494√5)/5"], "radius": "(6460 + 2889√5)/5", "arc": {"around": ["(−935 − 418√5)", "(7565 + 3383√5)/5"], "sweep": 90}, "style": "golden"},
+          {"circle": "", "center": ["(493 + 221√5)", "(611 + 273√5)/2"], "radius": "(3571 + 1597√5)/2", "arc": {"around": ["(−2585 − 1155√5)/2", "(2091 + 935√5)"], "sweep": 90}, "style": "golden-same"},
+          {"circle": "", "center": ["714", "442"], "radius": "2584", "arc": {"around": ["−1870", "3026"], "sweep": 90}, "style": "fib"},
+          {"point": "U", "at": ["714", "3026"], "labelAt": "n"}
+        ]
+      },
+      {
+        "text": "Square 19, side 1597 + 2584 = 4181, goes on the right. The turn from U to V = (4895, −1155) has radius 4181, about (714, −1155). The golden spiral's turn 19 has radius Φ¹⁹/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from V. The rectangle is now 6765 by 4181.",
+        "draw": [
+          {"segment": "", "from": ["714", "3026"], "to": ["4895", "3026"], "style": "fib-square"},
+          {"segment": "", "from": ["4895", "3026"], "to": ["4895", "−1155"], "style": "fib-square"},
+          {"segment": "", "from": ["4895", "−1155"], "to": ["714", "−1155"], "style": "fib-square"},
+          {"segment": "", "from": ["(1785 + 799√5)/5", "(−5775 − 2583√5)/10"], "to": ["(24475 + 10947√5)/10", "(−5775 − 2583√5)/10"], "style": "golden-square"},
+          {"segment": "", "from": ["(24475 + 10947√5)/10", "(−5775 − 2583√5)/10"], "to": ["(24475 + 10947√5)/10", "(7565 + 3383√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(24475 + 10947√5)/10", "(7565 + 3383√5)/5"], "to": ["(1785 + 799√5)/5", "(7565 + 3383√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(1785 + 799√5)/5", "(7565 + 3383√5)/5"], "to": ["(1785 + 799√5)/5", "(−5775 − 2583√5)/10"], "style": "golden-square"},
+          {"circle": "", "center": ["(1785 + 799√5)/5", "(−5775 − 2583√5)/10"], "radius": "(20905 + 9349√5)/10", "arc": {"around": ["(24475 + 10947√5)/10", "(7565 + 3383√5)/5"], "sweep": 90}, "style": "golden"},
+          {"circle": "", "center": ["(493 + 221√5)", "(−798 − 357√5)"], "radius": "(2889 + 1292√5)", "arc": {"around": ["(3382 + 1513√5)", "(2091 + 935√5)"], "sweep": 90}, "style": "golden-same"},
+          {"circle": "", "center": ["714", "−1155"], "radius": "4181", "arc": {"around": ["4895", "3026"], "sweep": 90}, "style": "fib"},
+          {"point": "V", "at": ["4895", "−1155"], "labelAt": "e"}
+        ]
+      },
+      {
+        "text": "Square 20, side 2584 + 4181 = 6765, goes below. The turn from V to W = (−1870, −7920) has radius 6765, about (−1870, −1155). The golden spiral's turn 20 has radius Φ²⁰/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.33 from W. The rectangle is now 10946 by 6765.",
+        "draw": [
+          {"segment": "", "from": ["4895", "−1155"], "to": ["4895", "−7920"], "style": "fib-square"},
+          {"segment": "", "from": ["4895", "−7920"], "to": ["−1870", "−7920"], "style": "fib-square"},
+          {"segment": "", "from": ["−1870", "−7920"], "to": ["−1870", "−1155"], "style": "fib-square"},
+          {"segment": "", "from": ["(−935 − 418√5)", "(−3960 − 1771√5)"], "to": ["(24475 + 10947√5)/10", "(−3960 − 1771√5)"], "style": "golden-square"},
+          {"segment": "", "from": ["(24475 + 10947√5)/10", "(−3960 − 1771√5)"], "to": ["(24475 + 10947√5)/10", "(−5775 − 2583√5)/10"], "style": "golden-square"},
+          {"segment": "", "from": ["(24475 + 10947√5)/10", "(−5775 − 2583√5)/10"], "to": ["(−935 − 418√5)", "(−5775 − 2583√5)/10"], "style": "golden-square"},
+          {"segment": "", "from": ["(−935 − 418√5)", "(−5775 − 2583√5)/10"], "to": ["(−935 − 418√5)", "(−3960 − 1771√5)"], "style": "golden-square"},
+          {"circle": "", "center": ["(−935 − 418√5)", "(−5775 − 2583√5)/10"], "radius": "(33825 + 15127√5)/10", "arc": {"around": ["(24475 + 10947√5)/10", "(−3960 − 1771√5)"], "sweep": 90}, "style": "golden"},
+          {"circle": "", "center": ["(−2585 − 1155√5)/2", "(−798 − 357√5)"], "radius": "(9349 + 4181√5)/2", "arc": {"around": ["(3382 + 1513√5)", "(−10945 − 4895√5)/2"], "sweep": 90}, "style": "golden-same"},
+          {"circle": "", "center": ["−1870", "−1155"], "radius": "6765", "arc": {"around": ["4895", "−7920"], "sweep": 90}, "style": "fib"},
+          {"point": "W", "at": ["−1870", "−7920"], "labelAt": "s"}
+        ]
+      },
+      {
+        "text": "Square 21, side 4181 + 6765 = 10946, goes on the left. The turn from W to X = (−12816, 3026) has radius 10946, about (−1870, 3026). The golden spiral's turn 21 has radius Φ²¹/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from X. The rectangle is now 17711 by 10946.",
+        "draw": [
+          {"segment": "", "from": ["−1870", "−7920"], "to": ["−12816", "−7920"], "style": "fib-square"},
+          {"segment": "", "from": ["−12816", "−7920"], "to": ["−12816", "3026"], "style": "fib-square"},
+          {"segment": "", "from": ["−12816", "3026"], "to": ["−1870", "3026"], "style": "fib-square"},
+          {"segment": "", "from": ["(−32040 − 14328√5)/5", "(−3960 − 1771√5)"], "to": ["(−935 − 418√5)", "(−3960 − 1771√5)"], "style": "golden-square"},
+          {"segment": "", "from": ["(−935 − 418√5)", "(−3960 − 1771√5)"], "to": ["(−935 − 418√5)", "(7565 + 3383√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(−935 − 418√5)", "(7565 + 3383√5)/5"], "to": ["(−32040 − 14328√5)/5", "(7565 + 3383√5)/5"], "style": "golden-square"},
+          {"segment": "", "from": ["(−32040 − 14328√5)/5", "(7565 + 3383√5)/5"], "to": ["(−32040 − 14328√5)/5", "(−3960 − 1771√5)"], "style": "golden-square"},
+          {"circle": "", "center": ["(−935 − 418√5)", "(7565 + 3383√5)/5"], "radius": "(27365 + 12238√5)/5", "arc": {"around": ["(−32040 − 14328√5)/5", "(−3960 − 1771√5)"], "sweep": 90}, "style": "golden"},
+          {"circle": "", "center": ["(−2585 − 1155√5)/2", "(2091 + 935√5)"], "radius": "(15127 + 6765√5)/2", "arc": {"around": ["(−8856 − 3960√5)", "(−10945 − 4895√5)/2"], "sweep": 90}, "style": "golden-same"},
+          {"circle": "", "center": ["−1870", "3026"], "radius": "10946", "arc": {"around": ["−12816", "−7920"], "sweep": 90}, "style": "fib"},
+          {"point": "X", "at": ["−12816", "3026"], "labelAt": "w"}
+        ]
       }
     ],
     "result": {
@@ -238,7 +448,20 @@
         "Square 5, side 2 + 3 = 5, goes on the right. The turn from E to F = (6, 2) has radius 5, about (1, 2). The golden spiral's turn 5 has radius Φ⁵/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from F. The rectangle is now 8 by 5.",
         "Square 6, side 3 + 5 = 8, goes above. The turn from F to G = (−2, 10) has radius 8, about (−2, 2). The golden spiral's turn 6 has radius Φ⁶/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.35 from G. The rectangle is now 13 by 8.",
         "Square 7, side 5 + 8 = 13, goes on the left. The turn from G to H = (−15, −3) has radius 13, about (−2, −3). The golden spiral's turn 7 has radius Φ⁷/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from H. The rectangle is now 21 by 13.",
-        "Square 8, side 8 + 13 = 21, goes below. The turn from H to J = (6, −24) has radius 21, about (6, −3). The golden spiral's turn 8 has radius Φ⁸/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.33 from J. The rectangle is now 34 by 21."
+        "Square 8, side 8 + 13 = 21, goes below. The turn from H to J = (6, −24) has radius 21, about (6, −3). The golden spiral's turn 8 has radius Φ⁸/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.33 from J. The rectangle is now 34 by 21.",
+        "Square 9, side 13 + 21 = 34, goes on the right. The turn from J to K = (40, 10) has radius 34, about (6, 10). The golden spiral's turn 9 has radius Φ⁹/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from K. The rectangle is now 55 by 34.",
+        "Square 10, side 21 + 34 = 55, goes above. The turn from K to L = (−15, 65) has radius 55, about (−15, 10). The golden spiral's turn 10 has radius Φ¹⁰/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.34 from L. The rectangle is now 89 by 55.",
+        "Square 11, side 34 + 55 = 89, goes on the left. The turn from L to M = (−104, −24) has radius 89, about (−15, −24). The golden spiral's turn 11 has radius Φ¹¹/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from M. The rectangle is now 144 by 89.",
+        "Square 12, side 55 + 89 = 144, goes below. The turn from M to N = (40, −168) has radius 144, about (40, −24). The golden spiral's turn 12 has radius Φ¹²/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.33 from N. The rectangle is now 233 by 144.",
+        "Square 13, side 89 + 144 = 233, goes on the right. The turn from N to P = (273, 65) has radius 233, about (40, 65). The golden spiral's turn 13 has radius Φ¹³/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from P. The rectangle is now 377 by 233.",
+        "Square 14, side 144 + 233 = 377, goes above. The turn from P to Q = (−104, 442) has radius 377, about (−104, 65). The golden spiral's turn 14 has radius Φ¹⁴/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.33 from Q. The rectangle is now 610 by 377.",
+        "Square 15, side 233 + 377 = 610, goes on the left. The turn from Q to R = (−714, −168) has radius 610, about (−104, −168). The golden spiral's turn 15 has radius Φ¹⁵/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from R. The rectangle is now 987 by 610.",
+        "Square 16, side 377 + 610 = 987, goes below. The turn from R to S = (273, −1155) has radius 987, about (273, −168). The golden spiral's turn 16 has radius Φ¹⁶/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.33 from S. The rectangle is now 1597 by 987.",
+        "Square 17, side 610 + 987 = 1597, goes on the right. The turn from S to T = (1870, 442) has radius 1597, about (273, 442). The golden spiral's turn 17 has radius Φ¹⁷/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from T. The rectangle is now 2584 by 1597.",
+        "Square 18, side 987 + 1597 = 2584, goes above. The turn from T to U = (−714, 3026) has radius 2584, about (−714, 442). The golden spiral's turn 18 has radius Φ¹⁸/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.33 from U. The rectangle is now 4181 by 2584.",
+        "Square 19, side 1597 + 2584 = 4181, goes on the left. The turn from U to V = (−4895, −1155) has radius 4181, about (−714, −1155). The golden spiral's turn 19 has radius Φ¹⁹/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from V. The rectangle is now 6765 by 4181.",
+        "Square 20, side 2584 + 4181 = 6765, goes below. The turn from V to W = (1870, −7920) has radius 6765, about (1870, −1155). The golden spiral's turn 20 has radius Φ²⁰/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.33 from W. The rectangle is now 10946 by 6765.",
+        "Square 21, side 4181 + 6765 = 10946, goes on the right. The turn from W to X = (12816, 3026) has radius 10946, about (1870, 3026). The golden spiral's turn 21 has radius Φ²¹/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.33 from X. The rectangle is now 17711 by 10946."
       ]
     }
   },
@@ -252,7 +475,20 @@
     {"id": "F", "exact": ["−6", "2"], "where": "End of Fibonacci turn 5 (radius 5)", "was": ""},
     {"id": "G", "exact": ["2", "10"], "where": "End of Fibonacci turn 6 (radius 8)", "was": ""},
     {"id": "H", "exact": ["15", "−3"], "where": "End of Fibonacci turn 7 (radius 13)", "was": ""},
-    {"id": "J", "exact": ["−6", "−24"], "where": "End of Fibonacci turn 8 (radius 21)", "was": ""}
+    {"id": "J", "exact": ["−6", "−24"], "where": "End of Fibonacci turn 8 (radius 21)", "was": ""},
+    {"id": "K", "exact": ["−40", "10"], "where": "End of Fibonacci turn 9 (radius 34)", "was": ""},
+    {"id": "L", "exact": ["15", "65"], "where": "End of Fibonacci turn 10 (radius 55)", "was": ""},
+    {"id": "M", "exact": ["104", "−24"], "where": "End of Fibonacci turn 11 (radius 89)", "was": ""},
+    {"id": "N", "exact": ["−40", "−168"], "where": "End of Fibonacci turn 12 (radius 144)", "was": ""},
+    {"id": "P", "exact": ["−273", "65"], "where": "End of Fibonacci turn 13 (radius 233)", "was": ""},
+    {"id": "Q", "exact": ["104", "442"], "where": "End of Fibonacci turn 14 (radius 377)", "was": ""},
+    {"id": "R", "exact": ["714", "−168"], "where": "End of Fibonacci turn 15 (radius 610)", "was": ""},
+    {"id": "S", "exact": ["−273", "−1155"], "where": "End of Fibonacci turn 16 (radius 987)", "was": ""},
+    {"id": "T", "exact": ["−1870", "442"], "where": "End of Fibonacci turn 17 (radius 1597)", "was": ""},
+    {"id": "U", "exact": ["714", "3026"], "where": "End of Fibonacci turn 18 (radius 2584)", "was": ""},
+    {"id": "V", "exact": ["4895", "−1155"], "where": "End of Fibonacci turn 19 (radius 4181)", "was": ""},
+    {"id": "W", "exact": ["−1870", "−7920"], "where": "End of Fibonacci turn 20 (radius 6765)", "was": ""},
+    {"id": "X", "exact": ["−12816", "3026"], "where": "End of Fibonacci turn 21 (radius 10946)", "was": ""}
   ],
   "lengths": {
 
