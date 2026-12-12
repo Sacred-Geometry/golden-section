@@ -9,7 +9,7 @@ import { Figure } from './figure.js';
 import { initCalipers } from './calipers.js';
 import { drawThumb } from './thumb.js';
 import { initReplay } from './replay.js';
-import { pointMap, cutFacts, compareFacts, applyLayers, mirrorFigure, stagedConstruction, defaultWay, setHelpersHidden, segment, slug, spiralFacts, TARGETS } from './figure-data.js';
+import { pointMap, cutFacts, compareFacts, applyLayers, mirrorFigure, stagedConstruction, defaultWay, setHelpersHidden, segment, slug, spiralFacts, thumbOf, TARGETS } from './figure-data.js';
 import { svgDocument, geogebraCommands, geogebraScript } from './export.js';
 import { drawChart, rowCard, tableHtml } from './compare.js';
 
@@ -74,9 +74,12 @@ async function main() {
   $('page-lede').textContent = data.lede;
   $('page-unit').textContent = data.unit;
   $('page-credit').textContent = data.credit;
-  setHelpersHidden(c, true); // the title drawing is the finished figure, without a stage's working marks
-  drawThumb($('hero-figure'), c, { pad: 0.04, clockwise: data.construction.arcsClockwise !== false });
-  setHelpersHidden(c, false);
+  // the title drawing is the finished figure, without a stage's working marks (a page with thumbSteps: its first steps)
+  const heroC = buildConstruction(thumbOf(cons));
+  heroC.objects.get('O').spec = { labelAt: cons.originLabelAt || 'sw' };
+  applyLayers(heroC, layers, layerOn);
+  setHelpersHidden(heroC, true);
+  drawThumb($('hero-figure'), heroC, { pad: 0.04, clockwise: data.construction.arcsClockwise !== false });
   $('checks').innerHTML = (data.checks || []).map((t) => `<li>${esc(t)}</li>`).join('');
   $('sources-list').innerHTML = (data.sources || []).map((s) => `
     <li><h3>${esc(s.label)}</h3><p>${esc(s.text)}</p>${s.url ? `<p><a href="${esc(s.url)}">${esc(s.link || s.url)} ↗</a></p>` : ''}</li>`).join('');
@@ -103,6 +106,7 @@ async function main() {
   let recipe = cons.steps;
   let N = recipe.length;
   let step = null; // null: the finished figure; 0…N-1: a step; N: Completed
+  let earlyAt = null; // the Completed screen after the choice (the data's construction.choice): the steps it counts
   let cutNow = null; // index into data.cuts while a cut is lit
   let spiralNow = null; // index into data.spirals while a spiral is drawn
   let spiralPlay = false; // draw the picked spiral in, arc by arc (once per pick or Replay, not on every redraw)
@@ -490,6 +494,7 @@ async function main() {
   function showOverview(animate = false, { hash = true } = {}) {
     stopPlay();
     step = null;
+    earlyAt = null;
     fig.show(N, false, animate);
     refit(animate);
     svg.setAttribute('aria-label', baseLabel);
@@ -548,10 +553,14 @@ async function main() {
     if (cutNow !== null) { cutNow = null; renderCuts(); }
     if (spiralNow !== null) { spiralNow = null; renderSpirals(); }
     const done = i === N;
-    fig.show(done ? N : i + 1, done, forward);
+    if (!done) earlyAt = null;
+    const shown = done ? (earlyAt ?? N) : i + 1; // the steps on the figure now (fewer after a Complete at the choice)
+    const atChoice = !done && !!cons.choice && i === cons.choice.after - 1;
+    if (auto && atChoice) stopPlay(); // autoplay waits at the choice, for the reader to decide
+    fig.show(shown, done && earlyAt === null, forward);
     refit(forward);
     if (hash) setHash(hashFor(i));
-    const dots = recipe.map((_, k) => `<button type="button" class="dot${k < i ? ' past' : ''}${k === i ? ' now' : ''}${stages && k > 0 && cons.stageOf[k] !== cons.stageOf[k - 1] ? ' stage-start' : ''}" data-step="${k}" aria-label="Step ${k + 1}"${k === i ? ' aria-current="step"' : ''}></button>`).join('')
+    const dots = recipe.slice(0, done ? shown : N).map((_, k) => `<button type="button" class="dot${k < i ? ' past' : ''}${k === i ? ' now' : ''}${stages && k > 0 && cons.stageOf[k] !== cons.stageOf[k - 1] ? ' stage-start' : ''}" data-step="${k}" aria-label="Step ${k + 1}"${k === i ? ' aria-current="step"' : ''}></button>`).join('')
       + `<button type="button" class="dot end${done ? ' now' : ''}" data-step="${N}" aria-label="Completed"${done ? ' aria-current="step"' : ''}></button>`;
     if (!done) {
       const k = stages ? cons.stageOf[i] : null; // the stage of this step, when the page has stages
@@ -563,16 +572,21 @@ async function main() {
         ${stages ? `<p class="stage-name">${esc(stages[k].name)}</p>` : ''}
         ${stages && k === wayStage ? waysHtml(true) : ''}
         <p class="step-text" aria-live="polite">${esc(c.steps[i].caption)}</p>
+        ${atChoice ? `<div class="choice" role="group" aria-label="Complete here or keep going">
+          <p class="choice-text">${esc(cons.choice.text)}</p>
+          <button type="button" class="secondary" id="complete-early">Complete with ${cons.choice.after} turns</button>
+        </div>` : ''}
         ${compareNow(i + 1)}
         <div class="dots">${dots}</div>
         <div class="step-nav">
           <button type="button" class="secondary" id="back" ${i === 0 ? 'disabled' : ''}><span aria-hidden="true">←</span> Back</button>
-          <button type="button" class="primary" id="next">${i === N - 1 ? 'Complete' : 'Next'} <span aria-hidden="true">→</span></button>
+          <button type="button" class="primary" id="next">${i === N - 1 ? 'Complete' : atChoice ? 'Keep going' : 'Next'} <span aria-hidden="true">→</span></button>
           <button type="button" class="secondary play" id="play" aria-pressed="false">${PLAY_LABEL}</button>
         </div>
         <button type="button" class="link" id="exit">Show the finished figure</button>
         <p class="hint">Tip: use the ← → keys; P plays or pauses; Esc shows the finished figure.</p>`;
       $('next').addEventListener('click', () => goStep(i + 1));
+      $('complete-early')?.addEventListener('click', () => { earlyAt = cons.choice.after; goStep(N); });
       $('back').addEventListener('click', () => goStep(i - 1));
       if (stages && k === wayStage) bindWays();
       $('exit').addEventListener('click', () => showOverview());
@@ -585,8 +599,8 @@ async function main() {
       panel.innerHTML = `
         <h3 id="recipe-title">${esc(data.construction.name)}</h3>
         <p class="completed" aria-live="polite"><span class="check" aria-hidden="true">✓</span> Completed</p>
-        <p class="step-text">${esc(cons.completed || '')}</p>
-        ${compareNow(N)}
+        <p class="step-text">${esc((earlyAt !== null ? cons.choice.completed : cons.completed) || '')}</p>
+        ${compareNow(shown)}
         <div class="dots">${dots}</div>
         <div class="step-nav">
           <button type="button" class="secondary" id="back"><span aria-hidden="true">←</span> Back</button>
@@ -595,7 +609,7 @@ async function main() {
           <button type="button" class="secondary play" id="play" aria-pressed="false">${PLAY_LABEL}</button>
         </div>`;
       $('play').addEventListener('click', () => { step = null; startPlay(); });
-      $('back').addEventListener('click', () => goStep(N - 1));
+      $('back').addEventListener('click', () => goStep(shown - 1));
       $('replay').addEventListener('click', () => { step = null; goStep(0); });
       $('done').addEventListener('click', () => showOverview());
       if (focus) $('done').focus({ preventScroll: true });
@@ -603,7 +617,7 @@ async function main() {
     panel.querySelectorAll('.dots .dot').forEach((b) => b.addEventListener('click', () => goStep(Number(b.dataset.step))));
     panel.querySelectorAll('svg.cmp-chart').forEach((sv) => {
       const k = Number(sv.dataset.block);
-      drawChart(sv, compare[k].block, compare[k].facts, { upTo: done ? N : i + 1, current: done ? N : i + 1, mini: true });
+      drawChart(sv, compare[k].block, compare[k].facts, { upTo: shown, current: shown, mini: true });
     });
     renderCompare();
     refreshInfo();

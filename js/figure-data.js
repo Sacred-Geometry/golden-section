@@ -125,6 +125,14 @@ export function defaultWay(cons) {
   const st = (cons.stages || []).find((s) => s.ways);
   return st ? (st.default || st.ways[0].id) : null;
 }
+/**
+ * The construction for the title drawing and a hub card: its first `thumbSteps` steps when the data sets that
+ * (the spiral page shows its first 8 turns of 21, so the early turns stay visible), else every step.
+ */
+export function thumbOf(cons) {
+  return Number.isInteger(cons.thumbSteps) ? { ...cons, steps: cons.steps.slice(0, cons.thumbSteps) } : cons;
+}
+
 export function stagedConstruction(cons, wayId = defaultWay(cons)) {
   if (!Array.isArray(cons.stages)) return cons;
   const steps = [];

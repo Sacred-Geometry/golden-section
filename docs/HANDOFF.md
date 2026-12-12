@@ -5,7 +5,7 @@ Updated 12 Dec 2026, after the pentagon spiral work (owner's ask in the project 
 ## State
 One repo for every new golden-ratio page. `index.html` is the hub (a card per page from `data/pages.json`). Three pages:
 - `triangle/`: Odom's midline and Dettmer's figure, 13 steps, 19 golden cuts, 14 powers of Φ; export row.
-- `spiral/`: the Fibonacci spiral against the golden spiral, both starting at O (golden squares Φⁿ/√5 in the first square's corner, owner's choice 12 Dec), 8 steps, three comparison tables (rectangles, turns, corners), switches for the golden spiral's inner turns to its eye B = (φ/5, Φ²/5), the same-first-square spiral, and "Counter-clockwise".
+- `spiral/`: the Fibonacci spiral against the golden spiral, both starting at O (golden squares Φⁿ/√5 in the first square's corner, owner's choice 12 Dec), 21 steps (a choice after step 12: complete there, or keep going to 21), title and hub card show the first 8 turns, three comparison tables (rectangles, turns, corners), switches for the golden spiral's inner turns to its eye B = (φ/5, Φ²/5), the same-first-square spiral, and "Counter-clockwise".
 - `pentagon/`: regular pentagon, pentagram, inner pentagon (F to K), larger star (L to Q), axes; three stages (Stage 1: three ways to place the corners; Stage 2: five steps; Stage 3: find the spiral's points V to Z with the compass, then draw the golden spiral L → V → D → Z → F); 24 points; 39 listed cuts; a Spirals tab with seven clockwise spirals.
 
 ## This session (12 Dec 2026)
