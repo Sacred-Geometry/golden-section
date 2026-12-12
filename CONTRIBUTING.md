@@ -63,7 +63,7 @@ Added here:
 
 A draw item may also carry `"helper": true`: a working mark of the stage that has ways (see below). The page puts helpers away once that stage is over, and the hub card, the title drawing and the finished figure leave them out.
 
-Styles an item may name: `ring` (gold circle), `midline` (blue), `red`, `perp` (violet), `aux` (teal), `arcchord` (gold, dashed), the spiral page's `fib` (blue), `fib-square` (gray), `golden` (gold), `golden-square` (gold, dashed) and `golden-same` (violet, dashed), and the engine's `main` (default), `light`, `compass`, `hidden`. A new style is one rule in `css/golden-section.css`: `.shape.style-<name>, .thumb-shape.style-<name>`.
+Styles an item may name: `ring` (gold circle), `midline` (blue), `red`, `perp` (violet), `aux` (teal), `arcchord` (gold, dashed), the spiral page's `fib` (blue), `fib-square` (gray), `golden` (gold), `golden-square` (gold, dashed), `golden-inner` (gold, thinner) and `golden-inner-square` (gold, fine dashes) for the golden spiral's turns inside O, `golden-eye` (a point ringed in gold) and `golden-same` (violet, dashed), and the engine's `main` (default), `light`, `compass`, `hidden`. A new style is one rule in `css/golden-section.css`: `.shape.style-<name>, .thumb-shape.style-<name>`.
 
 ### Stages and ways (optional)
 
