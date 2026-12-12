@@ -221,6 +221,9 @@ main > section.phi + section { border-top: 0; }
 .shape.style-golden, .thumb-shape.style-golden { stroke: var(--gold); stroke-width: 1.7; }
 .shape.style-golden-square, .thumb-shape.style-golden-square { stroke: var(--gold); stroke-width: 1; stroke-dasharray: 5 4; opacity: 0.7; }
 .shape.style-golden-same, .thumb-shape.style-golden-same { stroke: var(--violet); stroke-width: 2; stroke-dasharray: 8 5; }
+.shape.style-golden-inner, .thumb-shape.style-golden-inner { stroke: var(--gold); stroke-width: 1.4; }
+.shape.style-golden-inner-square, .thumb-shape.style-golden-inner-square { stroke: var(--gold); stroke-width: 0.8; stroke-dasharray: 3 3; opacity: 0.6; }
+.point.style-golden-eye .dot { stroke: var(--gold); }
 .shape.is-new.style-fib { stroke: var(--accent); stroke-width: 3.2; }
 .shape.is-new.style-golden { stroke-width: 2.2; }
 .shape.is-new.style-fib-square { stroke: var(--ink-soft); opacity: 1; }
