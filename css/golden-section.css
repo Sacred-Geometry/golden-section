@@ -339,3 +339,4 @@ main > section.phi + section { border-top: 0; }
 .circles .cut-eq { white-space: normal; }
 .circle-badge { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.5rem; border-radius: 999px; font: 600 0.75rem var(--sans); border: 1px solid var(--line); color: var(--ink-soft); vertical-align: middle; }
 .circle-badge.golden { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-strong); }
+.layer-note { margin: 0 0 0.8rem; padding: 0.4rem 0.7rem; border-left: 3px solid var(--gold); background: var(--gold-soft); color: var(--ink-soft); border-radius: 0 8px 8px 0; }

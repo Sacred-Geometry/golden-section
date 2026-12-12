@@ -6,7 +6,7 @@
 //  - every cut's point lies on its segment (or, for "chords", on the circle) and long ÷ short equals the
 //    ratio it claims (Φ, Φ², …) to 1e-12,
 //  - every `compare` row's value − target equals its exact gap to 1e-12, and its step is a real step,
-//  - every `layers` style is drawn by the construction,
+//  - every `layers` style is drawn by the construction, and every step (of every way) draws something that shows,
 //  - a page with `stages`: every way of the stage that has ways builds, draws only points that `points` lists, puts each
 //    at its exact coordinates, and leaves the same finished figure (the items not marked "helper") as the first way,
 //  - every `spirals` entry: each arc's center is equally far from its ends, each arc turns clockwise by `turn`, the
@@ -133,6 +133,11 @@ for (const page of hub?.pages || []) {
       const off = Math.hypot(o.x - p.x, o.y - p.y);
       if (off > TOL * scale) problems.push(where(`${label}point ${id}: exact (${p.exact.join(', ')}) is ${off.toExponential(2)} away from the construction's (${o.x}, ${o.y}).`));
     }
+    // Every step draws something the reader can see (with every layer on; a page turns a layer back on when a
+    // step draws in it), so Next always changes the figure.
+    cw.steps.forEach((st, k) => {
+      if (![...cw.objects.values()].some((o) => !o.builtin && o.step === k && o.style !== 'hidden')) problems.push(where(`${label}step ${k + 1} draws nothing that shows: every item in it is hidden.`));
+    });
     for (const o of cw.objects.values()) {
       if (o.kind === 'point' && o.style !== 'hidden' && !pts.has(o.id)) problems.push(where(`${label}the construction draws point "${o.id}" but "points" has no entry for it.`));
       if (o.spec?.helper && o.step >= (stagedConstruction(data.construction, wayId).helperEnd || 0)) problems.push(where(`${label}"${o.id}" is marked "helper" but is drawn after the stage with ways.`));

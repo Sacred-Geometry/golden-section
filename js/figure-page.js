@@ -367,9 +367,28 @@ async function main() {
     layerBox.appendChild(lab);
     lab.querySelector('input').addEventListener('change', (e) => {
       layerOn[l.id] = e.target.checked;
+      layerNote = null;
       applyLayers(c, layers, layerOn);
       if (!fig.userMoved) fig.fit(false); else fig.render(false);
     });
+  }
+  // A step must show what it draws: going to a step that draws in a layer that is switched off (the spiral's arcs
+  // and their compass arcs, the circles about O) turns that layer back on, ticks its switch and says so in the step.
+  let layerNote = null; // the labels of the layers a step turned back on, for that step's panel
+  function showLayersFor(i) {
+    layerNote = null;
+    const off = layers.filter((l) => !layerOn[l.id]);
+    if (!off.length) return;
+    const fresh = [...c.objects.values()].filter((o) => !o.builtin && o.step === i && o.baseStyle !== 'hidden' && o.baseStyle !== undefined);
+    const turnOn = off.filter((l) => fresh.some((o) => (l.styles || []).includes(o.baseStyle)));
+    if (!turnOn.length) return;
+    for (const l of turnOn) {
+      layerOn[l.id] = true;
+      const box = $(`layer-${l.id}`);
+      if (box) box.checked = true;
+    }
+    applyLayers(c, layers, layerOn);
+    layerNote = turnOn.map((l) => l.label);
   }
   // "mirror": a switch that shows the figure in a mirror (x → −x), e.g. the spiral turning the other way.
   // The title drawing keeps the data's own direction. The step, the layers and the view mode carry over.
@@ -624,6 +643,7 @@ async function main() {
     const shown = done ? (earlyAt ?? N) : i + 1; // the steps on the figure now (fewer after a Complete at the choice)
     const atChoice = !done && !!cons.choice && i === cons.choice.after - 1;
     if (auto && atChoice) stopPlay(); // autoplay waits at the choice, for the reader to decide
+    if (!done) showLayersFor(i); else layerNote = null;
     fig.show(shown, done && earlyAt === null, forward);
     refit(forward);
     if (hash) setHash(hashFor(i));
@@ -638,6 +658,7 @@ async function main() {
         <p class="eyebrow">${esc(where)}</p>
         ${stages ? `<p class="stage-name">${esc(stages[k].name)}</p>` : ''}
         ${stages && k === wayStage ? waysHtml(true) : ''}
+        ${layerNote ? `<p class="layer-note small">This step draws in ${layerNote.map((t) => `“${esc(t)}”`).join(' and ')}, which was switched off, so it is switched back on. The switch${layerNote.length > 1 ? 'es are' : ' is'} above the figure.</p>` : ''}
         <p class="step-text" aria-live="polite">${esc(c.steps[i].caption)}</p>
         ${atChoice ? `<div class="choice" role="group" aria-label="Complete here or keep going">
           <p class="choice-text">${esc(cons.choice.text)}</p>
