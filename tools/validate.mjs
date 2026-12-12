@@ -13,6 +13,8 @@
 //    arcs join end to end without a corner, each radius is `growth` times the last (and equals `radius` where written),
 //    the points it passes through turn by `turn` about the eye and scale by `growth`, and each mark lies on its lines.
 //    tools/check-spirals.py checks the same in exact arithmetic (SymPy).
+//  - the hub and every page have a 2400 × 1260 og-image.png (og:image tags in step, with ?v=) and their own
+//    favicon.svg, linked from index.html,
 //  - every `curves` entry (a true logarithmic spiral): its layer exists, and each arc drawn in the styles it names
 //    has both ends on the curve at whole turns (also in the mirror view, where it turns the other way).
 //  - every `circles` entry (the Circles tab): the construction draws it about O with its radius, every point it
@@ -60,6 +62,30 @@ function checkExports(c, label, where, problems) {
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const quiet = process.argv.includes('--quiet');
 const TOL = 1e-12; // relative
+
+// A folder's share card and icon (the hub's at the root, each page's in its folder): og-image.png is 2400 × 1260
+// (1200 × 630 at twice the size; tools/make-cards.mjs draws it), the page's og:image tags say so and carry a ?v=,
+// and favicon.svg is there, is linked as the page's icon, and is not the same drawing as another page's.
+const icons = new Map(); // favicon.svg text → the folder that has it
+async function checkFolder(dir) {
+  const at = dir || '(the hub)';
+  try {
+    const png = await readFile(join(root, `${dir}og-image.png`));
+    const w = png.readUInt32BE(16); const h = png.readUInt32BE(20);
+    if (w !== 2400 || h !== 1260) problems.push(`${dir}og-image.png: ${w} × ${h}; the share card is 2400 × 1260 (run node tools/make-cards.mjs).`);
+  } catch { problems.push(`${dir}og-image.png: missing (the share card, 2400 × 1260).`); }
+  let html = '';
+  try { html = await readFile(join(root, `${dir}index.html`), 'utf8'); } catch { problems.push(`${dir}index.html: missing.`); return; }
+  if (!/<meta property="og:image:width" content="2400">/.test(html) || !/<meta property="og:image:height" content="1260">/.test(html)) problems.push(`${dir}index.html: og:image:width and og:image:height must be 2400 and 1260.`);
+  if (!/og-image\.png\?v=\d+"/.test(html)) problems.push(`${dir}index.html: the share card's address needs a ?v= (raise it when the card changes).`);
+  if (!/<link rel="icon" href="favicon\.svg" type="image\/svg\+xml">/.test(html)) problems.push(`${dir}index.html: link the folder's own icon: <link rel="icon" href="favicon.svg" type="image/svg+xml">.`);
+  try {
+    const svg = await readFile(join(root, `${dir}favicon.svg`), 'utf8');
+    if (!/^<svg xmlns='http:\/\/www\.w3\.org\/2000\/svg'/.test(svg) || !/<title>[^<]+<\/title>/.test(svg)) problems.push(`${dir}favicon.svg: an SVG with a <title>.`);
+    if (icons.has(svg)) problems.push(`${dir}favicon.svg: the same as ${icons.get(svg)}'s; each page has its own icon.`);
+    icons.set(svg, at);
+  } catch { problems.push(`${dir}favicon.svg: missing (the page's icon, drawn from its share card).`); }
+}
 const problems = [];
 const say = (...a) => { if (!quiet) console.log(...a); };
 
@@ -343,8 +369,8 @@ for (const page of hub?.pages || []) {
     } catch (err) { problems.push(where(`mirror: ${err.message}`)); }
   }
 
-  // 7. Each page has its own share card.
-  try { await readFile(join(root, `${page.path}og-image.png`)); } catch { problems.push(`${page.path}og-image.png: missing (the page's share card, 1200 × 630).`); }
+  // 7. Each page has its own share card (2400 × 1260) and its own icon.
+  await checkFolder(page.path);
 
   // 8. Sources open outside the page.
   for (const s of data.sources || []) if (s.url && !/^https:\/\//.test(s.url)) problems.push(where(`source "${s.label}": use an https:// link.`));
@@ -354,6 +380,7 @@ for (const page of hub?.pages || []) {
 }
 
 if (hub) {
+  await checkFolder('');
   const ids = (hub.pages || []).map((p) => p.id);
   if (new Set(ids).size !== ids.length) problems.push('data/pages.json: two pages share an id.');
   for (const s of hub.sisters || []) if (!/^https:\/\//.test(s.url || '')) problems.push(`data/pages.json, sibling "${s.title}": use an https:// link.`);
