@@ -23,7 +23,7 @@
       "id": "pentagon",
       "path": "pentagon/",
       "title": "The pentagram: golden cuts in a regular pentagon",
-      "summary": "A regular pentagon with its diagonals: each diagonal is cut by two others in the golden ratio. The crossings make an inner pentagon, and carrying the sides on to a larger star, the axes and the chords finds more golden cuts.",
+      "summary": "A regular pentagon, with three ways to place its corners and then its diagonals: each diagonal is cut by two others in the golden ratio. The crossings make an inner pentagon, and carrying the sides on to a larger star, the axes and the chords finds more golden cuts.",
       "source": "cut-the-knot.org's list; Euclid, Elements XIII.8, as usually cited",
       "status": "live",
       "added": "2026-12-11"

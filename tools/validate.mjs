@@ -6,7 +6,9 @@
 //  - every cut's point lies on its segment (or, for "chords", on the circle) and long ÷ short equals the
 //    ratio it claims (Φ, Φ², …) to 1e-12,
 //  - every `compare` row's value − target equals its exact gap to 1e-12, and its step is a real step,
-//  - every `layers` style is drawn by the construction.
+//  - every `layers` style is drawn by the construction,
+//  - a page with `stages`: every way of the stage that has ways builds, draws only points that `points` lists, puts each
+//    at its exact coordinates, and leaves the same finished figure (the items not marked "helper") as the first way.
 //
 //   node tools/validate.mjs            check and print a summary
 //   node tools/validate.mjs --quiet    check only
@@ -19,7 +21,7 @@ import { dirname, join } from 'node:path';
 import { buildConstruction, exactValue } from '../js/geometry.js';
 import { svgDocument, geogebraCommands, geogebraScript, ggbNames } from '../js/export.js';
 import { replay, unpackExecute } from './ggb-replay.mjs';
-import { evalExact, pointMap, segment, cutFacts, compareFacts, mirrorFigure, TARGETS, slug } from '../js/figure-data.js';
+import { evalExact, pointMap, segment, cutFacts, compareFacts, mirrorFigure, stagedConstruction, setHelpersHidden, TARGETS, slug } from '../js/figure-data.js';
 
 // Exports (S6): the SVG has no bad number, the one-line GeoGebra Execute command unpacks to its commands,
 // and a replay of those commands lands every drawn point where the page puts it.
@@ -87,7 +89,7 @@ for (const page of hub?.pages || []) {
   // 1. The construction builds.
   let c;
   try {
-    c = buildConstruction(data.construction);
+    c = buildConstruction(stagedConstruction(data.construction)); // a staged page: its first way
   } catch (err) {
     problems.push(where(err.message));
     continue;
@@ -99,16 +101,40 @@ for (const page of hub?.pages || []) {
   try { pts = pointMap(data); } catch (err) { problems.push(where(err.message)); continue; }
   const scale = Math.max(...[...pts.values()].map((p) => Math.hypot(p.x, p.y)), 1);
   if (!pts.has('O')) problems.push(where('"points" needs the center O.'));
-  for (const [id, p] of pts) {
-    if (id !== 'O' && !LETTER.test(id)) problems.push(where(`point "${id}": use one capital letter, not I or O.`));
-    const o = c.objects.get(id);
-    if (!o || o.kind !== 'point') { problems.push(where(`point "${id}" is in "points" but the construction never draws it.`)); continue; }
-    const off = Math.hypot(o.x - p.x, o.y - p.y);
-    if (off > TOL * scale) problems.push(where(`point ${id}: exact (${p.exact.join(', ')}) is ${off.toExponential(2)} away from the construction's (${o.x}, ${o.y}).`));
+  for (const id of pts.keys()) if (id !== 'O' && !LETTER.test(id)) problems.push(where(`point "${id}": use one capital letter, not I or O.`));
+  // Every way of a staged page is built and held to the same rules; a point must be drawn by at least one of them.
+  const wayStage = (data.construction.stages || []).find((st) => st.ways);
+  const variants = wayStage ? wayStage.ways.map((w) => w.id) : [null];
+  if (data.construction.stages && !wayStage) problems.push(where('"stages" needs one stage with "ways".'));
+  if (data.construction.stages && data.construction.steps) problems.push(where('a construction has "steps" or "stages", not both.'));
+  if (data.construction.stages && data.construction.mirror) problems.push(where('"mirror" does not work with "stages".'));
+  if (wayStage && new Set(variants).size !== variants.length) problems.push(where('two ways share an id.'));
+  const drawnBy = new Set();
+  let finished = null; // the objects a way leaves once its helpers are put away: the same for every way
+  for (const wayId of variants) {
+    const label = wayId ? `way "${wayId}": ` : '';
+    let cw;
+    try { cw = wayId === variants[0] ? c : buildConstruction(stagedConstruction(data.construction, wayId)); } catch (err) { problems.push(where(`${label}${err.message}`)); continue; }
+    if (wayId !== variants[0]) checkExports(cw, data.title, (t) => where(`${label}${t}`), problems);
+    for (const [id, p] of pts) {
+      const o = cw.objects.get(id);
+      if (!o || o.kind !== 'point') continue;
+      drawnBy.add(id);
+      const off = Math.hypot(o.x - p.x, o.y - p.y);
+      if (off > TOL * scale) problems.push(where(`${label}point ${id}: exact (${p.exact.join(', ')}) is ${off.toExponential(2)} away from the construction's (${o.x}, ${o.y}).`));
+    }
+    for (const o of cw.objects.values()) {
+      if (o.kind === 'point' && o.style !== 'hidden' && !pts.has(o.id)) problems.push(where(`${label}the construction draws point "${o.id}" but "points" has no entry for it.`));
+      if (o.spec?.helper && o.step >= (stagedConstruction(data.construction, wayId).helperEnd || 0)) problems.push(where(`${label}"${o.id}" is marked "helper" but is drawn after the stage with ways.`));
+    }
+    if (wayId) {
+      setHelpersHidden(cw, true);
+      const left = [...cw.objects.values()].filter((o) => o.style !== 'hidden' && !o.builtin).map((o) => o.id).sort().join(' ');
+      if (finished === null) finished = left;
+      else if (left !== finished) problems.push(where(`${label}the finished figure differs from the first way's (${left} against ${finished}).`));
+    }
   }
-  for (const o of c.objects.values()) {
-    if (o.kind === 'point' && o.style !== 'hidden' && !pts.has(o.id)) problems.push(where(`the construction draws point "${o.id}" but "points" has no entry for it.`));
-  }
+  for (const id of pts.keys()) if (!drawnBy.has(id) && id !== 'O') problems.push(where(`point "${id}" is in "points" but no construction draws it.`));
 
   // 3. Exact lengths.
   for (const [seg, text] of Object.entries(data.lengths || {})) {

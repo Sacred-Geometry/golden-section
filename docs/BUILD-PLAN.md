@@ -16,7 +16,7 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 - [x] S13 Triangle page: more golden cuts at the crossing points (Sonnet · high)
 
 ## Phase 3 · More constructions
-- [~] S7 Ongoing: add the next cut-the-knot construction as a page (Sonnet · medium). Done: pentagon and pentagram (11 Dec 2026).
+- [~] S7 Ongoing: add the next cut-the-knot construction as a page (Sonnet · medium). Done: pentagon and pentagram (11 Dec 2026); revised 12 Dec 2026 (clockwise letters, one step fewer, Stage 1 with three ways to place the corners).
 - [x] S12 Page: the Φ spiral and the Fibonacci spiral from the same point (Opus · high)
 - [ ] S8 Hub: group the pages by figure once there are six or more (Sonnet · medium)
 

@@ -2,7 +2,7 @@
 // figure built from the page's own figure.json, then the sibling pages. Adding a page is a data change only.
 
 import { buildConstruction } from './geometry.js';
-import { applyLayers } from './figure-data.js';
+import { applyLayers, stagedConstruction, setHelpersHidden } from './figure-data.js';
 import { initCalipers } from './calipers.js';
 import { drawThumb } from './thumb.js';
 import { initReplay } from './replay.js';
@@ -53,8 +53,9 @@ async function main() {
       const r = await fetch(`${p.path}figure.json`);
       if (!r.ok) throw new Error(r.status);
       const data = await r.json();
-      const c = buildConstruction(data.construction);
+      const c = buildConstruction(stagedConstruction(data.construction)); // a staged page: its first way
       applyLayers(c, data.layers); // layers that start off stay out of the card drawing
+      setHelpersHidden(c, true); // a stage's working marks stay out of the finished figure
       drawThumb(card.querySelector('svg'), c, { pad: 0.05, clockwise: !!data.construction.arcsClockwise });
       const golden = (data.cuts || []).filter((ct) => (ct.ratio || 'Φ') === 'Φ').length;
       const counts = [`${c.steps.length} steps`, golden ? `${golden} golden cuts` : '', p.source || ''].filter(Boolean);

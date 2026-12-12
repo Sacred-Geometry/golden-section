@@ -271,3 +271,15 @@ main > section.phi + section { border-top: 0; }
   .cmp-table .cmp-badge.cmp-under::before { content: "▼"; }
 }
 .side .export { margin: 0.4rem 0 0.6rem; padding: 0 0.9rem; gap: 0.4rem 0.5rem; }
+
+/* ---------- stages and ways (the pentagon page: Stage 1 offers three ways to find the corners) ---------- */
+.stage-name { margin: -0.1rem 0 0.7rem; font: 600 0.98rem/1.35 var(--serif); color: var(--ink); }
+.ways { display: grid; gap: 0.4rem; margin: 0 0 1rem; }
+.way-intro { margin: 0 0 0.2rem; font: 0.85rem/1.45 var(--sans); color: var(--ink-soft); }
+.way { display: grid; gap: 0.15rem; width: 100%; min-height: 42px; padding: 0.45rem 0.7rem; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.way:hover { border-color: var(--gold); }
+.way[aria-pressed="true"] { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface)); }
+.way:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.way-label { font: 600 0.92rem/1.3 var(--sans); }
+.way-sum { font: 0.82rem/1.4 var(--sans); color: var(--ink-soft); }
+.dots .dot.stage-start { margin-left: 0.5rem; }
