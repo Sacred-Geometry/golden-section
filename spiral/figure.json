@@ -19,12 +19,6 @@
       "text": "Wikipedia's Golden spiral article describes quarter circles in golden squares as a close approximation of the true logarithmic golden spiral, and the Fibonacci spiral as growing more like it the more squares are added.",
       "url": "https://en.wikipedia.org/wiki/Golden_spiral",
       "link": "Golden spiral, Wikipedia"
-    },
-    {
-      "label": "Idea",
-      "text": "The comparison of the two spirals, step by step from the first square, is Giacomo Aureo's, from the Nine Square golden ruler work.",
-      "url": "https://sacred-geometry.github.io/nine-square/",
-      "link": "A Golden Ruler: nine squares, one circle"
     }
   ],
   "checks": [
