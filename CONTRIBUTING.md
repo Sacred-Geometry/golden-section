@@ -30,7 +30,7 @@ The hub draws each card's figure from the page's own `figure.json` and counts it
 
 ## `<page>/figure.json`
 
-Top level: `{version, id, title, short, lede, summary, unit, credit, sources, checks, legend, construction, points, lengths, groups, cuts}`, plus the optional `layers` and `compare` (below). `groups` and `cuts` may be empty lists: a page with no golden cuts (the spiral page) hides the Golden cuts tab.
+Top level: `{version, id, title, short, lede, summary, unit, credit, sources, checks, legend, construction, points, lengths, groups, cuts}`, plus the optional `layers`, `compare`, `spiralGroups` and `spirals` (below). `groups` and `cuts` may be empty lists: a page with no golden cuts (the spiral page) hides the Golden cuts tab.
 
 | key | meaning |
 | --- | --- |
@@ -67,7 +67,7 @@ Styles an item may name: `ring` (gold circle), `midline` (blue), `red`, `perp` (
 
 ### Stages and ways (optional)
 
-A construction has `steps` or `stages`, not both. `stages` is a list; each entry is `{name, intro, steps}`, and one entry may instead have `ways: [{id, label, summary, steps}]` in place of `steps`: several ways to do that stage. The page joins the stages into one list of steps (the first way unless the reader picks another), shows "Stage 1, step 2 of 4" in the player, and lets the reader pick the way, from the overview or during that stage. The pentagon page has two stages: Stage 1 finds the five corners in three ways, Stage 2 draws the figure from there.
+A construction has `steps` or `stages`, not both. `stages` is a list; each entry is `{name, intro, steps}`, and one entry may instead have `ways: [{id, label, summary, steps}]` in place of `steps`: several ways to do that stage. The page joins the stages into one list of steps (the first way unless the reader picks another), shows "Stage 1, step 2 of 4" in the player, and lets the reader pick the way, from the overview or during that stage. The pentagon page has three stages: Stage 1 finds the five corners in three ways, Stage 2 draws the figure from there, and Stage 3 finds the golden spiral's points with the compass and draws it. Only one stage may have ways, and an item marked `"helper": true` must belong to that stage.
 
 - Every way must end at the same drawing. Mark the stage's working items (extra circles, arcs, points, spokes) with `"helper": true`; everything not marked stays in the finished figure. The validator builds every way and checks that each draws only points that `points` lists, puts them at their exact coordinates, and leaves the same finished figure once the helpers are put away.
 - Helper points (the pentagon's S, T and U) are listed in `points` like any point, with `"helper": true`. `tools/find-cuts.mjs` leaves them out; the points table lists them last.
@@ -105,6 +105,27 @@ The page computes each ratio from the coordinates and shows its gap from the cla
 ### `layers` (optional)
 
 Extra switches above the steps, each showing or hiding every drawn item of some styles: `{id, label, styles: [...], checked}`. A layer with `"checked": false` starts off and stays out of the title drawing and the hub card. A style in two layers shows only while both are on. The validator checks that each style is drawn.
+
+### `spiralGroups` and `spirals` (optional)
+
+Spirals wound through the finished figure, listed in a Spirals tab beside Steps and Golden cuts (the tab is hidden on a page without them). Picking one draws it over the figure, arc by arc and clockwise, with a "↻ Replay" button; `#spirals` opens the tab and `#spiral-<id>` draws one spiral. `spiralGroups` are `{id, title, intro}`, listed in order (the pentagon page groups by starting point). Each spiral:
+
+| key | meaning |
+| --- | --- |
+| `id`, `group`, `title` | Unique id (also its link), its group, and its name. |
+| `path` | The points it passes through, as shown beside its name: `"L → V → D → Z → F"`. |
+| `text` | A paragraph on how it is made and what is golden about it. |
+| `turn` | Degrees each arc turns, clockwise: `90` for a golden spiral in quarter turns, `108` for whirling golden triangles. |
+| `growth` | Each arc's radius ÷ the last one's, as exact text: `"φ"` winding in, `"Φ"` winding out. |
+| `eye` | The point it winds about: a letter or an exact pair. |
+| `arcs[]` | `{from, to, center, radius?}`, in drawing order. A point is a letter from `points` or an exact pair, e.g. `["φ³", "0"]`; `radius` is optional exact text. Each arc turns clockwise from `from` to `to`. |
+| `rotate` | Optional angles, e.g. `[72, 144, 216, 288]`: copies turned counterclockwise about O (each copy still winds clockwise). |
+| `lines` | Optional extra segments, pairs of points (e.g. a smaller pentagram). |
+| `marks` | Optional dots `{at, on?}`; `on` lists lines, each a pair of points, that the dot lies on. |
+
+Keep every spiral clockwise. For a symmetric figure, list the right-hand spiral first and give its mirror image run the other way (in for out), so it still turns clockwise. The validator checks each spiral to 1e-12: each center is equally far from both ends of its arc; each arc turns clockwise by `turn`; each arc starts where the last ends, with the two centers and the joint in line (no corner); each radius is `growth` times the last and equals `radius` where written; the points it passes through turn by `turn` about `eye` and scale by `growth`; each mark lies on its lines. `python3 tools/check-spirals.py <page>` (needs `pip install sympy`) checks the same in exact arithmetic.
+
+A spiral drawn in the steps is ordinary draw items (`circle` with `arc`, style `golden`). Working arcs that stay on the finished figure, such as the compass arcs that find the spiral's points, take style `aid`: thin, gray and dashed, and left out of the title drawing and the hub card.
 
 ### `compare` (optional)
 

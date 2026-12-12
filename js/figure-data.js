@@ -191,3 +191,39 @@ export function mirrorFigure(data) {
   const points = (data.points || []).map((p) => ({ ...p, exact: negX(p.exact) }));
   return { construction: cons, points, unit: m.unit || data.unit };
 }
+
+/**
+ * Spirals (optional, the Spirals tab). A spiral is a chain of circle arcs, each turning clockwise by `turn`
+ * degrees about its `center` from its `from` end to its `to` end; `growth` is each radius ÷ the last ("φ" going
+ * in, "Φ" going out). A point is a letter from `points` or an exact pair ["φ³", "0"]. `rotate` adds copies turned
+ * counterclockwise about O by those degrees; `lines` are extra segments; `marks` are dots, and a mark's `on` names
+ * lines (pairs of points) it lies on. Returns the numbers the page draws and tools/validate.mjs checks.
+ */
+export function spiralFacts(data, pts, sp) {
+  const ctx = `spiral "${sp.id}"`;
+  const at = (ref, what) => {
+    if (typeof ref === 'string') {
+      const p = pts.get(ref);
+      if (!p) throw new Error(`${ctx}, ${what}: unknown point "${ref}".`);
+      return { x: p.x, y: p.y, name: ref, exact: p.exact };
+    }
+    if (!Array.isArray(ref) || ref.length !== 2) throw new Error(`${ctx}, ${what}: a point is a letter or an exact pair.`);
+    return { x: evalExact(ref[0], `${ctx}, ${what}, x`), y: evalExact(ref[1], `${ctx}, ${what}, y`), name: null, exact: ref.map(String) };
+  };
+  const deg = (p, c) => Math.atan2(p.y - c.y, p.x - c.x) * (180 / Math.PI);
+  const arcs = (sp.arcs || []).map((a, k) => {
+    const from = at(a.from, `arc ${k + 1}, from`);
+    const to = at(a.to, `arc ${k + 1}, to`);
+    const center = at(a.center, `arc ${k + 1}, center`);
+    const r = Math.hypot(from.x - center.x, from.y - center.y);
+    const rTo = Math.hypot(to.x - center.x, to.y - center.y);
+    const sweep = (((deg(from, center) - deg(to, center)) % 360) + 360) % 360; // clockwise, from → to
+    const radius = a.radius === undefined ? null : evalExact(a.radius, `${ctx}, arc ${k + 1}, radius`);
+    return { from, to, center, r, rTo, sweep, radius, radiusText: a.radius ?? null };
+  });
+  const through = arcs.length ? [arcs[0].from, ...arcs.map((a) => a.to)] : [];
+  const eye = at(sp.eye ?? 'O', 'eye');
+  const lines = (sp.lines || []).map((l, k) => [at(l[0], `line ${k + 1}`), at(l[1], `line ${k + 1}`)]);
+  const marks = (sp.marks || []).map((m, k) => ({ ...at(m.at, `mark ${k + 1}`), on: (m.on || []).map((l) => [at(l[0], `mark ${k + 1}, on`), at(l[1], `mark ${k + 1}, on`)]) }));
+  return { arcs, through, eye, lines, marks, turn: Number(sp.turn), growth: evalExact(sp.growth ?? 'φ', `${ctx}, growth`), rotate: [0, ...(sp.rotate || [])] };
+}

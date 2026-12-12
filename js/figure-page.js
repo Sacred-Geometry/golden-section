@@ -9,7 +9,7 @@ import { Figure } from './figure.js';
 import { initCalipers } from './calipers.js';
 import { drawThumb } from './thumb.js';
 import { initReplay } from './replay.js';
-import { pointMap, cutFacts, compareFacts, applyLayers, mirrorFigure, stagedConstruction, defaultWay, setHelpersHidden, segment, slug, TARGETS } from './figure-data.js';
+import { pointMap, cutFacts, compareFacts, applyLayers, mirrorFigure, stagedConstruction, defaultWay, setHelpersHidden, segment, slug, spiralFacts, TARGETS } from './figure-data.js';
 import { svgDocument, geogebraCommands, geogebraScript } from './export.js';
 import { drawChart, rowCard, tableHtml } from './compare.js';
 
@@ -66,6 +66,7 @@ async function main() {
   const layerOn = Object.fromEntries(layers.map((l) => [l.id, l.checked !== false]));
   applyLayers(c, layers, layerOn); // a layer that starts off stays out of the title drawing too
   const cuts = data.cuts || [];
+  const spirals = data.spirals || [];
   const compare = (data.compare || []).map((block) => ({ block, facts: compareFacts(block) }));
 
   // ----- text from the data -----
@@ -103,6 +104,8 @@ async function main() {
   let N = recipe.length;
   let step = null; // null: the finished figure; 0…N-1: a step; N: Completed
   let cutNow = null; // index into data.cuts while a cut is lit
+  let spiralNow = null; // index into data.spirals while a spiral is drawn
+  let spiralPlay = false; // draw the picked spiral in, arc by arc (once per pick or Replay, not on every redraw)
   let pointNow = null; // id of a point picked on the figure or in the table
   const P = (id) => pts.get(id);
 
@@ -130,8 +133,38 @@ async function main() {
     const [x, y] = fig.px(f.long.to.x, f.long.to.y);
     el('circle', { cx: x, cy: y, r: 10, class: 'cut-ring' }, g);
   }
+  // A spiral from the Spirals tab, over the finished figure: its arcs (clockwise, drawn in one after another), the
+  // points it passes through, its eye, and any extra lines and marks; `rotate` repeats it turned about O.
+  function drawSpiral() {
+    svg.classList.toggle('spiral-on', spiralNow !== null);
+    if (spiralNow === null) return;
+    const f = spiralFacts(data, pts, spirals[spiralNow]);
+    const g = el('g', { class: `spiral-layer${spiralPlay && !matchMedia('(prefers-reduced-motion: reduce)').matches ? ' play' : ''}` }, gMarks);
+    spiralPlay = false;
+    const n = f.arcs.length;
+    f.rotate.forEach((deg, copy) => {
+      const t = (deg * Math.PI) / 180;
+      const R = (p) => fig.px(p.x * Math.cos(t) - p.y * Math.sin(t), p.x * Math.sin(t) + p.y * Math.cos(t));
+      for (const [a, b] of f.lines) { const [x0, y0] = R(a); const [x1, y1] = R(b); el('path', { d: `M${x0} ${y0}L${x1} ${y1}`, class: 'spiral-line' }, g); }
+      f.arcs.forEach((a, k) => {
+        const [x0, y0] = R(a.from);
+        const [x1, y1] = R(a.to);
+        const r = a.r * fig.view.scale;
+        const path = el('path', { d: `M${x0} ${y0}A${r} ${r} 0 ${a.sweep > 180 ? 1 : 0} 1 ${x1} ${y1}`, class: 'spiral-arc', pathLength: 1 }, g);
+        path.style.setProperty('--i', String(k + copy * 0.25));
+      });
+      for (const p of f.through) { const [x, y] = R(p); el('circle', { cx: x, cy: y, r: 4, class: 'spiral-dot' }, g).style.setProperty('--i', String(n)); }
+      for (const m of f.marks) { const [x, y] = R(m); el('circle', { cx: x, cy: y, r: 3.2, class: 'spiral-mark' }, g).style.setProperty('--i', String(n)); }
+      const [ex, ey] = R(f.eye);
+      const eye = el('g', { class: 'spiral-eye' }, g);
+      eye.style.setProperty('--i', String(n));
+      el('circle', { cx: ex, cy: ey, r: 6 }, eye);
+      el('path', { d: `M${ex - 9} ${ey}H${ex + 9}M${ex} ${ey - 9}V${ey + 9}` }, eye);
+    });
+  }
   function drawMarks() {
     gMarks.replaceChildren();
+    drawSpiral();
     drawCut();
     if (pointNow && P(pointNow)) {
       const [x, y] = fig.px(P(pointNow).x, P(pointNow).y);
@@ -145,6 +178,11 @@ async function main() {
   }
   function refreshInfo() {
     if (pointNow && pointShown(pointNow)) { info.innerHTML = pointText(pointNow); return; }
+    if (spiralNow !== null) {
+      const sp = spirals[spiralNow];
+      info.innerHTML = `<strong>${esc(sp.title)}</strong>: ${esc(sp.path || '')}, each arc ${esc(String(sp.turn))}° clockwise, each radius ${esc(sp.growth)} times the last. The cross marks its eye.`;
+      return;
+    }
     if (cutNow !== null) {
       const cut = data.cuts[cutNow];
       const f = cutFacts(data, pts, cut);
@@ -352,12 +390,16 @@ async function main() {
   });
 
   // ----- tabs: the steps and the golden cuts share the panel beside the figure -----
-  const TABS = ['recipe', 'cuts'];
-  const tabEls = Object.fromEntries(TABS.map((n) => [n, $(`tab-${n}`)]));
+  const ALL_TABS = ['recipe', 'cuts', 'spirals'];
+  const TABS = ALL_TABS.filter((n) => n === 'recipe' || (n === 'cuts' ? cuts.length : spirals.length)); // the tabs this page shows
+  const tabEls = Object.fromEntries(ALL_TABS.map((n) => [n, $(`tab-${n}`)]));
   let tab = 'recipe';
+  const tabHash = (n) => (n === 'cuts' ? (cutNow === null ? '#cuts' : `#cut-${slug(data.cuts[cutNow].id)}`)
+    : n === 'spirals' ? (spiralNow === null ? '#spirals' : `#spiral-${slug(spirals[spiralNow].id)}`) : hashFor(step));
   function showTab(name, { focus = false } = {}) {
     tab = name;
-    for (const n of TABS) {
+    for (const n of ALL_TABS) {
+      if (!tabEls[n]) continue;
       const on = n === name;
       tabEls[n].setAttribute('aria-selected', String(on));
       tabEls[n].tabIndex = on ? 0 : -1;
@@ -366,7 +408,7 @@ async function main() {
     if (focus) tabEls[name].focus();
   }
   for (const n of TABS) {
-    tabEls[n].addEventListener('click', () => { if (n !== 'recipe') stopPlay(); showTab(n); setHash(n === 'cuts' ? (cutNow === null ? '#cuts' : `#cut-${slug(data.cuts[cutNow].id)}`) : hashFor(step)); });
+    tabEls[n].addEventListener('click', () => { if (n !== 'recipe') stopPlay(); showTab(n); setHash(tabHash(n)); });
     tabEls[n].addEventListener('keydown', (e) => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
       e.preventDefault(); e.stopPropagation(); // the step player also listens for the arrow keys
@@ -460,6 +502,7 @@ async function main() {
         <div><dt>Steps</dt><dd class="num">${N}</dd></div>
         ${stages ? `<div><dt>Ways to find the corners</dt><dd class="num">${stages[wayStage].ways.length}</dd></div>` : ''}
         ${cuts.length ? `<div><dt>Golden cuts</dt><dd class="num">${golden}</dd></div>` : ''}
+        ${spirals.length ? `<div><dt>Spirals</dt><dd class="num">${spirals.length}</dd></div>` : ''}
         ${groups.map((g) => `<div><dt>${esc(g.title)}</dt><dd class="num">${g.n}</dd></div>`).join('')}
         ${(data.construction.stats || []).map((st) => `<div><dt>${esc(st.label)}</dt><dd class="num">${esc(st.value)}</dd></div>`).join('')}
       </dl>
@@ -467,10 +510,12 @@ async function main() {
       ${stages ? `<p class="stage-name">${esc(stageName(wayStage))}</p>${waysHtml(false)}` : ''}
       <div class="step-nav"><button type="button" class="primary" id="start-steps">See steps to construct <span aria-hidden="true">→</span></button></div>
       ${cuts.length ? '<button type="button" class="link" id="to-cuts">Show the golden cuts</button>' : ''}
+      ${spirals.length ? '<button type="button" class="link" id="to-spirals">Show the spirals</button>' : ''}
       ${compare.length ? '<a class="link" href="#compare">See every row of the comparison</a>' : ''}`;
     $('start-steps').addEventListener('click', () => goStep(0));
     if (stages) bindWays();
     $('to-cuts')?.addEventListener('click', () => { showTab('cuts', { focus: true }); setHash('#cuts'); });
+    $('to-spirals')?.addEventListener('click', () => { showTab('spirals', { focus: true }); setHash('#spirals'); });
     renderCompare();
     refreshInfo();
   }
@@ -501,6 +546,7 @@ async function main() {
     step = i;
     pointNow = null;
     if (cutNow !== null) { cutNow = null; renderCuts(); }
+    if (spiralNow !== null) { spiralNow = null; renderSpirals(); }
     const done = i === N;
     fig.show(done ? N : i + 1, done, forward);
     refit(forward);
@@ -607,6 +653,7 @@ async function main() {
     if (e.key === 'Escape') {
       if (step !== null && tab === 'recipe') { showOverview(); return; }
       if (cutNow !== null) { selectCut(null); return; }
+      if (spiralNow !== null) { selectSpiral(null); return; }
       if (pointNow) { pointNow = null; drawMarks(); refreshInfo(); }
       return;
     }
@@ -670,6 +717,7 @@ async function main() {
     k = k === cutNow ? null : k;
     const hadFocus = cutsBox.contains(document.activeElement); // renderCuts rebuilds the focused row
     if (k !== null && step !== null) showOverview(false, { hash: false }); // cuts are shown on the finished figure
+    if (k !== null && spiralNow !== null) { spiralNow = null; renderSpirals(); }
     cutNow = k;
     pointNow = null;
     showTab('cuts');
@@ -681,10 +729,76 @@ async function main() {
     } else if (hadFocus) tabEls.cuts.focus({ preventScroll: true });
   }
   renderCuts();
-  if (!cuts.length) { // a page with no golden cuts (the spiral page) has only the steps
-    tabEls.cuts.hidden = true;
-    tabEls.recipe.closest('.tabs').classList.add('single');
+  tabEls.cuts.hidden = !cuts.length; // a page with no golden cuts (the spiral page) has no cuts tab
+  if (tabEls.spirals) tabEls.spirals.hidden = !spirals.length;
+  if (TABS.length === 1) tabEls.recipe.closest('.tabs').classList.add('single');
+
+  // ----- spirals: pick one, see it drawn over the finished figure, with its arcs worked out -----
+  const spiralsBox = $('spirals-body');
+  const ptText = (p) => (p.name || `(${p.exact.join(', ')})`);
+  function spiralDetail(k) {
+    const sp = spirals[k];
+    const f = spiralFacts(data, pts, sp);
+    const grows = f.growth > 1;
+    const eye = f.eye.name === 'O' ? 'O, the center' : `(${esc(f.eye.exact.join(', '))}) ≈ (${dec(f.eye.x)}, ${dec(f.eye.y)})`;
+    const rows = f.arcs.map((a) => `<li><span class="num">${esc(ptText(a.from))} → ${esc(ptText(a.to))}</span>, about
+      ${a.center.name ? `<strong>${esc(a.center.name)}</strong>` : `<span class="num">(${esc(a.center.exact.join(', '))})</span>`},
+      radius <span class="num">${a.radiusText ? `${esc(a.radiusText)} ≈ ` : '≈ '}${dec(a.r)}</span></li>`).join('');
+    const g = grows ? 'Φ ≈ 1.618' : 'φ ≈ 0.618';
+    return `
+      <h3 id="spiral-title">${esc(sp.title)}</h3>
+      <p class="cut-statement num">${esc(sp.path || '')}</p>
+      <p class="spiral-text">${esc(sp.text || '')}</p>
+      <dl class="cut-facts">
+        <dt>Turn</dt><dd>each arc ${esc(String(sp.turn))}° clockwise</dd>
+        <dt>${grows ? 'Grows' : 'Shrinks'}</dt><dd>each radius ${g} times the last, and each point ${g} times as far from the eye as the one before</dd>
+        <dt>Eye</dt><dd class="num">${eye}</dd>
+        ${f.rotate.length > 1 ? `<dt>Copies</dt><dd>turned ${f.rotate.slice(1).map((d) => `${d}°`).join(', ')} about O</dd>` : ''}
+      </dl>
+      <h4 class="cut-group">Arcs, in drawing order</h4>
+      <ol class="spiral-arcs">${rows}</ol>
+      <button type="button" class="hero-replay spiral-replay" id="spiral-replay">↻ Replay</button>`;
   }
+  function renderSpirals() {
+    if (!spiralsBox || !spirals.length) return;
+    const rows = (g) => spirals.map((sp, k) => (sp.group !== g.id ? '' : `
+      <li><button type="button" class="cut-row" data-spiral="${k}" aria-pressed="${k === spiralNow}">
+        <span class="cut-name">${esc(sp.title)}</span><span class="cut-eq num">${esc(sp.path || '')}</span>
+      </button></li>`)).join('');
+    spiralsBox.innerHTML = `
+      <div id="spiral-detail" class="cut-detail" aria-live="polite">${spiralNow === null
+        ? '<p class="muted">Pick a spiral. It is drawn over the finished figure, clockwise, arc by arc, with its centers and radii worked out here.</p>'
+        : spiralDetail(spiralNow)}</div>
+      ${spiralNow === null ? '' : '<button type="button" class="link" id="spiral-clear">Clear the spiral</button>'}
+      ${(data.spiralGroups || []).map((g) => `
+        <h4 class="cut-group">${esc(g.title)}</h4>
+        ${g.intro ? `<p class="cut-group-intro muted small">${esc(g.intro)}</p>` : ''}
+        <ul class="cut-list">${rows(g)}</ul>`).join('')}`;
+    spiralsBox.querySelectorAll('.cut-row').forEach((b) => b.addEventListener('click', () => selectSpiral(Number(b.dataset.spiral))));
+    $('spiral-clear')?.addEventListener('click', () => selectSpiral(null));
+    const replay = $('spiral-replay');
+    if (replay) {
+      replay.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      replay.addEventListener('click', () => { spiralPlay = true; drawMarks(); });
+    }
+  }
+  function selectSpiral(k, { hash = true } = {}) {
+    k = k === spiralNow ? null : k;
+    const hadFocus = spiralsBox.contains(document.activeElement);
+    if (k !== null && step !== null) showOverview(false, { hash: false }); // spirals are drawn over the finished figure
+    if (k !== null && cutNow !== null) { cutNow = null; renderCuts(); }
+    spiralNow = k;
+    spiralPlay = k !== null;
+    pointNow = null;
+    showTab('spirals');
+    if (hash) setHash(tabHash('spirals'));
+    drawMarks(); refreshInfo(); renderSpirals();
+    if (k !== null) {
+      showLit();
+      spiralsBox.querySelector(`.cut-row[data-spiral="${k}"]`)?.focus({ preventScroll: true });
+    } else if (hadFocus) tabEls.spirals.focus({ preventScroll: true });
+  }
+  renderSpirals();
 
   // Points table: a row lights its point on the finished figure.
   $('points-body').addEventListener('click', (e) => {
@@ -702,7 +816,7 @@ async function main() {
   });
 
   // #recipe-4 is step 4; #recipe-done is Completed; #recipe the finished figure; #cuts the cuts tab;
-  // #cut-f-on-ej lights one cut.
+  // #cut-f-on-ej lights one cut; #spirals the spirals tab; #spiral-golden-in draws one spiral.
   function fromHash(initial) {
     const m = /^#cut-([a-z0-9-]+)$/.exec(location.hash.toLowerCase());
     if (m) {
@@ -710,6 +824,12 @@ async function main() {
       if (k >= 0) { if (k !== cutNow) selectCut(k, { hash: false }); $('explorer').scrollIntoView({ block: 'start' }); return; }
     }
     if (location.hash === '#cuts') { showTab('cuts'); if (!initial) $('explorer').scrollIntoView({ block: 'start' }); return; }
+    const sm = /^#spiral-([a-z0-9-]+)$/.exec(location.hash.toLowerCase());
+    if (sm) {
+      const k = spirals.findIndex((sp) => slug(sp.id) === sm[1]);
+      if (k >= 0) { if (k !== spiralNow) selectSpiral(k, { hash: false }); $('explorer').scrollIntoView({ block: 'start' }); return; }
+    }
+    if (location.hash === '#spirals' && spirals.length) { showTab('spirals'); if (!initial) $('explorer').scrollIntoView({ block: 'start' }); return; }
     const r = /^#recipe-(\d+|done)(?:-([a-z0-9]+))?$/.exec(location.hash);
     if (r) {
       if (r[2]) setWay(r[2]);
