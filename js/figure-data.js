@@ -235,3 +235,19 @@ export function spiralFacts(data, pts, sp) {
   const marks = (sp.marks || []).map((m, k) => ({ ...at(m.at, `mark ${k + 1}`), on: (m.on || []).map((l) => [at(l[0], `mark ${k + 1}, on`), at(l[1], `mark ${k + 1}, on`)]) }));
   return { arcs, through, eye, lines, marks, turn: Number(sp.turn), growth: evalExact(sp.growth ?? 'φ', `${ctx}, growth`), rotate: [0, ...(sp.rotate || [])] };
 }
+
+/**
+ * The true logarithmic spiral about `eye` through `start`: at t (in turns of `turn` degrees) the point is `start`
+ * turned by t·turn about the eye (clockwise unless `clockwise` is false) and moved out by growth^t. At whole t it
+ * lands on the points an arc chain with the same eye, turn and growth passes through.
+ */
+export function logSpiralAt(eye, start, turn, growth, t, clockwise = true) {
+  const a = ((clockwise ? -1 : 1) * turn * t * Math.PI) / 180;
+  const k = growth ** t;
+  const dx = start.x - eye.x;
+  const dy = start.y - eye.y;
+  return { x: eye.x + k * (dx * Math.cos(a) - dy * Math.sin(a)), y: eye.y + k * (dx * Math.sin(a) + dy * Math.cos(a)) };
+}
+
+/** The angle, in degrees, at which a logarithmic spiral growing by `growth` every `turn` degrees crosses each circle about its eye. */
+export const pitchOf = (turn, growth) => (Math.atan(Math.abs(Math.log(growth)) / ((turn * Math.PI) / 180)) * 180) / Math.PI;

@@ -19,6 +19,7 @@ Mirrors the public steps in the owner's ledger. One step is one session and one 
 - [~] S7 Ongoing: add the next cut-the-knot construction as a page (Sonnet · medium). Done: pentagon and pentagram (11 Dec 2026); revised 12 Dec 2026 (clockwise letters, one step fewer, Stage 1 with three ways to place the corners).
 - [x] S12 Page: the Φ spiral and the Fibonacci spiral from the same point (Opus · high)
 - [x] Pentagon page: Stage 3 finds the golden spiral's points with the compass (V to Z) and draws it; a Spirals tab lists seven clockwise spirals by starting point, with five-at-once and nested-pentagram options; tools/check-spirals.py checks them in SymPy (owner's ask, 12 Dec 2026; the owner gives it a step number).
+- [x] Outside spiral audit (Grok, 12 Dec 2026): true logarithmic spiral overlay on the spiral and pentagon pages, pitch per spiral, five more pentagon spirals (gnomon, 36° pentagram, nested outward); validator checks `curves`.
 - [ ] S8 Hub: group the pages by figure once there are six or more (Sonnet · medium)
 
 ## Phase 4 · Share and publish

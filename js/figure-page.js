@@ -9,7 +9,7 @@ import { Figure } from './figure.js';
 import { initCalipers } from './calipers.js';
 import { drawThumb } from './thumb.js';
 import { initReplay } from './replay.js';
-import { pointMap, cutFacts, compareFacts, applyLayers, mirrorFigure, stagedConstruction, defaultWay, setHelpersHidden, segment, slug, spiralFacts, thumbOf, TARGETS } from './figure-data.js';
+import { pointMap, cutFacts, compareFacts, applyLayers, mirrorFigure, stagedConstruction, defaultWay, setHelpersHidden, segment, slug, spiralFacts, thumbOf, logSpiralAt, pitchOf, evalExact, TARGETS } from './figure-data.js';
 import { svgDocument, geogebraCommands, geogebraScript } from './export.js';
 import { drawChart, rowCard, tableHtml } from './compare.js';
 
@@ -110,6 +110,7 @@ async function main() {
   let cutNow = null; // index into data.cuts while a cut is lit
   let spiralNow = null; // index into data.spirals while a spiral is drawn
   let spiralPlay = false; // draw the picked spiral in, arc by arc (once per pick or Replay, not on every redraw)
+  let spiralLog = false; // also draw the true logarithmic spiral through the picked spiral's points
   let pointNow = null; // id of a point picked on the figure or in the table
   const P = (id) => pts.get(id);
 
@@ -139,6 +140,29 @@ async function main() {
   }
   // A spiral from the Spirals tab, over the finished figure: its arcs (clockwise, drawn in one after another), the
   // points it passes through, its eye, and any extra lines and marks; `rotate` repeats it turned about O.
+  // A smooth logarithmic spiral, sampled finely, from t0 to t1 (in turns), as one path.
+  function logPath(g, eye, start, turn, growth, t0, t1, clockwise, R = (p) => fig.px(p.x, p.y), cls = 'log-curve') {
+    const n = Math.max(2, Math.ceil((t1 - t0) * Math.max(8, turn / 3)));
+    let d = '';
+    for (let i = 0; i <= n; i++) {
+      const [x, y] = R(logSpiralAt(eye, start, turn, growth, t0 + ((t1 - t0) * i) / n, clockwise));
+      d += `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`;
+    }
+    return el('path', { d, class: cls }, g);
+  }
+  // "curves" (the spiral page): the true logarithmic spiral, shown while its layer is on. With "byStep" the step
+  // player draws it as far as the turns shown so far (turn n ends at t = n).
+  function drawCurves() {
+    for (const cv of data.curves || []) {
+      if (cv.layer && !layerOn[cv.layer]) continue;
+      const t0 = Number(cv.from ?? 0);
+      let t1 = Number(cv.to ?? 1);
+      if (cv.byStep && !fig.completed) t1 = Math.min(t1, fig.shown); // one turn per step: no further than the steps shown
+      if (t1 <= t0) continue;
+      const g = el('g', { class: 'curve-layer' }, gMarks);
+      logPath(g, pts.get(cv.eye), pts.get(cv.start), Number(cv.turn), evalExact(cv.growth), t0, t1, cons.arcsClockwise !== false);
+    }
+  }
   function drawSpiral() {
     svg.classList.toggle('spiral-on', spiralNow !== null);
     if (spiralNow === null) return;
@@ -159,6 +183,11 @@ async function main() {
       });
       for (const p of f.through) { const [x, y] = R(p); el('circle', { cx: x, cy: y, r: 4, class: 'spiral-dot' }, g).style.setProperty('--i', String(n)); }
       for (const m of f.marks) { const [x, y] = R(m); el('circle', { cx: x, cy: y, r: 3.2, class: 'spiral-mark' }, g).style.setProperty('--i', String(n)); }
+      if (spiralLog) { // the true logarithmic spiral through the same points, on in toward the eye or out from it
+        const t0 = f.growth > 1 ? -4 : 0;
+        const t1 = f.growth > 1 ? n : n + 4;
+        logPath(g, f.eye, f.through[0], f.turn, f.growth, t0, t1, true, R, 'log-curve spiral-log').style.setProperty('--i', String(n));
+      }
       const [ex, ey] = R(f.eye);
       const eye = el('g', { class: 'spiral-eye' }, g);
       eye.style.setProperty('--i', String(n));
@@ -168,6 +197,7 @@ async function main() {
   }
   function drawMarks() {
     gMarks.replaceChildren();
+    drawCurves();
     drawSpiral();
     drawCut();
     if (pointNow && P(pointNow)) {
@@ -758,7 +788,7 @@ async function main() {
     const rows = f.arcs.map((a) => `<li><span class="num">${esc(ptText(a.from))} → ${esc(ptText(a.to))}</span>, about
       ${a.center.name ? `<strong>${esc(a.center.name)}</strong>` : `<span class="num">(${esc(a.center.exact.join(', '))})</span>`},
       radius <span class="num">${a.radiusText ? `${esc(a.radiusText)} ≈ ` : '≈ '}${dec(a.r)}</span></li>`).join('');
-    const g = grows ? 'Φ ≈ 1.618' : 'φ ≈ 0.618';
+    const g = `${esc(String(sp.growth ?? 'φ'))} ≈ ${dec(f.growth, 3)}`; // the data's exact factor (φ, Φ, φ², …) and its value
     return `
       <h3 id="spiral-title">${esc(sp.title)}</h3>
       <p class="cut-statement num">${esc(sp.path || '')}</p>
@@ -767,6 +797,7 @@ async function main() {
         <dt>Turn</dt><dd>each arc ${esc(String(sp.turn))}° clockwise</dd>
         <dt>${grows ? 'Grows' : 'Shrinks'}</dt><dd>each radius ${g} times the last, and each point ${g} times as far from the eye as the one before</dd>
         <dt>Eye</dt><dd class="num">${eye}</dd>
+        <dt>Pitch</dt><dd>the true spiral through these points crosses every circle about the eye at ${dec(pitchOf(f.turn, f.growth), 2)}°</dd>
         ${f.rotate.length > 1 ? `<dt>Copies</dt><dd>turned ${f.rotate.slice(1).map((d) => `${d}°`).join(', ')} about O</dd>` : ''}
       </dl>
       <h4 class="cut-group">Arcs, in drawing order</h4>
@@ -780,6 +811,7 @@ async function main() {
         <span class="cut-name">${esc(sp.title)}</span><span class="cut-eq num">${esc(sp.path || '')}</span>
       </button></li>`)).join('');
     spiralsBox.innerHTML = `
+      <label class="switch spiral-log-switch"><input type="checkbox" id="spiral-log"${spiralLog ? ' checked' : ''}> True logarithmic spiral too (dashed)</label>
       <div id="spiral-detail" class="cut-detail" aria-live="polite">${spiralNow === null
         ? '<p class="muted">Pick a spiral. It is drawn over the finished figure, clockwise, arc by arc, with its centers and radii worked out here.</p>'
         : spiralDetail(spiralNow)}</div>
@@ -790,6 +822,7 @@ async function main() {
         <ul class="cut-list">${rows(g)}</ul>`).join('')}`;
     spiralsBox.querySelectorAll('.cut-row').forEach((b) => b.addEventListener('click', () => selectSpiral(Number(b.dataset.spiral))));
     $('spiral-clear')?.addEventListener('click', () => selectSpiral(null));
+    $('spiral-log').addEventListener('change', (e) => { spiralLog = e.target.checked; drawMarks(); });
     const replay = $('spiral-replay');
     if (replay) {
       replay.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches;
