@@ -56,7 +56,7 @@ async function main() {
       const c = buildConstruction(stagedConstruction(data.construction)); // a staged page: its first way
       applyLayers(c, data.layers); // layers that start off stay out of the card drawing
       setHelpersHidden(c, true); // a stage's working marks stay out of the finished figure
-      drawThumb(card.querySelector('svg'), c, { pad: 0.05, clockwise: !!data.construction.arcsClockwise });
+      drawThumb(card.querySelector('svg'), c, { pad: 0.05, clockwise: data.construction.arcsClockwise !== false });
       const golden = (data.cuts || []).filter((ct) => (ct.ratio || 'Φ') === 'Φ').length;
       const counts = [`${c.steps.length} steps`, golden ? `${golden} golden cuts` : '', p.source || ''].filter(Boolean);
       card.querySelector('[data-meta]').textContent = counts.join(' · ');

@@ -25,10 +25,10 @@ function boundsOf(c) {
 
 /**
  * Draw construction `c` into `svg`. Options: pad (share of the size, default 0.06), points (true draws
- * the dots), labels (true adds the letters), clockwise (arcs drawn clockwise, so their draw-in follows a figure
- * that turns that way, e.g. the spiral page's "arcsClockwise").
+ * the dots), labels (true adds the letters), clockwise (default true, the house rule: arcs and circles draw in
+ * clockwise; false draws arcs counterclockwise, for a page whose data sets "arcsClockwise": false).
  */
-export function drawThumb(svg, c, { pad = 0.06, points = true, labels = false, clockwise = false } = {}) {
+export function drawThumb(svg, c, { pad = 0.06, points = true, labels = false, clockwise = true } = {}) {
   svg.replaceChildren();
   const b = boundsOf(c);
   const w = b.x1 - b.x0;
