@@ -1,17 +1,18 @@
 # Handoff · golden-section
 
-Updated 12 Dec 2026, after the pentagon spiral work (owner's ask in the project thread; not a numbered ledger step yet).
+Updated 12 Dec 2026, after the pentagon spiral work (owner's ask in the project thread; not a numbered ledger step yet), merged with the spiral page's move of its golden spiral to start at O (S12 follow-up, PR 29).
 
 ## State
 One repo for every new golden-ratio page. `index.html` is the hub (a card per page from `data/pages.json`). Three pages:
 - `triangle/`: Odom's midline and Dettmer's figure, 13 steps, 19 golden cuts, 14 powers of Φ; export row.
-- `spiral/`: the Fibonacci spiral against the golden spiral, 8 steps, comparison tables, a "Counter-clockwise" switch.
+- `spiral/`: the Fibonacci spiral against the golden spiral, both starting at O (golden squares Φⁿ/√5 in the first square's corner, owner's choice 12 Dec), 8 steps, three comparison tables (rectangles, turns, corners), switches for the golden spiral's inner turns to its eye B = (φ/5, Φ²/5), the same-first-square spiral, and "Counter-clockwise".
 - `pentagon/`: regular pentagon, pentagram, inner pentagon (F to K), larger star (L to Q), axes; three stages (Stage 1: three ways to place the corners; Stage 2: five steps; Stage 3: find the spiral's points V to Z with the compass, then draw the golden spiral L → V → D → Z → F); 24 points; 39 listed cuts; a Spirals tab with seven clockwise spirals.
 
 ## This session (12 Dec 2026)
 - The old spiral step named T and U, which are Stage 1 working points: hidden by Stage 2 and missing in the measure way. Stage 3 now finds them again for every way: circles about D and X = (0, 1) with the side's and the diagonal's openings cross at (±φ, 0) and (±Φ, 0).
 - Spirals tab (`spiralGroups`, `spirals`, `#spiral-<id>`): from L inward (quarter turns; golden triangles), their mirror images from F outward, five of each, and on inward through smaller pentagrams. Validator checks them to 1e-12; `tools/check-spirals.py` (SymPy, run in CI) checks them exactly.
 - Five new axis cuts (group "On the spiral's axes"); `find-cuts` now finds 62 cuts among 21 points.
+- Also merged today (PR 29): the spiral page's golden spiral now starts at O with the Fibonacci spiral; eye B = (φ/5, Φ²/5).
 
 ## Known problems
 - Triangle page: `tools/find-cuts.mjs triangle` finds one cut it does not list (E on JH, Φ²).
