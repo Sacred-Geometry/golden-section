@@ -3,9 +3,9 @@
   "id": "spiral",
   "title": "The golden spiral and the Fibonacci spiral",
   "short": "Φ spiral and Fibonacci spiral",
-  "lede": "The Fibonacci spiral turns quarter circles of radius 1, 1, 2, 3, 5, 8, …; the golden spiral grows by exactly Φ every quarter turn (it is drawn, as usual, with quarter circles, an approximation of the true logarithmic spiral). Here both start from the same mark, O, in the same corner of the first square, and turn the same way. With golden squares Φⁿ/√5 the Fibonacci turns land alternately bigger and smaller than the golden ones, and the Fibonacci rectangles alternately over and under Φ, closer with every turn, while the two spirals' corners stay about a third of a unit apart.",
+  "lede": "The Fibonacci spiral turns quarter circles of radius 1, 1, 2, 3, 5, 8, …; the golden spiral grows by exactly Φ every quarter turn (it is drawn, as usual, with quarter circles, an approximation of the true logarithmic spiral). Here both start from the same mark, O, in the same corner of the first square, and turn the same way. With golden squares Φⁿ/√5, the Fibonacci turns are alternately bigger and smaller than the golden ones, and the Fibonacci rectangles are alternately over and under Φ, each closer than the last. The corner where each Fibonacci turn ends stays about a third of a unit from the corner where the matching golden turn ends.",
   "summary": "The Fibonacci spiral and the golden spiral from the same mark O: the turns 1, 1, 2, 3, 5, … are alternately bigger and smaller than the golden spiral's, closer every turn.",
-  "unit": "The first square's side is 1 unit. O = (0, 0) is where both spirals start; x points right and y up. The golden spiral drawn here starts at O too, with squares of side Φⁿ/√5 in the same corner as the Fibonacci squares; its eye is B = (φ/5, Φ²/5).",
+  "unit": "The first square's side is 1 unit. O = (0, 0) is where both spirals start; x points right and y up. The golden spiral drawn here also starts at O, with squares of side Φⁿ/√5 in the same corner as the Fibonacci squares; its eye is B = (φ/5, Φ²/5).",
   "sources": [
     {
       "label": "Fibonacci numbers and Φ",
@@ -23,8 +23,8 @@
   "checks": [
     "Rectangles. After n squares the Fibonacci rectangle is Fₙ₊₁ by Fₙ. Binet's formula gives Fₙ₊₁ − Φ·Fₙ = (−φ)ⁿ exactly, so Fₙ₊₁ ÷ Fₙ − Φ = (−φ)ⁿ ÷ Fₙ: under Φ when n is odd, over when n is even, and never equal to it. The gaps shrink: each is φ·Fₙ ÷ Fₙ₊₁ times the one before, a factor that tends to φ² ≈ 0.382 as the squares multiply (it is about 0.62, 0.31, 0.41, 0.37, 0.39 for the first five). Each row's gap is worked out from this identity, and the page's validator recomputes all 15 rows to 1e-12.",
     "Turns. The Fibonacci turn n has radius Fₙ; the golden spiral drawn here has turn n of radius Φⁿ/√5. Their difference is Fₙ − Φⁿ/√5 = −(−φ)ⁿ/√5 exactly: the Fibonacci turn is bigger for odd n and smaller for even n, and the gap shrinks by φ ≈ 0.618 each turn.",
-    "Corners. Both spirals start at O and turn the same way, so the corner after turn n is O plus each turn's step, (radius) × (±1, ±1), the signs turning a quarter each time. A golden step differs from the Fibonacci one by Φⁿ/√5 − Fₙ = (−φ)ⁿ/√5, a shrinking amount, so the gap between the two corners settles: it is √(15 − 5√5)/5 ≈ 0.391 after turn 1, 0.460, 0.342, 0.284, 0.334, 0.351, 0.333 and 0.325 after turns 2 to 8, and tends to √(5 − √5)/5 ≈ 0.3325, while the squares grow by Φ each turn. So against the size of the squares the two spirals close in, but the corners do not meet. The golden spiral the Fibonacci corners do meet in the limit is this one moved by (−Φ/5, φ²/5), with its eye at (−1/5, 3/5) instead of B; it does not pass through O. Each corner distance is worked out exactly in the table, and the validator recomputes it to 1e-12.",
-    "The same first square. A golden spiral that shares the first square itself (squares 1, Φ, Φ², …, switch it on beside the figure) does not get closer: its turns grow by Φ from the start while the Fibonacci turns go 1, 1, 2, so it runs ahead, and Fₙ ÷ Φⁿ⁻¹ settles near Φ/√5 ≈ 0.7236 instead of 1. What they share is the growth: each golden turn is exactly Φ times the last, and each Fibonacci turn over the last straddles Φ, as in the table.",
+    "Corners. Both spirals start at O and turn the same way, so the corner after turn n is O plus each turn's step, (radius) × (±1, ±1), the signs turning a quarter each time. A golden step differs from the Fibonacci one by Φⁿ/√5 − Fₙ = (−φ)ⁿ/√5, a shrinking amount, so the gap between the two corners settles: it is √(15 − 5√5)/5 ≈ 0.391 after turn 1, 0.460, 0.342, 0.284, 0.334, 0.351, 0.333 and 0.325 after turns 2 to 8, and tends to √(5 − √5)/5 ≈ 0.3325, while the squares grow by Φ each turn. So against the size of the squares the two spirals close in, but the corners do not meet. The golden spiral the Fibonacci corners do meet in the limit is this one moved by (−Φ/5, φ²/5), with its eye at (−1/5, 3/5) instead of B; it does not pass through O. The corner distances in the table are worked out exactly, and the validator recomputes them to 1e-12.",
+    "The same first square. A golden spiral that shares the first square itself (squares 1, Φ, Φ², …, switch it on beside the figure) does not get closer: its turns grow by Φ from the start while the Fibonacci turns go 1, 1, 2, so it runs ahead, and Fₙ ÷ Φⁿ⁻¹ settles near Φ/√5 ≈ 0.7236 instead of 1. What they share is the growth: each golden turn is exactly Φ times the last, and each Fibonacci radius over the one before straddles Φ, as in the table.",
     "The golden spiral is drawn the usual way, as quarter circles in its squares. That is an approximation of the true logarithmic spiral, r = r₀·e^(bθ) with b = 2 ln Φ ÷ π (θ in radians), which grows by Φ every quarter turn, r(θ + π/2) = Φ·r(θ); the two pass through the same square corners (each corner is the eye B plus a fixed step turned by 90° and stretched by Φ each time; B = (φ/5, Φ²/5) is where the golden squares from O close in, the limit of the inner turns). Switch on “True logarithmic golden spiral (dashed)” to draw it over the arcs: it meets them at every corner (the validator checks both ends of each of the 34 arcs, in both views), and between corners the quarter circles stay within about 1.1% of its distance from B (sampled, not proved). It crosses every circle about B at the same angle, its pitch: tan(pitch) = 2 ln Φ ÷ π, so the pitch is about 17.03°."
   ],
   "legend": {
@@ -45,7 +45,7 @@
     "fitShown": true,
     "thumbSteps": 8,
     "compassStyles": ["fib"],
-    "overview": "Two spirals from the same mark. Both start at O, in the same corner of the first square, and turn clockwise: the Fibonacci spiral (blue) with quarter circles of radius 1, 1, 2, 3, 5, 8, 13, 21, the golden spiral (gold) with radius Φ/√5 ≈ 0.724 and then Φ times more every quarter turn. Step through: each Fibonacci turn lands alternately bigger and smaller than the golden turn, and each Fibonacci rectangle alternately over and under Φ, closer every time.",
+    "overview": "Two spirals from the same mark. Both start at O, in the same corner of the first square, and turn clockwise: the Fibonacci spiral (blue) with quarter circles of radius 1, 1, 2, 3, 5, 8, 13, 21, the golden spiral (gold) with radius Φ/√5 ≈ 0.724 and then Φ times more every quarter turn. Step through: the Fibonacci turns land alternately bigger and smaller than the golden turns, and the Fibonacci rectangles alternately over and under Φ, each closer than the last.",
     "completed": "Twenty-one turns: the rectangle is 17711 by 10946, and 17711 ÷ 10946 is about 3.7 × 10⁻⁹ under Φ. The Fibonacci turn 21 has radius 10946 and the golden turn 21 has radius Φ²¹/√5 ≈ 10945.99998. The two spirals left O together, and their corners stay about a third of a unit apart (the last is 0.33 from its golden corner) while the squares grow to 10946. The tables below list the first 12 turns.",
     "choice": {
       "after": 12,
@@ -54,7 +54,7 @@
     },
     "steps": [
       {
-        "text": "Start at O with a square of side 1. The Fibonacci spiral turns a quarter circle of radius 1 about (0, 1), from O to A = (−1, 1). The golden spiral (gold) starts at O too: its first square, of side Φ/√5 ≈ 0.724, sits in the same corner, on the two sides through O, so both spirals square off at the same mark. Its turn 1 has radius Φ/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.39 from A. Carried inward, the golden spiral winds into its eye B = (φ/5, Φ²/5): switch on its inner turns to see them.",
+        "text": "Start at O with a square of side 1. The Fibonacci spiral turns a quarter circle of radius 1 about (0, 1), from O to A = (−1, 1). The golden spiral (gold) also starts at O: its first square, of side Φ/√5 ≈ 0.724, sits in the same corner, on the two sides through O, so both spirals square off at the same mark. Its turn 1 has radius Φ/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.39 from A. Carried inward, the golden spiral winds into its eye B = (φ/5, Φ²/5): switch on its inner turns to see them.",
         "draw": [
           {"segment": "", "from": ["0", "0"], "to": ["−1", "0"], "style": "fib-square"},
           {"segment": "", "from": ["−1", "0"], "to": ["−1", "1"], "style": "fib-square"},
@@ -437,9 +437,9 @@
     "arcsClockwise": true,
     "mirror": {
       "label": "Counter-clockwise",
-      "unit": "The first square's side is 1 unit. O = (0, 0) is where both spirals start; x points right and y up. The golden spiral drawn here starts at O too, with squares of side Φⁿ/√5 in the same corner as the Fibonacci squares; its eye is B = (−φ/5, Φ²/5).",
+      "unit": "The first square's side is 1 unit. O = (0, 0) is where both spirals start; x points right and y up. The golden spiral drawn here also starts at O, with squares of side Φⁿ/√5 in the same corner as the Fibonacci squares; its eye is B = (−φ/5, Φ²/5).",
       "steps": [
-        "Start at O with a square of side 1. The Fibonacci spiral turns a quarter circle of radius 1 about (0, 1), from O to A = (1, 1). The golden spiral (gold) starts at O too: its first square, of side Φ/√5 ≈ 0.724, sits in the same corner, on the two sides through O, so both spirals square off at the same mark. Its turn 1 has radius Φ/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.39 from A. Carried inward, the golden spiral winds into its eye B = (−φ/5, Φ²/5): switch on its inner turns to see them.",
+        "Start at O with a square of side 1. The Fibonacci spiral turns a quarter circle of radius 1 about (0, 1), from O to A = (1, 1). The golden spiral (gold) also starts at O: its first square, of side Φ/√5 ≈ 0.724, sits in the same corner, on the two sides through O, so both spirals square off at the same mark. Its turn 1 has radius Φ/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.39 from A. Carried inward, the golden spiral winds into its eye B = (−φ/5, Φ²/5): switch on its inner turns to see them.",
         "Add a second square of side 1 above the first. The turn from A to C = (0, 2) has radius 1 again, about (0, 1). The golden spiral's turn 2 has radius Φ²/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.46 from C. The rectangle so far is 2 by 1.",
         "Square 3, side 1 + 1 = 2, goes on the left. The turn from C to D = (−2, 0) has radius 2, about (0, 0). The golden spiral's turn 3 has radius Φ³/√5, so this Fibonacci turn is the bigger one, and the golden turn ends 0.34 from D. The rectangle is now 3 by 2.",
         "Square 4, side 1 + 2 = 3, goes below. The turn from D to E = (1, −3) has radius 3, about (1, 0). The golden spiral's turn 4 has radius Φ⁴/√5, so this Fibonacci turn is the smaller one, and the golden turn ends 0.28 from E. The rectangle is now 5 by 3.",
@@ -496,8 +496,8 @@
   "compare": [
     {
       "id": "ratios",
-      "title": "Each Fibonacci rectangle against Φ",
-      "intro": "After n squares the rectangle is Fₙ₊₁ by Fₙ. Its long side ÷ short side lands under Φ, then over, then under, forever, each time closer.",
+      "title": "The Fibonacci rectangles against Φ",
+      "intro": "After n squares the rectangle is Fₙ₊₁ by Fₙ. Its long side ÷ short side lands under Φ, then over, then under, and so on, each time closer.",
       "heads": {
         "n": "n",
         "label": "rectangle",
@@ -528,8 +528,8 @@
     },
     {
       "id": "turns",
-      "title": "Each Fibonacci turn against the golden spiral",
-      "intro": "Turn n of the Fibonacci spiral has radius Fₙ; turn n of the golden spiral here has radius Φⁿ/√5. The Fibonacci turn is bigger, then smaller, then bigger, and the gap shrinks by φ each turn.",
+      "title": "The Fibonacci turns against the golden spiral",
+      "intro": "Turn n of the Fibonacci spiral has radius Fₙ; turn n of the golden spiral here has radius Φⁿ/√5. The Fibonacci turns are bigger, then smaller, then bigger, and the gap shrinks by φ with each turn.",
       "heads": {
         "n": "turn",
         "label": "",
@@ -557,8 +557,8 @@
     },
     {
       "id": "corners",
-      "title": "Each Fibonacci corner against the golden corner",
-      "intro": "After turn n, the distance from the Fibonacci corner to the golden spiral's corner. Both spirals start at O, so it starts at 0; it settles near √(5 − √5)/5 ≈ 0.3325 while the squares grow, so against the squares it shrinks away.",
+      "title": "The Fibonacci corners against the golden corners",
+      "intro": "After turn n, the distance between the corner where the Fibonacci turn ends and the corner where the golden turn ends, each a squared-off point of its own spiral's rectangle. Both spirals start at O, so the distance starts at 0, then settles near √(5 − √5)/5 ≈ 0.3325 while the squares grow, so measured against the squares it shrinks away with every turn. The chart plots each distance minus that limit.",
       "heads": {
         "n": "turn",
         "label": "corner",
