@@ -10,12 +10,12 @@
       "id": "triangle",
       "path": "triangle/",
       "title": "The golden midline: a triangle in a circle",
-      "summary": "An equilateral triangle in a circle, drawn with a line through two midpoints and a few more lines. The golden cuts they make are highlighted.",
+      "summary": "An equilateral triangle in a circle, drawn with a line through two midpoints and a few more lines. The abundant golden cuts found so far are highlighted.",
       "source": "George Odom (1983); Hans J. Dettmer, via goldennumber.net",
       "status": "live",
       "added": "2026-12-07",
       "card": {
-        "line": "An equilateral triangle in a circle, and the golden cuts its midline and a few more lines make, each worked out exactly."
+        "line": "An equilateral triangle in a circle, and the abundant golden cuts found so far in its midline and a few more lines, each worked out exactly."
       }
     },
     {
