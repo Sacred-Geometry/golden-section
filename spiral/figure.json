@@ -6,11 +6,10 @@
   "lede": "The Fibonacci spiral turns quarter circles of radius 1, 1, 2, 3, 5, 8, …; the golden spiral grows by exactly Φ every quarter turn (it is drawn, as usual, with quarter circles, an approximation of the true logarithmic spiral). Here both start from the same mark, O, in the same corner of the first square, and turn the same way. With golden squares Φⁿ/√5 the Fibonacci turns land alternately bigger and smaller than the golden ones, and the Fibonacci rectangles alternately over and under Φ, closer with every turn, while the two spirals' corners stay about a third of a unit apart.",
   "summary": "The Fibonacci spiral and the golden spiral from the same mark O: the turns 1, 1, 2, 3, 5, … are alternately bigger and smaller than the golden spiral's, closer every turn.",
   "unit": "The first square's side is 1 unit. O = (0, 0) is where both spirals start; x points right and y up. The golden spiral drawn here starts at O too, with squares of side Φⁿ/√5 in the same corner as the Fibonacci squares; its eye is B = (φ/5, Φ²/5).",
-  "credit": "Page by Giacomo Aureo, part of the Sacred Geometry project.",
   "sources": [
     {
       "label": "Fibonacci numbers and Φ",
-      "text": "Wikipedia's Fibonacci article reports that Johannes Kepler observed the ratio of consecutive Fibonacci numbers approaching the golden ratio, and that the closed formula Fₙ = (Φⁿ − (−φ)ⁿ)/√5 is named after Jacques Binet, though Abraham de Moivre and Daniel Bernoulli knew it earlier. Every gap on this page follows from that formula and was checked again here.",
+      "text": "Wikipedia's Fibonacci article reports that Johannes Kepler observed the ratio of consecutive Fibonacci numbers approaching the golden ratio, and that the closed formula Fₙ = (Φⁿ − (−φ)ⁿ)/√5 is named after Jacques Binet, though Abraham de Moivre and Daniel Bernoulli knew it earlier. The gaps on this page follow from that formula and were checked again here.",
       "url": "https://en.wikipedia.org/wiki/Fibonacci_sequence",
       "link": "Fibonacci sequence, Wikipedia"
     },

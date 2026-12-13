@@ -117,7 +117,7 @@ for (const page of hub?.pages || []) {
   const data = await json(rel);
   if (!data) continue;
   const where = (s) => `${rel}: ${s}`;
-  for (const k of ['title', 'lede', 'summary', 'unit', 'credit', 'construction', 'points', 'cuts', 'groups', 'sources']) {
+  for (const k of ['title', 'lede', 'summary', 'unit', 'construction', 'points', 'cuts', 'groups', 'sources']) {
     if (data[k] === undefined) problems.push(where(`needs "${k}".`));
   }
   if (data.id !== page.id) problems.push(where(`"id" is "${data.id}" but the hub lists "${page.id}".`));

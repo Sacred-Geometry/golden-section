@@ -59,7 +59,6 @@
 .page-hero .lede { max-width: 40rem; margin: 0; }
 .page-hero .eyebrow a { color: inherit; text-decoration: none; }
 .page-hero .eyebrow a:hover { color: var(--gold-strong); }
-.page-hero .credit { margin-top: 0.9rem; }
 .hero-thumb { width: clamp(150px, 24vw, 280px); aspect-ratio: 1; display: block; overflow: visible; }
 @media (max-width: 620px) {
   .page-hero { grid-template-columns: 1fr; }
@@ -241,7 +240,6 @@ main > section.phi + section { border-top: 0; }
 .page-card .card-meta { font: 0.8rem var(--sans); color: var(--muted); }
 .page-card .card-tag { display: inline-block; font: 600 0.72rem var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold-strong); }
 .sister-cards .page-card .card-body { padding-top: 1rem; }
-.hub-steps { max-width: 62rem; margin: 0; padding-left: 1.2rem; display: grid; gap: 0.5rem; color: var(--ink-soft); }
 
 /* ---------- the spiral page: figure styles and the "compare" tables and charts ---------- */
 .shape.style-fib, .thumb-shape.style-fib { stroke: var(--part-a); stroke-width: 2.6; }

@@ -4,9 +4,8 @@
   "title": "The golden midline: a triangle in a circle",
   "short": "Triangle in a circle",
   "lede": "Draw an equilateral triangle in a circle and join the midpoints of two of its sides. Carry that line on to the circle at both ends: each midpoint cuts the line from the other midpoint to the circle in the golden ratio, one on each side of the drawing. A few more straight lines find several more golden cuts, and more again at the points where those lines cross.",
-  "summary": "Odom's midline and Dettmer's figure: an equilateral triangle in a circle, several golden cuts, one corrected claim.",
+  "summary": "Odom's midline and Dettmer's figure: an equilateral triangle in a circle with its golden cuts, and one corrected claim.",
   "unit": "The circle has center O = (0, 0) and radius 4, with x pointing right and y up, so each side of the triangle is 4√3 ≈ 6.928. A ratio of two lengths has no unit, so the same cuts hold at any size.",
-  "credit": "Page by Giacomo Aureo, part of the Sacred Geometry project.",
   "sources": [
     {
       "label": "George Odom's construction",
@@ -22,15 +21,15 @@
     },
     {
       "label": "cut-the-knot.org: Golden Ratio",
-      "text": "Alexander Bogomolny's list of golden-ratio constructions. The next pages of this site come from it.",
+      "text": "Alexander Bogomolny's list of golden-ratio constructions.",
       "url": "https://www.cut-the-knot.org/do_you_know/GoldenRatio.shtml",
       "link": "cut-the-knot.org/do_you_know/GoldenRatio.shtml"
     }
   ],
   "checks": [
-    "Every cut on this page was worked out exactly: each point has exact coordinates (square roots), and in each row's working long ÷ short simplifies to Φ (or to Φ² or Φ³ where the row says so). The page then recomputes each ratio from those coordinates in ordinary computer arithmetic, which is a check and not a proof; the gap from the exact value is at the level of computer rounding, under 10⁻¹⁴ in every row.",
+    "The cuts on this page were worked out exactly: each point has exact coordinates (square roots), and in each row's working long ÷ short simplifies to Φ (or to Φ² or Φ³ where the row says so). The page then recomputes each ratio from those coordinates in ordinary computer arithmetic, which is a check and not a proof; the gap from the exact value is at the level of computer rounding, under 10⁻¹⁴ in each row.",
     "Five of the six rows in goldennumber.net's table hold as written. The arc row needs a correction: its golden point (G there, J here) does not split the arc in the golden ratio, because the arcs are 75.52° and 44.48° (ratio 1.698). It splits the chords: AJ ÷ JD = Φ. The ratio the table gives for that row, \"EF to EG\" (AD to AJ here), is √2 ≈ 1.414, not Φ.",
-    "goldennumber.net finds W and Z (P and M here) as the feet of perpendiculars from Y (K here). The same points come from straight lines alone: GJ crosses ED at M, and the line from K through N crosses AC at P. The circle, and the arc centered on B that gives C and D, need a compass (or a round plate or bowl to trace around, once at O and once at B; to find a traced circle's center, cut it out and fold it in half, and the crease passes through the center, so two folds cross there). After the triangle and its midpoints, the rest of the figure needs only a straightedge.",
+    "goldennumber.net finds W and Z (P and M here) as the feet of perpendiculars from Y (K here). The same points come from straight lines alone: GJ crosses ED at M, and the line from K through N crosses AC at P. The circle, and the arc centered on B that gives C and D, need a compass (or a round plate or bowl to trace around). After the triangle and its midpoints, the rest of the figure needs only a straightedge.",
     "Four more golden cuts turned up in the check: E cuts FH (the mirror image of Odom's cut), N cuts the whole chord HJ, N cuts AM, and M cuts JG. They are listed under \"Also golden\". The quadrilateral EPKM is a rectangle, since ED is perpendicular to AC, but not a golden one: EM = PK = 6φ and EP = MK = 2√3 φ², so its sides are in the ratio √3 Φ ≈ 2.80. The triangle OEP has a right angle at E, with legs OE = 2 and EP = 2√3 φ², a ratio of Φ² ÷ √3 ≈ 1.51, so it is not golden either.",
     "Arcs and chords. No ratio of two arcs between the six points on the circle (A, B, C, D, H, J) is Φ, Φ² or Φ³; the pair in the table, 75.52° and 44.48°, gives 1.698. The chords are golden: CJ = AJ + JD by Ptolemy's theorem on the quadrilateral ACDJ (its corners in order round the circle, diagonals AD and CJ): AD·CJ = AC·DJ + CD·AJ, and the triangle's sides AC = CD = AD are equal. Also AJ ÷ JD = Φ, so CJ ÷ AJ = Φ and CJ ÷ JD = Φ².",
     "Crossing points. A search of every pair of drawn segments found seven points where two lines cross and that had no letter. Five of them (Q, R, S, T, U) lie on golden cuts or powers of Φ (T only on a power, Φ³), all listed under \"At the crossing points\" and \"Powers of Φ\". At the other two, where AM crosses CF and where AM crosses CJ, the search found no cut whose ratio is Φ, Φ², Φ³ or Φ⁴ (the nearest, the part of AM from A to the CJ crossing ÷ the rest of AM, is 2Φ² ≈ 5.24), so they carry no letters.",
@@ -46,7 +45,7 @@
     "originLabelAt": "w",
     "result": {"vertex": "O", "from": "A", "to": "D"},
     "overview": "The circle, the triangle and its midpoints, Odom's midline, five straight lines that find the other golden cuts, the two chords to J, and the crossing points Q to U.",
-    "completed": "One circle, one equilateral triangle and a handful of straight lines give several golden cuts, and more where the lines cross. Open Golden cuts to light each one on the figure.",
+    "completed": "One circle, one equilateral triangle and a handful of straight lines give golden cuts, and more where the lines cross. Open Golden cuts to highlight them on the figure.",
     "steps": [
       {
         "text": "Draw a circle with center O and radius 4.",
@@ -202,7 +201,7 @@
   "groups": [
     {"id": "source", "title": "From the source figure", "intro": "The six rows of goldennumber.net's table, in this page's letters."},
     {"id": "found", "title": "Also golden", "intro": "Four more golden cuts that turned up while checking the figure for this page."},
-    {"id": "crossings", "title": "At the crossing points", "intro": "Golden cuts at Q, R, S and U (T has a power of Φ, under Powers of Φ), the points where two lines already drawn cross (the last step). Each is checked exactly like the rest."},
+    {"id": "crossings", "title": "At the crossing points", "intro": "Golden cuts at Q, R, S and U (T has a power of Φ, under Powers of Φ), the points where two lines already drawn cross (the last step). Each is worked out and checked like the rest."},
     {"id": "powers", "title": "Powers of Φ", "intro": "Not golden cuts, but ratios that are exact powers of Φ."}
   ],
   "cuts": [

@@ -32,14 +32,13 @@ The hub draws each card's figure from the page's own `figure.json` and counts it
 
 ## `<page>/figure.json`
 
-Top level: `{version, id, title, short, lede, summary, unit, credit, sources, checks, legend, construction, points, lengths, groups, cuts}`, plus the optional `layers`, `curves`, `compare`, `spiralGroups`, `spirals`, `circles`, `circleGroups` and `circlePairs` (below). `groups` and `cuts` may be empty lists: a page with no golden cuts (the spiral page) hides the Golden cuts tab.
+Top level: `{version, id, title, short, lede, summary, unit, sources, checks, legend, construction, points, lengths, groups, cuts}`, plus the optional `layers`, `curves`, `compare`, `spiralGroups`, `spirals`, `circles`, `circleGroups` and `circlePairs` (below). `groups` and `cuts` may be empty lists: a page with no golden cuts (the spiral page) hides the Golden cuts tab.
 
 | key | meaning |
 | --- | --- |
 | `title`, `lede` | The page heading and the paragraph under it. |
 | `short`, `summary` | Short name and one-line summary. |
 | `unit` | One or two sentences on the coordinates: where the center is, the radius, which unit lengths use. It sits beside the heading "The figure and its coordinates", so it starts with the drawing, not with the word "Coordinates". |
-| `credit` | The page credit, e.g. `Page by Giacomo Aureo, part of the Sacred Geometry project.` |
 | `sources` | `{label, text, url, link}`: who found the construction and where, as the source reports it. |
 | `checks` | Paragraphs for "What was checked": what holds, what was corrected or dropped, what was found. |
 | `legend` | `{intro, was}`: the lettering rule shown above the points table, and the heading of its last column. |
