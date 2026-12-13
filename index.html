@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Golden Section: where the golden ratio hides in classic figures</title>
-  <meta name="description" content="Interactive constructions that display the golden ratio Φ ≈ 1.618 in classic figures, each drawn step by step with its golden cuts worked out exactly and recomputed as a check. By Giacomo Aureo.">
+  <meta name="description" content="Interactive constructions that display the golden ratio Φ ≈ 1.618 in classic drawings, each built step by step with its golden aspects highlighted, worked out and recomputed as a check.">
   <link rel="canonical" href="https://sacred-geometry.github.io/golden-section/">
   <meta name="author" content="Giacomo Aureo">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Sacred Geometry">
   <meta property="og:title" content="Golden Section: where the golden ratio hides in classic figures">
-  <meta property="og:description" content="Interactive constructions that display the golden ratio in classic figures, each worked out exactly and recomputed as a check.">
+  <meta property="og:description" content="Interactive constructions that display the golden ratio in classic drawings, with each golden aspect worked out and recomputed as a check.">
   <meta property="og:url" content="https://sacred-geometry.github.io/golden-section/">
   <meta property="og:image" content="https://sacred-geometry.github.io/golden-section/og-image.png?v=2">
   <meta property="og:image:width" content="2400">
@@ -41,8 +41,7 @@
       <div>
         <p class="eyebrow">Sacred Geometry</p>
         <h1>Golden Section</h1>
-        <p class="lede">Constructions that display the golden ratio, Φ ≈ 1.618, inside classic figures. Each page draws its figure step by step, lights the golden cuts on it, and checks each one before showing it: its exact value is written out, then recomputed from the figure.</p>
-        <p class="credit">By Giacomo Aureo.</p>
+        <p class="lede">Constructions that display the golden ratio, Φ ≈ 1.618, inside classic drawings. Each page illustrates its figure step by step, highlights golden aspects, and computes before displaying: their exact values are expressed mathematically, then recomputed from the figure.</p>
       </div>
       <div class="hero-art">
         <svg class="hub-logo" viewBox="-112 -112 224 224" role="img" aria-labelledby="logo-title">
@@ -97,9 +96,9 @@
     <section id="constructions" aria-labelledby="constructions-title">
       <div class="section-head">
         <h2 id="constructions-title">Constructions</h2>
-        <p>Pick a figure. Each page has a step-by-step construction that ends in Completed, the golden cuts with their exact lengths, and a note on what was checked against its sources.</p>
+        <p>Pick a figure to step through its construction and see what it highlights.</p>
       </div>
-      <noscript><p class="error">This list needs JavaScript. The pages are folders in the <a href="https://github.com/Sacred-Geometry/golden-section">repository</a>: <a href="triangle/">Triangle in a circle</a>, <a href="spiral/">The golden spiral and the Fibonacci spiral</a>.</p></noscript>
+      <noscript><p class="error">This list needs JavaScript. The pages are folders in the <a href="https://github.com/Sacred-Geometry/golden-section">repository</a>.</p></noscript>
       <div id="data-errors" class="error" hidden></div>
       <ul id="page-cards" class="page-cards" aria-live="polite"></ul>
     </section>
@@ -107,7 +106,7 @@
     <section id="sisters" aria-labelledby="sisters-title">
       <div class="section-head">
         <h2 id="sisters-title">Sibling pages</h2>
-        <p>The first two Sacred Geometry pages live in their own repositories and share this site's figure engine and step player.</p>
+        <p>Related pages that share this site's figure engine and step player.</p>
       </div>
       <ul id="sister-cards" class="page-cards sister-cards"></ul>
     </section>
@@ -115,21 +114,14 @@
     <section id="add" aria-labelledby="add-title">
       <div class="section-head">
         <h2 id="add-title">Add a construction</h2>
-        <p>New pages come from <a href="https://www.cut-the-knot.org/do_you_know/GoldenRatio.shtml">cut-the-knot.org's list of golden-ratio constructions</a> and from readers. Each one is a folder with a data file, so adding one needs no change to the code.</p>
+        <p>Suggestions are welcome as <a href="https://github.com/Sacred-Geometry/golden-section/issues">GitHub issues</a>. The format is in <a href="https://github.com/Sacred-Geometry/golden-section/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
       </div>
-      <ol class="hub-steps">
-        <li>Copy the folder of an existing page, for example <code>triangle/</code>, and rename it.</li>
-        <li>Rewrite its <code>figure.json</code>: the steps, the points with exact coordinates, and the golden cuts.</li>
-        <li>Add the page to <code>data/pages.json</code> so it appears here.</li>
-        <li>Run <code>node tools/validate.mjs</code>: it rebuilds the figure and checks every golden cut to twelve decimal places.</li>
-      </ol>
-      <p class="muted small">The full format is in <a href="https://github.com/Sacred-Geometry/golden-section/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>. Suggestions are welcome as <a href="https://github.com/Sacred-Geometry/golden-section/issues">GitHub issues</a>.</p>
     </section>
   </main>
 
   <footer class="site-footer">
     <p>By Giacomo Aureo. Part of <a href="https://github.com/Sacred-Geometry">Sacred Geometry</a>: <a href="https://sacred-geometry.github.io/golden-angle/">Golden Angle</a> · <a href="https://sacred-geometry.github.io/nine-square/">Nine Square</a> · <a href="https://sacred-geometry.github.io/YinYangGenerator/">Yin Yang Generator</a>. Source on <a href="https://github.com/Sacred-Geometry/golden-section">GitHub</a>.</p>
-    <p class="muted small">Notation: Φ = 1.618…, φ = 0.618…. Sources are credited on each page as they report them.</p>
+    <p class="muted small">Notation: Φ = 1.618…, φ = 0.618…. Sources are credited on each page as reported.</p>
   </footer>
 </body>
 </html>

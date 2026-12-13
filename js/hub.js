@@ -46,7 +46,7 @@ async function main() {
         <p class="card-meta" data-meta>${esc(p.source || '')}</p>
       </div>
     </li>`).join('');
-  // Each card's drawing and counts come from the page's own data.
+  // Each card's drawing comes from the page's own data. The card shows no counts (steps, cuts), so a new construction never makes them drift.
   await Promise.all(live.map(async (p) => {
     const card = list.querySelector(`[data-page="${CSS.escape(p.id)}"]`);
     try {
@@ -59,9 +59,6 @@ async function main() {
       applyLayers(c, data.layers, titleOff); // layers that start off, or say "title": false, stay out of the card drawing
       setHelpersHidden(c, true); // a stage's working marks stay out of the finished figure
       drawThumb(card.querySelector('svg'), c, { pad: 0.05, clockwise: data.construction.arcsClockwise !== false });
-      const golden = (data.cuts || []).filter((ct) => (ct.ratio || 'Φ') === 'Φ').length;
-      const counts = [`${full.steps.length} steps`, golden ? `${golden} golden cuts` : '', p.source || ''].filter(Boolean);
-      card.querySelector('[data-meta]').textContent = counts.join(' · ');
     } catch {
       const svg = card.querySelector('svg'); // the link still works without the drawing
       svg.replaceChildren(); svg.removeAttribute('role'); svg.removeAttribute('aria-label'); svg.setAttribute('aria-hidden', 'true');

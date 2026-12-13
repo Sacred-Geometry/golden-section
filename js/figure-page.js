@@ -77,7 +77,6 @@ async function main() {
   $('page-title').textContent = data.title;
   $('page-lede').textContent = data.lede;
   $('page-unit').textContent = data.unit;
-  $('page-credit').textContent = data.credit;
   // the title drawing is the finished figure, without a stage's working marks (a page with thumbSteps: its first steps)
   const heroC = buildConstruction(thumbOf(cons));
   heroC.objects.get('O').spec = { labelAt: cons.originLabelAt || 'sw' };
@@ -461,7 +460,7 @@ async function main() {
       <h2>Steps</h2>
       ${steps}
       ${cutList}
-      <p class="ps-foot">${esc(data.credit)}<br>Golden Section by Giacomo Aureo · ${esc(location.origin + location.pathname)}</p>`;
+      <p class="ps-foot">Golden Section by Giacomo Aureo · ${esc(location.origin + location.pathname)}</p>`;
   }
   window.addEventListener('beforeprint', buildPrintSheet);
   $('export-print').addEventListener('click', () => { buildPrintSheet(); window.print(); });
