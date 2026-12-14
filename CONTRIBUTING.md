@@ -162,3 +162,22 @@ Tables of numbers that approach a target, each with a small chart; the page show
 | `rows[]` | `{n, label, value, target?, gap, step?}`: `value`, `target` and `gap` are exact text; `step` (counting from 1) ties the row to a step, and its number in the table opens that step. |
 
 The validator checks every row: value − target must equal `gap` to 1e-12, so write the gap exactly (`"−φ³/2"`, `"φ⁵/√5"`). Exact text reads superscript powers of any size (`φ¹⁰`).
+
+## `data/platonic.json` (the Platonic Solids page's claims)
+
+Every number the Platonic Solids page states lives here as exact text (Φ, φ, √, ², ³, fractions), and `python3 tools/check-solids.py` reads it and checks each claim against the solids it builds from the `coordinates` (about 10 seconds, in CI). Add a claim here, not in the checker; add a new kind of claim by adding a block here and a section to the checker. `--data <file>` checks another copy; `--time` prints each check's time.
+
+| block | meaning |
+| --- | --- |
+| `steps[]` | The golden nest, nine steps: `n`, `solid`, `edge` (or `spike`), optional `ways` (the tetrahedron's three), `meets` (prose). Edges are in the unit "the dodecahedron's edge at step 5 = 1". |
+| `coordinates` | Corner generators of the cube, the dodecahedron's extra corners, the octahedron and the icosahedron: `base` (three exact numbers), `cyclic` (also the cyclic turns); all sign changes are always added. One tetrahedron is the cube's corners with x·y·z > 0, its mirror those with x·y·z < 0. |
+| `counts` | `corners` and `edges` of each solid. |
+| `spheres`, `sharedSpheres` | Radii for edge `a` (corners, edges, faces), and groups of spheres of equal radius (`times`: another sphere that many times larger). |
+| `cycle`, `shortcut`, `shortcutSpike` | The step-9 ratio (length, area, volume) and the spike length of the short way round. |
+| `dihedral` | Per solid the exact `cos` and `deg` (3 places); `threeDodecahedraGap`, `cell120`. |
+| `tetrahedronInIcosahedron`, `cubeStacks`, `starTetrahedra`, `dodecahedra` | The later claims: overshoot, squat tetrahedron, the n³ stacks, the lattice counts (`T`, `O`, `shared`, `series`), the 13 / 132 / 60 / 72 dodecahedra. |
+| `duals.pairs[]` | `first`, `second`, `firstEdge`, `secondEdge`, optional `secondScale` (the second solid built by scaling the nest's), `midsphere`, `edgeRatio`, `edges`. Checked: both edge sets, shared midpoints on the middle sphere, right-angle crossings, corners along the first solid's face normals. |
+| `fiveCubes`, `fiveTetrahedra` | The five cubes of edge Φ in the dodecahedron (`axis`, `turn` in degrees, counts) and their five tetrahedra (`edge`, `five`, `ten`, `tetrahedraPerCorner`). |
+| `goldenRectangles` | `corners`: one generator per rectangle (a zero in the coordinate it is perpendicular to), `short`, `long`, `ratio`. |
+
+The checker evaluates exact expressions to 30 digits and compares at 1e-25; lattice counts are integer enumeration; the dodecahedra part is floating point to 1e-9.
