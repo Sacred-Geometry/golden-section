@@ -49,6 +49,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;text-wrap:balance}
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/renderers/CSS2DRenderer.js" crossorigin>
 </head>
 <body>
+<section id="print-sheet" class="print-sheet" aria-hidden="true"></section>
 
 <style>
 #view{position:fixed;inset:0;isolation:isolate}
@@ -147,7 +148,9 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .net{border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 12px;background:light-dark(#fff,#1c1d28)}
 .net svg{display:block;width:100%;height:auto}
 .net .nh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px}.net .nh span{display:block}
-.net .nh button{min-height:36px;font-size:13px;padding:0 10px}
+.net .nh button{min-height:36px;font-size:13px;padding:0 10px}.net .nbtn{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.print-sheet{display:none}
+@media print{@page{margin:10mm}html,body{height:auto;overflow:visible;background:#fff!important;color:#000}body>*:not(#print-sheet){display:none!important}.print-sheet{display:block;font:11pt/1.4 var(--sans);color:#000}.print-sheet h1{font-size:20pt;margin:0 0 2mm}.print-sheet h2{font-size:13pt;margin:0 0 1mm}.print-sheet .ps-sub,.print-sheet .ps-meta{margin:0 0 3mm;color:#444;font-size:10pt}.print-sheet .ps-net{break-inside:avoid;margin:0 0 6mm}.print-sheet svg{display:block;max-width:none}.print-sheet .ps-scale{margin:2mm 0}.print-sheet .ps-foot{margin-top:5mm;font-size:9pt;color:#444;border-top:.3mm solid #bbb;padding-top:2mm}}
 ul.plain{margin:0 0 10px;padding-left:18px;font-size:15px}ul.plain li{margin:0 0 5px}
 .foot{margin-top:22px;font-size:13px;color:var(--muted)}
 </style>
@@ -1074,26 +1077,120 @@ function nets() {
   const cubeWide = cube.map((q) => q.map(([x, y]) => [-y, x]));   // turned a quarter so the long strip of four runs across
   return [['icosa', 'Icosahedron', ico, EX.icosa, 20], ['octa', 'Octahedron', oct, EX.octa, 8], ['tetra', 'Tetrahedron', tet, EX.tetra, 4], ['cube', 'Cube', cubeWide, EX.cube, 6], ['dodeca', 'Dodecahedron', dod, EX.dode, 12]];
 }
-function netSvg(P, edgeMm, color) {
-  const pts = P.flat(), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), pad = 0.15;
-  const W = (Math.max(...xs) - x0 + 2 * pad) * edgeMm, H = (Math.max(...ys) - y0 + 2 * pad) * edgeMm;
-  const X = (p) => ((p[0] - x0 + pad) * edgeMm).toFixed(2), Yy = (p) => ((Math.max(...ys) - p[1] + pad) * edgeMm).toFixed(2);
-  const cnt = new Map(); const key = (a, b) => { const k1 = a.map((v) => v.toFixed(5)).join(','), k2 = b.map((v) => v.toFixed(5)).join(','); return k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1; };
-  P.forEach((q) => q.forEach((a, i) => { const b = q[(i + 1) % q.length], k = key(a, b); cnt.set(k, (cnt.get(k) || { n: 0, a, b })); cnt.get(k).n++; }));
-  let s = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W.toFixed(1) + 'mm" height="' + H.toFixed(1) + 'mm" viewBox="0 0 ' + W.toFixed(1) + ' ' + H.toFixed(1) + '">';
-  s += P.map((q) => '<polygon points="' + q.map((p) => X(p) + ',' + Yy(p)).join(' ') + '" fill="' + color + '" fill-opacity="0.16" stroke="none"/>').join('');
-  for (const { n, a, b } of cnt.values()) s += '<line x1="' + X(a) + '" y1="' + Yy(a) + '" x2="' + X(b) + '" y2="' + Yy(b) + '" stroke="' + (n > 1 ? color : '#1d1a16') + '" stroke-width="' + (n > 1 ? 0.35 : 0.5) + '"' + (n > 1 ? ' stroke-dasharray="2 1.4"' : '') + '/>';
-  return s + '</svg>';
+// Which boundary edges meet when the net is folded: fold it in 3D (each face turned by the solid's dihedral angle about the edge it hangs from) and match edges whose ends land on the same two points.
+const DIH = { tetra: Math.acos(1 / 3), cube: Math.PI / 2, octa: Math.acos(-1 / 3), dodeca: Math.acos(-1 / Math.sqrt(5)), icosa: Math.acos(-Math.sqrt(5) / 3) };
+function rotAbout(p, o, u, t) { const v = sub(p, o), c = Math.cos(t), s = Math.sin(t); return add(o, add(add(mul(v, c), mul(cross(u, v), s)), mul(u, dot(u, v) * (1 - c)))); }
+function netPairs(P, dih) {
+  const k2 = (p) => (Math.round(p[0] * 1e4) + 0) + ',' + (Math.round(p[1] * 1e4) + 0), ek = (a, b) => { const x = k2(a), y = k2(b); return x < y ? x + '|' + y : y + '|' + x; };
+  const map = new Map(); P.forEach((f, i) => f.forEach((a, j) => { const k = ek(a, f[(j + 1) % f.length]); if (!map.has(k)) map.set(k, []); map.get(k).push([i, j]); }));
+  const T = new Array(P.length).fill(null), q = [0]; T[0] = (p) => p;
+  while (q.length) {
+    const i = q.shift();
+    P[i].forEach((a, j) => {
+      const b = P[i][(j + 1) % P[i].length], l = map.get(ek(a, b)); if (l.length < 2) return;
+      const o = l.find((x) => x[0] !== i); if (T[o[0]]) return;
+      const A = [a[0], a[1], 0], u = unit([b[0] - a[0], b[1] - a[1], 0]), Ti = T[i];
+      T[o[0]] = (p) => Ti(rotAbout(p, A, u, Math.PI - dih)); q.push(o[0]);
+    });
+  }
+  const B = []; P.forEach((f, i) => f.forEach((a, j) => { const b = f[(j + 1) % f.length]; if (map.get(ek(a, b)).length === 1) B.push({ i, j, a3: T[i]([a[0], a[1], 0]), b3: T[i]([b[0], b[1], 0]) }); }));
+  const used = new Set(), out = [];
+  B.forEach((e, x) => {
+    if (used.has(x)) return;
+    const y = B.findIndex((f, yy) => yy !== x && !used.has(yy) && ((dist(f.a3, e.a3) < 1e-6 && dist(f.b3, e.b3) < 1e-6) || (dist(f.a3, e.b3) < 1e-6 && dist(f.b3, e.a3) < 1e-6)));
+    if (y >= 0) { used.add(x); used.add(y); out.push([e, B[y]]); }
+  });
+  return out;
+}
+function convexClear(A, B) {   // true when two convex polygons share no area (touching is fine)
+  for (const Q of [A, B]) for (let i = 0; i < Q.length; i++) {
+    const a = Q[i], b = Q[(i + 1) % Q.length], nx = b[1] - a[1], ny = a[0] - b[0], L = Math.hypot(nx, ny) || 1;
+    const pr = (R) => R.map((p) => (p[0] * nx + p[1] * ny) / L), pa = pr(A), pb = pr(B);
+    if (Math.max(...pa) <= Math.min(...pb) + 1e-6 || Math.max(...pb) <= Math.min(...pa) + 1e-6) return true;
+  }
+  return false;
+}
+// One glue tab on one edge of each pair that meets (a narrow trapezoid, turned outward from the net). The first edge of a pair is used unless its tab would lie over a face or another tab, then its mate.
+function netTabs(P, dih) {
+  const D = 0.22, tabs = [], pairs = netPairs(P, dih);
+  const trap = (e, ang) => { const INS = D / Math.tan(ang * Math.PI / 180), f = P[e.i], a = f[e.j], b = f[(e.j + 1) % f.length], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, nx = uy, ny = -ux;
+    return [a, b, [b[0] - ux * INS + nx * D, b[1] - uy * INS + ny * D], [a[0] + ux * INS + nx * D, a[1] + uy * INS + ny * D]]; };
+  const clear = (t) => P.every((f) => convexClear(t, f)) && tabs.every((u) => convexClear(t, u.poly));
+  pairs.forEach(([e1, e2], n) => {   // a steeper tab where the net leaves only a narrow gap (a dodecahedron corner with three faces leaves 36°)
+    let pick = null;
+    for (const ang of [55, 40, 30, 20]) { for (const [e, m] of [[e1, e2], [e2, e1]]) { const t = trap(e, ang); if (clear(t)) { pick = { poly: t, from: e, mate: m }; break; } } if (pick) break; }
+    if (!pick) pick = { poly: trap(e1, 20), from: e1, mate: e2 };
+    tabs.push({ n: n + 1, ...pick });
+  });
+  return tabs;
+}
+function netParts(P, edgeMm, color, tabs) {   // markup in millimeters with the net's top left at 0,0, and its size
+  const pts = P.flat().concat((tabs || []).flatMap((t) => t.poly)), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), y1 = Math.max(...ys), pad = 0.15;
+  const W = (Math.max(...xs) - x0 + 2 * pad) * edgeMm, H = (y1 - Math.min(...ys) + 2 * pad) * edgeMm;
+  const f2 = (v) => v.toFixed(2), X = (p) => f2((p[0] - x0 + pad) * edgeMm), Yy = (p) => f2((y1 - p[1] + pad) * edgeMm);
+  const key = (a, b) => { const k1 = a.map((v) => v.toFixed(5)).join(','), k2 = b.map((v) => v.toFixed(5)).join(','); return k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1; };
+  const cnt = new Map(), fold = new Set((tabs || []).map((t) => { const f = P[t.from.i]; return key(f[t.from.j], f[(t.from.j + 1) % f.length]); }));
+  P.forEach((q) => q.forEach((a, i) => { const b = q[(i + 1) % q.length], k = key(a, b); if (!cnt.has(k)) cnt.set(k, { n: 0, a, b, k }); cnt.get(k).n++; }));
+  const fs = Math.max(2.2, Math.min(3.5, 0.11 * edgeMm)), P2 = (p) => X(p) + ',' + Yy(p);
+  let s = P.map((q) => '<polygon points="' + q.map(P2).join(' ') + '" fill="' + color + '" fill-opacity="0.16" stroke="none"/>').join('');
+  s += (tabs || []).map((t) => '<polygon points="' + t.poly.map(P2).join(' ') + '" fill="' + color + '" fill-opacity="0.08" stroke="none"/>').join('');
+  for (const { n, a, b, k } of cnt.values()) { const dashed = n > 1 || fold.has(k); s += '<line x1="' + X(a) + '" y1="' + Yy(a) + '" x2="' + X(b) + '" y2="' + Yy(b) + '" stroke="' + (dashed ? color : '#1d1a16') + '" stroke-width="' + (dashed ? 0.35 : 0.5) + '"' + (dashed ? ' stroke-dasharray="2 1.4"' : '') + '/>'; }
+  for (const t of tabs || []) {
+    const [, , c, d] = t.poly; s += '<polyline points="' + [t.poly[1], c, d, t.poly[0]].map(P2).join(' ') + '" fill="none" stroke="#1d1a16" stroke-width="0.5" stroke-linejoin="round"/>';
+    const lab = (x, y) => '<text x="' + x + '" y="' + f2(parseFloat(y) + fs * 0.35) + '" font-size="' + f2(fs) + '" font-family="Helvetica,Arial,sans-serif" text-anchor="middle" fill="#1d1a16">' + t.n + '</text>';
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    s += lab(...[mid(c, d)].map((m) => [X(m), Yy(m)])[0]);
+    const fm = P[t.mate.i], ma = fm[t.mate.j], mb = fm[(t.mate.j + 1) % fm.length], cen = fm.reduce((u, p) => [u[0] + p[0] / fm.length, u[1] + p[1] / fm.length], [0, 0]), em = mid(ma, mb), g = [em[0] + (cen[0] - em[0]) * 0.22, em[1] + (cen[1] - em[1]) * 0.22];
+    s += lab(X(g), Yy(g));
+  }
+  return { w: W, h: H, body: s };
+}
+function netSvg(P, edgeMm, color, tabs, title) {
+  const { w, h, body } = netParts(P, edgeMm, color, tabs);
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + w.toFixed(1) + 'mm" height="' + h.toFixed(1) + 'mm" viewBox="0 0 ' + w.toFixed(1) + ' ' + h.toFixed(1) + '">' + (title ? '<title>' + esc(title) + '</title>' : '') + body + '</svg>';
+}
+function netSettings() { const unit = S.unit || 'cm', size = S.size || { icosa: 2, dode: 3, sphere: 4 }[S.meas]; return { unit, size, mmPer: unit === 'cm' ? 10 : 25.4 }; }
+function netList() {   // the five nets at the chosen size, each with its tabs
+  const { unit, size, mmPer } = netSettings();
+  return nets().map(([k, name, P, e, f]) => ({ k, name, P, f, edge: eV(e) * size, edgeMm: eV(e) * size * mmPer, tabs: netTabs(P, DIH[k]), color: COL[k], unit }));
+}
+function netTitle(n) { return n.name + ', edge ' + fx(n.edge, 2) + ' ' + n.unit; }
+const SCALE_W = 140;
+function scaleBar(y) {   // a line of known length (5 cm or 2 in) to check a print against
+  const inch = netSettings().unit === 'in', bar = inch ? 50.8 : 50, txt = inch ? '2 in' : '5 cm', ln = (x1, y1, x2, y2) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#1d1a16" stroke-width="0.5"/>';
+  return ln(0, y + 2, bar, y + 2) + ln(0, y, 0, y + 4) + ln(bar, y, bar, y + 4) + '<text x="' + (bar + 3) + '" y="' + (y + 3.2) + '" font-size="3.2" font-family="Helvetica,Arial,sans-serif" fill="#1d1a16">Scale check: this line is ' + txt + ' long on a print at 100%</text>';
+}
+function sheetSvg(L) {   // all five nets in one true-size SVG, packed into rows at most as wide as a portrait page (190 mm) or the widest net
+  const parts = L.map((n) => ({ n, ...netParts(n.P, n.edgeMm, n.color, n.tabs) })), GAP = 8, HEAD = 7, rowMax = Math.max(190, ...parts.map((p) => p.w));
+  let x = 0, y = 0, rowH = 0, W = 0, g = '';
+  for (const p of parts) {
+    if (x > 0 && x + p.w > rowMax) { x = 0; y += rowH + GAP; rowH = 0; }
+    g += '<g transform="translate(' + x.toFixed(2) + ' ' + (y + HEAD).toFixed(2) + ')">' + p.body + '</g><text x="' + x.toFixed(2) + '" y="' + (y + HEAD - 2).toFixed(2) + '" font-size="3.6" font-family="Helvetica,Arial,sans-serif" font-weight="600" fill="#1d1a16">' + esc(netTitle(p.n) + ' · ' + p.n.f + ' faces') + '</text>';
+    x += p.w + GAP; W = Math.max(W, x - GAP); rowH = Math.max(rowH, p.h + HEAD);
+  }
+  y += rowH + GAP; const H = y + 8;
+  g += scaleBar(y);
+  W = Math.max(W, SCALE_W);
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="' + W.toFixed(1) + 'mm" height="' + H.toFixed(1) + 'mm" viewBox="0 0 ' + W.toFixed(1) + ' ' + H.toFixed(1) + '"><title>Platonic Solids: paper nest, true size</title><rect width="' + W.toFixed(1) + '" height="' + H.toFixed(1) + '" fill="#fff"/>' + g + '</svg>';
+}
+function buildNetSheet() {   // the page's print sheet: the five nets at true size, one block each
+  const L = netList(), { unit, size } = netSettings();
+  $('#print-sheet').innerHTML = '<h1>Platonic Solids: a paper nest</h1><p class="ps-sub">Golden Section · the unit is ' + fx(size, 1) + ' ' + unit + ' (' + esc(UNITS[S.meas].short) + ')</p>'
+    + '<p>Print at 100% (no “fit to page”) and check the scale line at the end. Cut on the solid lines, fold on the dashed ones. Each numbered glue tab goes under the edge with the same number inside the net: fold the tab, glue it, and press the edges together.</p>'
+    + L.map((n) => '<div class="ps-net"><h2>' + esc(n.name) + '</h2><p class="ps-meta">edge ' + fx(n.edge, 2) + ' ' + unit + ' · ' + n.f + ' faces · ' + n.tabs.length + ' glue tabs</p>' + netSvg(n.P, n.edgeMm, n.color, n.tabs) + '</div>').join('')
+    + '<svg xmlns="http://www.w3.org/2000/svg" class="ps-scale" width="' + SCALE_W + 'mm" height="8mm" viewBox="0 0 ' + SCALE_W + ' 8">' + scaleBar(1) + '</svg>'
+    + '<p class="ps-foot">Golden Section by Giacomo Aureo · ' + esc(location.origin + location.pathname) + '</p>';
 }
 function renderMake() {
-  const unitSel = S.unit || 'cm', size = S.size || { icosa: 2, dode: 3, sphere: 4 }[S.meas], mmPer = unitSel === 'cm' ? 10 : 25.4;
-  const N = nets();
+  const { unit: unitSel, size, mmPer } = netSettings(), N = netList(), widest = Math.max(...N.map((n) => netParts(n.P, n.edgeMm, n.color, n.tabs).w));
   const counts = [['Tetrahedron', 4, 6, 4, EX.tetra], ['Cube', 8, 12, 6, EX.cube], ['Octahedron', 6, 12, 8, EX.octa], ['Dodecahedron', 20, 30, 12, EX.dode], ['Icosahedron', 12, 30, 20, EX.icosa]];
   $('#pane-make').innerHTML =
-    '<h2>Fold a paper nest</h2><p>Each net is drawn at the nest\'s own size, so the folded solids fit inside one another. The cube\'s net is turned wide side up. Cut on the solid lines, fold on the dashed ones, and tape the edges that meet, or add a narrow glue tab to one edge of each pair.</p>'
+    '<h2>Fold a paper nest</h2><p>Each net is drawn at the nest\'s own size, so the folded solids fit inside one another. The cube\'s net is turned wide side up. Cut on the solid lines, fold on the dashed ones. One edge of each pair that meets carries a numbered glue tab: fold it and glue it under the edge with the same number.</p>'
     + '<div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="field"><span>' + esc(UNITS[S.meas].short) + ' (the unit)</span><input id="netSize" type="number" min="0.5" max="40" step="0.5" value="' + size + '"></label><label class="field"><span>Unit</span><select id="netUnit"><option value="cm"' + (unitSel === 'cm' ? ' selected' : '') + '>cm</option><option value="in"' + (unitSel === 'in' ? ' selected' : '') + '>in</option></select></label></div>'
-    + '<p class="fine">Paper has thickness: make each inner solid a little smaller (about 98%) so it slips inside the next one. Copy SVG copies the net at true size for a drawing or print program.</p>'
-    + N.map(([k, name, P, e, f], i) => '<div class="net"><div class="nh"><div><b>' + name + '</b><span class="fine num">edge ' + fx(eV(e) * size, 2) + ' ' + unitSel + ' · ' + f + ' faces</span></div><button data-copy="' + i + '">Copy SVG</button></div>' + netSvg(P, eV(e) * size * mmPer, COL[k]) + '</div>').join('')
+    + '<p class="fine">Paper has thickness: make each inner solid a little smaller (about 98%) so it slips inside the next one. Print sheet puts all five nets at true size on paper (print at 100%, no “fit to page”); Copy SVG and Download SVG give the nets at true size for a drawing, cutting or print program.</p>'
+    + '<div class="btnrow"><button id="netPrint">Print sheet</button><button id="netCopyAll">Copy SVG (all five)</button><button id="netDlAll">Download SVG (all five)</button></div>'
+    + '<p class="fine num" id="netFit">' + (widest > 190 ? 'The widest net is ' + fx(widest, 0) + ' mm across: too wide for a portrait page (about 190 mm of print area), so print in landscape (about 259 mm on Letter, 277 mm on A4) or make the unit smaller.' : 'The widest net is ' + fx(widest, 0) + ' mm across, which fits a portrait page.') + '</p>'
+    + N.map((n, i) => '<div class="net"><div class="nh"><div><b>' + n.name + '</b><span class="fine num">edge ' + fx(n.edge, 2) + ' ' + unitSel + ' · ' + n.f + ' faces · ' + n.tabs.length + ' glue tabs</span></div><div class="nbtn"><button data-copy="' + i + '">Copy SVG</button><button data-dl="' + i + '">Download SVG</button></div></div>' + netSvg(n.P, n.edgeMm, n.color, n.tabs) + '</div>').join('')
     + '<p class="fine">For the eight small tetrahedra of step 3, fold eight tetrahedra with the octahedron\'s edge and set one on each of its faces.</p>'
     + '<div id="printBox"></div>'
     + '<h2>Build it with struts</h2><p>Straws and pipe cleaners, dowels and rubber joints, or a 3D printer. The strut lengths below follow the size above.</p>'
@@ -1107,7 +1204,14 @@ function renderMake() {
   $('#netSize').onchange = (e) => { const v = parseFloat(e.target.value); if (v > 0) { S.size = v; renderMake(); } };
   $('#netUnit').onchange = (e) => { S.unit = e.target.value; renderMake(); };
   renderPrint();
-  $('#pane-make').querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => { const [k, , P, e] = N[+b.dataset.copy]; const txt = netSvg(P, eV(e) * size * mmPer, COL[k]); try { navigator.clipboard.writeText(txt).then(() => toast('SVG copied at true size.'), () => toast('Copy was blocked here.')); } catch (er) { toast('Copy was blocked here.'); } });
+  const copySvg = (txt, ok) => { try { navigator.clipboard.writeText(txt).then(() => toast(ok), () => toast('Copy was blocked here.')); } catch (er) { toast('Copy was blocked here.'); } };
+  const saveSvg = (txt, name) => dlBlob(new Blob([txt], { type: 'image/svg+xml' }), name).then((r) => toast(r === 'saved' ? 'SVG saved: ' + name : r === 'declined' ? 'Not saved.' : 'Could not save here. Try Copy SVG, or open the page in a browser.'));
+  const one = (i) => { const n = N[i]; return netSvg(n.P, n.edgeMm, n.color, n.tabs, netTitle(n)); }, stem = (i) => 'platonic-net-' + N[i].name.toLowerCase();
+  $('#pane-make').querySelectorAll('[data-copy]').forEach((b) => b.onclick = () => copySvg(one(+b.dataset.copy), 'SVG copied at true size.'));
+  $('#pane-make').querySelectorAll('[data-dl]').forEach((b) => b.onclick = () => saveSvg(one(+b.dataset.dl), stem(+b.dataset.dl) + '-' + fx(size, 1) + unitSel + '.svg'));
+  $('#netPrint').onclick = () => { buildNetSheet(); window.print(); };
+  $('#netCopyAll').onclick = () => copySvg(sheetSvg(N), 'SVG of all five nets copied at true size.');
+  $('#netDlAll').onclick = () => saveSvg(sheetSvg(N), 'platonic-nets-' + fx(size, 1) + unitSel + '.svg');
 }
 
 // ---------- print and capture what is on screen ----------
@@ -1210,6 +1314,7 @@ function renderPrint() {
 }
 
 // ---------- shell ----------
+window.addEventListener('beforeprint', buildNetSheet);   // Ctrl+P prints the nets sheet
 let toastT = 0;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
 function setSheet(open) { $('#sheet').classList.toggle('off', !open); $('#sheetBtn').setAttribute('aria-expanded', String(open)); invalidate(); setTimeout(() => fitTo(S.preset === 'golden' && S.i >= 0 ? S.steps[S.i].R : maxVisibleR()), 40); }
