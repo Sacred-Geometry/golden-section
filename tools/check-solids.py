@@ -498,6 +498,39 @@ check(f"mirroring each of the twelve across its other faces gives {DD['newPositi
 check(f"of those {DD['newPositions']}, {DD['overlapping']} overlap a neighbor and {DD['free']} overlap none", n_over == DD['overlapping'] and len(cand) - n_over == DD['free'])
 check(f"each of the {DD['overlapping']} overlaps a neighbor by {DD['overlap'] * 100:.2f}% of a dodecahedron (all the same to 1e-6)",
       all(abs(x - DD['overlap']) < 5e-5 for x in hits if x > 1e-6) and max(hits) - min(x for x in hits if x > 1e-6) < 1e-6)
+# ---- icosahedra round an icosahedron (the same floating-point method) ----
+ID = D['icosahedra']
+icoF = [[float(mn(x)) for x in p] for p in icosa]
+I0 = planes_of(icoF)
+edgeI = min(sum((a[k] - b[k]) ** 2 for k in range(3)) ** 0.5 for a, b in itertools.combinations(icoF, 2))
+volI = volume(I0)
+check(f"icosahedron (edge 1) volume {ID['volume']} = {float(mn(ex(ID['volume']))):.4f} recomputed from its 20 face planes (the coordinates' edge is {edgeI:.4f}, so the volume is divided by its cube) to 1e-9", len(I0) == 20 and abs(volI / edgeI ** 3 - float(mn(ex(ID['volume'])))) < 1e-9)
+dI = 180 - __import__('math').degrees(__import__('math').acos(max(sum(I0[0][0][k] * n2[k] for k in range(3)) for n2, o2 in I0[1:] if sum(I0[0][0][k] * n2[k] for k in range(3)) < 0.999)))
+check(f"icosahedron: two copies around an edge leave {ID['openTwo']}° open and three overshoot by {ID['excessThree']}° (from the dihedral angle {dI:.3f}°)",
+      abs((360 - 2 * dI) - ID['openTwo']) < 5e-4 and abs((3 * dI - 360) - ID['excessThree']) < 5e-4)
+nbrI = [mirror_planes(I0, n0, off0) for n0, off0 in I0]
+nbrIC = [mirror_pt([0, 0, 0], n0, off0) for n0, off0 in I0]
+allI = [I0] + nbrI
+over0 = max(volume(I0 + N) for N in nbrI)
+pairsI = [volume(nbrI[i] + nbrI[j]) / volI for i in range(20) for j in range(i + 1, 20)]
+pairsI = [x for x in pairsI if x > 1e-6]
+check(f"an icosahedron and the twenty mirrored across its faces: {ID['touching']} solids; none of the twenty overlaps the first (largest overlap < 1e-9)", len(allI) == ID['touching'] and over0 < 1e-9)
+check(f"the twenty overlap one another in {ID['neighborPairs']} pairs (one per edge), each by {ID['pairOverlap'] * 100:.2f}% of an icosahedron",
+      len(pairsI) == ID['neighborPairs'] and all(abs(x - ID['pairOverlap']) < 5e-5 for x in pairsI))
+centersI = [[0, 0, 0]] + nbrIC; seenI = []; candI = []
+for ni, N in enumerate(nbrI):
+    for g, (n0, off0) in enumerate(N):
+        c = mirror_pt(nbrIC[ni], n0, off0)
+        if any(sum((c[k] - q[k]) ** 2 for k in range(3)) < 1e-10 for q in centersI + seenI): continue
+        seenI.append(c); candI.append((mirror_planes(N, n0, off0), c))
+RI = max(sum(x * x for x in p) ** 0.5 for p in icoF)          # two solids further apart than 2R cannot overlap
+hitsI = [max(volume(C + X) for X, cx in zip(allI, centersI) if sum((c[k] - cx[k]) ** 2 for k in range(3)) ** 0.5 < 2 * RI) / volI for C, c in candI]
+overI = [x for x in hitsI if x > 1e-6]
+check(f"mirroring each of the twenty across its other faces gives {ID['newPositions']} new face-sharing positions: {ID['overlapping']} overlap a neighbor, {ID['free']} overlap none",
+      len(candI) == ID['newPositions'] and len(overI) == ID['overlapping'] and len(candI) - len(overI) == ID['free'])
+check("their overlaps with the nearest of the 21 are " + ', '.join(f"{v} × {n}" for v, n in ID['overlaps'].items()) + " of an icosahedron (to 1e-4)",
+      all(sum(1 for x in overI if abs(x - float(v)) < 5e-5) == n for v, n in ID['overlaps'].items()))
+print(f'icosahedra: {len(allI)} solids, {len(pairsI)} overlapping pairs ({max(pairsI):.6f}), {len(candI)} candidates, {len(overI)} overlap, {len(candI) - len(overI)} free')
 print(f'\nstar tetrahedra (f, T, O, star T, star O, shared T, shared O): {rows}')
 print(f'dodecahedra: {len(allP)} solids (worst overlap {worst:.1e}), {len(cand)} candidates, {n_over} overlap by {max(hits):.6f} of a dodecahedron, {len(cand) - n_over} free\n')
 

@@ -501,6 +501,7 @@ const NESTS = {
   'fill-cubes': { name: 'Cubes make a cube', sub: '2×2×2, 3×3×3 and on: odd or even', fill: true },
   'fill-tetra': { name: 'Star tetrahedra', sub: 'Tetrahedra and octahedra, 8 · 64 · 216 · 512 · 1000 and on', fill: true },
   'fill-dodeca': { name: 'Dodecahedra', sub: 'Twelve around one, and where it stops', fill: true },
+  'fill-icosa': { name: 'Icosahedra', sub: 'Twenty around one, and where they overlap', fill: true },
 };
 const KEPLER = [['Saturn', 9.537], ['Jupiter', 5.203], ['Mars', 1.524], ['Earth', 1.0], ['Venus', 0.723], ['Mercury', 0.387]];
 const KEPLER_SOLIDS = [['cube', S0.cube, COL.cube], ['tetra', S0.tetA, COL.tetra], ['dodeca', S0.dode, COL.dodeca], ['icosa', S0.icosa, COL.icosa], ['octa', S0.octa, COL.octa]];
@@ -668,6 +669,55 @@ function buildDodecaFill(stage) {
   }
 }
 
+// Icosahedra: twenty round one, mirrored across its faces, and where they overlap
+let IF = null, IC = null;
+const mirrorIn = (s, f, kind) => { const n = f.n, d = dot(n, f.c); return solidOf(s.V.map((p) => sub(p, mul(n, 2 * (dot(n, p) - d)))), kind); };
+function icosaFill() {
+  if (IF) return IF;
+  const I = S0.icosa, vol = polyVolume(I.F.map((f) => f.idx.map((i) => I.V[i]))), nbr = I.F.map((f) => mirrorIn(I, f, 'icosa'));
+  const e0 = I.E[0], fa = I.F.filter((f) => f.idx.includes(e0[0]) && f.idx.includes(e0[1])), dihedral = Math.PI - Math.acos(dot(fa[0].n, fa[1].n));
+  let worst0 = 0; for (const N of nbr) worst0 = Math.max(worst0, overlapVol(I, N));
+  const pairs = []; for (let i = 0; i < nbr.length; i++) for (let j = i + 1; j < nbr.length; j++) { const v = overlapVol(nbr[i], nbr[j]) / vol; if (v > 1e-6) pairs.push({ i, j, hit: v }); }
+  // the first pair: two neighbors across the two faces at one edge; the wedge left between the first and one of them
+  const pr = pairs[0], shared = I.F[pr.i].idx.filter((k) => I.F[pr.j].idx.includes(k)), ea = I.V[shared[0]], eb = I.V[shared[1]];
+  const N = nbr[pr.i], gapFace = N.F.find((g) => { const pts = g.idx.map((k) => N.V[k]); return pts.some((q) => dist(q, ea) < 1e-7) && pts.some((q) => dist(q, eb) < 1e-7) && !(dist(g.c, I.F[pr.i].c) < 1e-7); });
+  IF = { I, nbr, vol, dihedral, excess: 3 * dihedral - 2 * Math.PI, open2: 2 * Math.PI - 2 * dihedral, worst0, pairs, pr, mid: mul(add(ea, eb), 0.5), gapA: I.F[pr.j].idx.map((k) => I.V[k]), gapB: gapFace.idx.map((k) => N.V[k]) };
+  return IF;
+}
+function icosaMore() {   // every other place a face-sharing icosahedron could go: counts and overlaps (a second or so, so only when asked)
+  if (IC) return IC;
+  const G = icosaFill(), all = [G.I, ...G.nbr], cen = (s) => mul(s.V.reduce((a, p) => add(a, p), [0, 0, 0]), 1 / s.V.length), known = all.map(cen), seen = [], cand = [];
+  G.nbr.forEach((N) => N.F.forEach((g) => {
+    const C = mirrorIn(N, g, 'icosa'), c = cen(C); if (known.some((k) => dist(k, c) < 1e-6) || seen.some((k) => dist(k, c) < 1e-6)) return;
+    seen.push(c); let hit = 0; for (const X of all) hit = Math.max(hit, overlapVol(C, X));
+    cand.push(hit / G.vol);
+  }));
+  const over = cand.filter((x) => x > 1e-6), vals = [...new Set(over.map((x) => x.toFixed(4)))].sort((a, b) => a - b);
+  IC = { n: cand.length, nOver: over.length, nFree: cand.length - over.length, vals, max: Math.max(...cand) };
+  return IC;
+}
+function buildIcosaFill(stage) {
+  const G = icosaFill(), ring = stage !== 'one';
+  makeLayer({ ...solidSpec('ic', G.I, COL.icosa, 'The first icosahedron', eT(EX.icosa), { kind: 'icosa' }), faceOpacity: 0.2 });
+  if (!ring) return;
+  const R = maxR(G.I.V) * 2.6;
+  if (stage === 'ring') {
+    const segs = [], tris = [];
+    for (const N of G.nbr) { segs.push(...N.E.map(([a, b]) => [N.V[a], N.V[b]])); tris.push(...fan(N)); }
+    makeLayer({ key: 'ring', label: 'Twenty around it, one on each face', color: COL.ico2, edgeText: eT(EX.icosa), segs: dedupeSegs(segs), jointsPts: uniq(G.nbr.flatMap((N) => N.V)), tris, R, rad: 0.014 * maxR(G.I.V), faceOpacity: 0.1 });
+    return;
+  }
+  const A = G.nbr[G.pr.i], B = G.nbr[G.pr.j];
+  makeLayer({ ...solidSpec('nA', A, COL.ico2, 'A neighbor, across one face', eT(EX.icosa)), faceOpacity: 0.16 });
+  if (stage === 'gap') {
+    const q = G.gapA, r = G.gapB, gs = [], gt = [];
+    for (const f of [q, r]) { f.forEach((p, i) => gs.push([p, f[(i + 1) % f.length]])); for (let i = 1; i < f.length - 1; i++) gt.push([f[0], f[i], f[i + 1]]); }
+    makeLayer({ key: 'gap', label: 'The two faces that bound the open wedge', color: '#e0553f', edgeText: (G.open2 / DEG).toFixed(3) + '° open', segs: dedupeSegs(gs), jointsPts: [], tris: gt, R, rad: 0.03, showFaces: true, faceOpacity: 0.5, tags: [{ text: (G.open2 / DEG).toFixed(3) + '° open', pos: mul(G.mid, 1.25) }] });
+    return;
+  }
+  makeLayer({ ...solidSpec('nB', B, '#f0a030', 'The neighbor across the other face at that edge', eT(EX.icosa)), faceOpacity: 0.3, tags: [{ text: 'the two overlap by ' + fx(G.pr.hit * 100, 1) + '% of an icosahedron', pos: mul(G.mid, 1.9) }] });
+}
+
 function buildPreset(name) {
   clearLayers();
   const sv = S.sub[name];
@@ -705,6 +755,7 @@ function buildPreset(name) {
   } else if (name === 'fill-cubes') buildCubeStack(+sv);
   else if (name === 'fill-tetra') buildTetraStack(+sv);
   else if (name === 'fill-dodeca') buildDodecaFill(sv);
+  else if (name === 'fill-icosa') buildIcosaFill(sv);
   S.steps = [];
 }
 
@@ -785,7 +836,7 @@ function renderKepler() {
 }
 
 // ---------- state ----------
-const S = { preset: 'golden', meas: 'icosa', pSize: 100, pDia: 2, sub: { 'two-paths': 'both', duals: 'dodeca', 'five-tetrahedra': 'five', 'golden-rectangles': 'icosa', 'tet-icosa': 'regular', 'fill-cubes': '3', 'fill-tetra': '2', 'fill-dodeca': 'ring' }, tet: 'one', inner: false, outer: 0, style: 'struts', i: -1, steps: [], playing: false, cuts: false, dimPast: true, sphR: false, sphM: false, sphI: false, sphSel: 'auto', view: 'free' };
+const S = { preset: 'golden', meas: 'icosa', pSize: 100, pDia: 2, sub: { 'two-paths': 'both', duals: 'dodeca', 'five-tetrahedra': 'five', 'golden-rectangles': 'icosa', 'tet-icosa': 'regular', 'fill-cubes': '3', 'fill-tetra': '2', 'fill-dodeca': 'ring', 'fill-icosa': 'ring' }, tet: 'one', inner: false, outer: 0, style: 'struts', i: -1, steps: [], playing: false, cuts: false, dimPast: true, sphR: false, sphM: false, sphI: false, sphSel: 'auto', view: 'free' };
 
 // golden cuts show at step 2 by themselves, or everywhere once switched on under Look
 const cutsOn = () => S.cutsTouched ? S.cuts : (S.preset === 'golden' && S.i >= 0 && S.steps[S.i] && S.steps[S.i].key === 'oct');
@@ -886,6 +937,16 @@ function presetCard(name) {
     else if (sv === 'gaps') { val = '3 × ' + deg(G.dihedral) + '° = ' + deg(3 * G.dihedral) + '° · ' + deg(G.gap) + '° short'; body = 'Around each of the 30 edges the first dodecahedron and the two beside it take 3 × ' + deg(G.dihedral) + '° = ' + deg(3 * G.dihedral) + '°. The last ' + deg(G.gap) + '° stays open as a thin wedge. The red faces are the 60 that bound these 30 gaps; each meets its partner only along the shared edge. Cubes need 4 × 90° = 360°, which is why they fill space and dodecahedra do not.'; }
     else { val = 'overlaps by ' + fx(G.pick.hit * 100, 0) + '%'; body = 'Close a gap by sharing a face with a neighbor beside it: the new one lands ' + fx(G.pick.hit * 100, 0) + '% of its volume inside the next neighbor. Of the ' + G.cand.length + ' places where another dodecahedron could share a whole face with one of the twelve, ' + G.nOver + ' overlap one of the thirteen and ' + G.nFree + ' overlap none. The gaps stay open either way: a wedge of ' + deg(G.gap) + '° has no room for a dodecahedron\'s ' + deg(G.dihedral) + '° edge.'; }
     tail = '<p class="fine">In four dimensions three dodecahedra do meet at every edge with nothing left over: the 120-cell has 120 of them. In flat space ' + deg(G.dihedral) + '° falls ' + (120 - G.dihedral / DEG).toFixed(3) + '° short of the 120° that would take.</p>';
+  }
+  if (name === 'fill-icosa') {
+    const G = icosaFill(), deg = (r) => (r / DEG).toFixed(3), pct = (x) => fx(x * 100, 1) + '%';
+    extra = chips(name, [['one', 'One'], ['ring', 'Twenty around it'], ['overlap', 'Where two overlap'], ['gap', 'Two at an edge'], ['more', 'More places']]);
+    if (sv === 'one') { val = 'edge ' + eT(EX.icosa) + ' · dihedral angle ' + deg(G.dihedral) + '°'; body = 'One icosahedron. At each edge two triangles meet at ' + deg(G.dihedral) + '°. Copies around an edge close up when their angles add to 360°.'; }
+    else if (sv === 'ring') { val = '1 + 20 = 21 · ' + G.pairs.length + ' overlaps'; body = 'An icosahedron on each of the 20 triangles, sharing the whole face: each is the first one mirrored in that face. None of the 20 overlaps the first (largest overlap found ' + G.worst0.toExponential(0) + ', rounding). But neighbors beside each other do: at each of the 30 edges the two neighbors across the two faces overlap, ' + G.pairs.length + ' pairs in all, each by ' + pct(G.pairs[0].hit) + ' of an icosahedron.'; }
+    else if (sv === 'overlap') { val = 'overlap ' + pct(G.pr.hit) + ' of an icosahedron'; body = 'Around one edge the first icosahedron and the two neighbors across its two faces take 3 × ' + deg(G.dihedral) + '° = ' + deg(3 * G.dihedral) + '°, which is ' + deg(G.excess) + '° more than a full turn. The two neighbors share that extra wedge: ' + pct(G.pr.hit) + ' of one icosahedron. This is the other way round from the dodecahedra, where three take 3 × ' + deg(dodecaFill().dihedral) + '° and leave a gap.'; }
+    else if (sv === 'gap') { val = '2 × ' + deg(G.dihedral) + '° = ' + deg(2 * G.dihedral) + '° · ' + deg(G.open2) + '° open'; body = 'With only one neighbor, the first icosahedron and it take 2 × ' + deg(G.dihedral) + '° = ' + deg(2 * G.dihedral) + '° around the edge and leave ' + deg(G.open2) + '° open (the red faces). One more icosahedron needs ' + deg(G.dihedral) + '° of room and only ' + deg(G.open2) + '° is open, so it overlaps by the other ' + deg(G.dihedral - G.open2) + '°. No whole number of icosahedra adds to 360°, so they do not fill space.'; }
+    else { const M = icosaMore(); val = M.nOver + ' of ' + M.n + ' more places overlap'; body = 'Mirror each of the twenty across its other faces and you reach ' + M.n + ' new places where another icosahedron could share a whole face. ' + M.nOver + ' of them overlap one of the 21 already placed, by ' + M.vals.map((v) => fx(v * 100, 1) + '%').join(', ') + ' of an icosahedron (the largest, ' + fx(M.max * 100, 1) + '%); ' + M.nFree + ' overlap none.'; }
+    tail = '<p class="fine">Recomputed from the faces drawn.</p>';
   }
   return '<div class="tk">' + sw('#c9a24a') + '<span>' + (N.fill ? 'Filling space' : 'Another nest') + '</span></div><h2>' + esc(N.name) + '</h2><p class="val">' + esc(val) + '</p>' + extra + '<p>' + esc(body) + '</p>' + tail + '<div class="nav"><button id="toGolden">‹ The golden nest</button></div>';
 }
@@ -1052,6 +1113,7 @@ function renderNumbers() {
     + '<h2>Filling space</h2><p class="fine">Around an edge, copies of a solid close up when their dihedral angles add to 360°. Recomputed from the faces drawn.</p>'
     + '<div class="scroll"><table><thead><tr><th>Solid</th><th class="num">Dihedral</th><th>Around an edge</th></tr></thead><tbody>' + di.map(([n, t, k, left]) => '<tr><td>' + n + '</td><td class="num">' + t.toFixed(3) + '°</td><td>' + (left < 1e-6 ? k + ' fit exactly' : k + ' leave ' + left.toFixed(3) + '°') + '</td></tr>').join('') + '</tbody></table></div>'
     + '<p>Only the cube closes up on its own. A tetrahedron\'s and an octahedron\'s angles add to ' + (dT + dO).toFixed(3) + '°, so two of each close up around an edge: tetrahedra and octahedra together fill space.</p>'
+    + '<p>An icosahedron\'s ' + di[4][1].toFixed(3) + '° is too wide for three around an edge and too narrow for two to close it: two leave ' + di[4][3].toFixed(3) + '° open, three overshoot by ' + (3 * di[4][1] - 360).toFixed(3) + '°, so copies sharing faces overlap. The Filling space nests show it for dodecahedra and icosahedra.</p>'
     + '<h3>Cubes</h3><div class="scroll"><table><thead><tr><th class="num">n</th><th class="num">Cubes n³</th><th>The center</th></tr></thead><tbody>' + cubeRows.map((c) => '<tr><td class="num">' + c.n + '</td><td class="num">' + c.total + '</td><td>' + (c.odd ? 'a cube (a space)' : 'a point') + '</td></tr>').join('') + '</tbody></table></div>'
     + '<h3>Star tetrahedra</h3><p class="fine">Edge f in small-tetrahedron edges. A tetrahedron of edge f is worth f³ small ones, and so are the eight points of the star.</p>'
     + '<div class="scroll"><table><thead><tr><th class="num">f</th><th class="num">f³</th><th class="num">Tetra</th><th class="num">Octa</th><th>The center</th></tr></thead><tbody>' + tetRows.map((t) => '<tr><td class="num">' + t.f + '</td><td class="num">' + t.vol + '</td><td class="num">' + t.T + '</td><td class="num">' + t.O + '</td><td>' + (t.odd ? 'regular octahedron' : 'vector equilibrium') + '</td></tr>').join('') + '</tbody></table></div>'

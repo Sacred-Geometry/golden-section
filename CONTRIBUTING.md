@@ -175,9 +175,9 @@ Every number the Platonic Solids page states lives here as exact text (Φ, φ, �
 | `spheres`, `sharedSpheres` | Radii for edge `a` (corners, edges, faces), and groups of spheres of equal radius (`times`: another sphere that many times larger). |
 | `cycle`, `shortcut`, `shortcutSpike` | The step-9 ratio (length, area, volume) and the spike length of the short way round. |
 | `dihedral` | Per solid the exact `cos` and `deg` (3 places); `threeDodecahedraGap`, `cell120`. |
-| `tetrahedronInIcosahedron`, `cubeStacks`, `starTetrahedra`, `dodecahedra` | The later claims: overshoot, squat tetrahedron, the n³ stacks, the lattice counts (`T`, `O`, `shared`, `series`), the 13 / 132 / 60 / 72 dodecahedra. |
+| `tetrahedronInIcosahedron`, `cubeStacks`, `starTetrahedra`, `dodecahedra`, `icosahedra` | The later claims: overshoot, squat tetrahedron, the n³ stacks, the lattice counts (`T`, `O`, `shared`, `series`), the 13 / 132 / 60 / 72 dodecahedra, and the 21 / 30 overlapping pairs / 380 / 300 / 80 icosahedra (`pairOverlap`, `overlaps` by value and count, `openTwo`, `excessThree`). |
 | `duals.pairs[]` | `first`, `second`, `firstEdge`, `secondEdge`, optional `secondScale` (the second solid built by scaling the nest's), `midsphere`, `edgeRatio`, `edges`. Checked: both edge sets, shared midpoints on the middle sphere, right-angle crossings, corners along the first solid's face normals. |
 | `fiveCubes`, `fiveTetrahedra` | The five cubes of edge Φ in the dodecahedron (`axis`, `turn` in degrees, counts) and their five tetrahedra (`edge`, `five`, `ten`, `tetrahedraPerCorner`). |
 | `goldenRectangles` | `corners`: one generator per rectangle (a zero in the coordinate it is perpendicular to), `short`, `long`, `ratio`. |
 
-The checker evaluates exact expressions to 30 digits and compares at 1e-25; lattice counts are integer enumeration; the dodecahedra part is floating point to 1e-9.
+The checker evaluates exact expressions to 30 digits and compares at 1e-25; lattice counts are integer enumeration; the dodecahedra and icosahedra parts are floating point to 1e-9 (about 20 seconds).
