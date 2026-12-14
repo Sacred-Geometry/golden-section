@@ -2,7 +2,7 @@
  "version": 1,
  "id": "platonic",
  "title": "Platonic Solids",
- "note": "Stage 2 data for the Platonic Solids page (3D). Exact values as text; tools/check-solids.py checks each claim in SymPy. The page itself is not in the repo yet: it is settled as an artifact first, then ported (ledger step S4).",
+ "note": "Stage 2 data for the Platonic Solids page (3D). Exact values as text; tools/check-solids.py checks each claim in SymPy. The page itself is platonic/index.html, a standalone three.js page; its source also sits on the stage2 branch as drafts/platonic.html, to be ported to the shared page format later.",
  "unit": "the dodecahedron's edge at step 5 = 1",
  "steps": [
   {
