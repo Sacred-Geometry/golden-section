@@ -349,6 +349,19 @@
   "overlap": 0.8508,
   "volume": "(15+7√5)/4"
  },
+ "icosahedra": {
+  "note": "icosahedra round an icosahedron: the twenty mirrored across its faces (none overlaps the first; the two across the two faces at each edge overlap each other), then the positions found by mirroring each across its other faces (floating point to 1e-9)",
+  "touching": 21,
+  "neighborPairs": 30,
+  "pairOverlap": 0.1377,
+  "newPositions": 380,
+  "overlapping": 300,
+  "free": 80,
+  "overlaps": {"0.1399": 120, "0.3622": 60, "0.5443": 120},
+  "volume": "(15+5√5)/12",
+  "openTwo": 83.621,
+  "excessThree": 54.569
+ },
  "duals": {
   "note": "each solid with its dual on one middle sphere: the edges cross at their midpoints at right angles. The dual is scaled to the second solid's edge; \"a\" is the first solid's edge as in the nest.",
   "pairs": [
