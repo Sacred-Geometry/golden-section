@@ -349,6 +349,18 @@ for n in D['cubeStacks']['n']:
 nn_ = D['cubeStacks']['n']
 check(f'cube stack n = {nn_[0]}…{nn_[-1]}: n³ cubes in shells; the center lies inside 1 cube for odd n and on a point shared by 8 cubes for even n', ok_c)
 
+# the counts the page shows come from the data: n³, the cubes in each shell (center first) and the cubes the next shell out adds
+CS = D['cubeStacks']
+ok_sh_ = len(CS['total']) == len(CS['shells']) == len(CS['nextShell']) == len(nn_)
+for n, tot, shl, nxt in zip(nn_, CS['total'], CS['shells'], CS['nextShell']):
+    cubes_ = [(i, j, k) for i in range(n) for j in range(n) for k in range(n)]
+    cnt_ = {}
+    for c in cubes_:
+        s_ = min(min(x, n - 1 - x) for x in c)
+        cnt_[s_] = cnt_.get(s_, 0) + 1
+    ok_sh_ = ok_sh_ and tot == n ** 3 == len(cubes_) and shl == [cnt_[s_] for s_ in sorted(cnt_, reverse=True)] and nxt == (n + 2) ** 3 - n ** 3
+check('cube stacks: totals n³, cubes per shell (center first) and the next shell out, for n = ' + ', '.join(map(str, nn_)) + ': ' + ' | '.join(f'{n}: {"+".join(map(str, sh_))} (next +{x})' for n, sh_, x in zip(nn_, CS['shells'], CS['nextShell'])), ok_sh_)
+
 # ---- tetrahedra into a star tetrahedron: counts of unit tetrahedra and octahedra ----
 def honeycomb(f):
     """A tetrahedron of edge f (even) cut into unit tetrahedra and octahedra of the tetrahedral-octahedral honeycomb.
@@ -407,6 +419,15 @@ SE = ST['series']
 check('series from the page: f = ' + ', '.join(map(str, SE['odd']['f'])) + ' give ' + ', '.join(map(str, SE['odd']['cubes'])) + '; f = ' + ', '.join(map(str, SE['even']['f'])) + ' give ' + ', '.join(map(str, SE['even']['cubes']))
       + '; doubling ' + ', '.join(map(str, SE['doubling']['f'])) + ' gives ' + ', '.join(map(str, SE['doubling']['cubes'])),
       all([f ** 3 for f in SE[k]['f']] == SE[k]['cubes'] for k in ('odd', 'even', 'doubling')))
+
+# ---- Kepler's nest: the solids from the outside in, the sphere ratios and the planets ----
+KP = D['kepler']
+ratios_ = [float(mn(ex(D['spheres'][k][0], a=1) / ex(D['spheres'][k][2], a=1))) for k in KP['order']]
+check('Kepler order ' + ', '.join(KP['order']) + ' uses each of the five solids once', sorted(KP['order']) == sorted(D['counts']['corners']))
+check('Kepler sphere ratios (corner sphere : face sphere of each solid, to 3 places) ' + ', '.join(str(x) for x in KP['ratios']) + ' match the spheres in the data',
+      len(KP['ratios']) == 5 and all(abs(r - x) < 5e-4 for r, x in zip(ratios_, KP['ratios'])))
+pl = KP['planets']
+check('Kepler planets: six, Saturn inward, distances falling, Earth = 1 (published values, not derived)', len(pl) == 6 and [p_[0] for p_ in pl][3] == 'Earth' and pl[3][1] == 1.0 and all(pl[i][1] > pl[i + 1][1] for i in range(5)))
 
 # ---- dodecahedra round a dodecahedron (floating point; sympy does the exact coordinates, this part is numeric to 1e-9) ----
 def planes_of(Vs):

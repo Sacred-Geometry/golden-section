@@ -243,7 +243,10 @@
    5,
    6,
    7
-  ]
+  ],
+  "total": [1, 8, 27, 64, 125, 216, 343],
+  "shells": [[1], [8], [1, 26], [8, 56], [1, 26, 98], [8, 56, 152], [1, 26, 98, 218]],
+  "nextShell": [26, 56, 98, 152, 218, 296, 386]
  },
  "starTetrahedra": {
   "note": "tetrahedron of edge f (even) cut into unit tetrahedra T and octahedra O of the tetrahedral-octahedral honeycomb; the shared octahedron of the star holds the \"shared\" cells",
@@ -442,5 +445,11 @@
     "0"
    ]
   ]
+ },
+ "kepler": {
+  "note": "Kepler's nest (Mysterium Cosmographicum, 1596): each solid in order, from the outside in, sits between two spheres, one through its corners (outer) and one touching its faces (inner). The ratio outer : inner is that solid's corner-sphere radius over its face-sphere radius, rounded to 3 places (checked against \"spheres\"); the page sets it beside the ratio of the neighboring planets' mean distances. The planets are today's mean distances from the Sun, semi-major axes in astronomical units (Earth = 1), listed from Saturn inward: published values, not derived here.",
+  "order": ["cube", "tetrahedron", "dodecahedron", "icosahedron", "octahedron"],
+  "ratios": [1.732, 3.0, 1.258, 1.258, 1.732],
+  "planets": [["Saturn", 9.537], ["Jupiter", 5.203], ["Mars", 1.524], ["Earth", 1.0], ["Venus", 0.723], ["Mercury", 0.387]]
  }
 }

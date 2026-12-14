@@ -7,3 +7,4 @@ Status: `[ ]` to do, `[x]` done. One step is one session and one PR into `stage2
 - [x] Owner's ask (14 Dec, after S6): Filling space → Icosahedra: twenty round one, the overlaps, the open wedge, the 380 further places; claims in `data/platonic.json` and `tools/check-solids.py`.
 - [x] S7 Nets check in CI (`tools/check-nets.mjs`), and the page reads its numbers from `data/platonic.json` (dihedral cosines, counts, cube and star series, cycle, dodecahedra and icosahedra counts).
 - [ ] S9 Ongoing: outside audit calls (NVIDIA · OpenRouter free). Run 1, 14 Dec 2026 (after S7): see `ps-HANDOFF.md`. Run 2, 14 Dec 2026: see `ps-HANDOFF.md` (I15 resolved).
+- [x] S10 The page's remaining typed numbers read from `data/platonic.json` (cube shells, star counts, Kepler table, face words, fallbacks).

@@ -271,6 +271,17 @@ const PHI = (1 + Math.sqrt(5)) / 2, phi = PHI - 1, S2 = Math.SQRT2, S3 = Math.sq
 let DATA = null;
 try { const r = await fetch('../data/platonic.json'); if (!r.ok) throw new Error('HTTP ' + r.status); DATA = await r.json(); } catch (e) { DATA = null; }
 const dv = (path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), DATA);
+// Fallbacks, used only when the data file does not load. Each is a copy of the field named by its key in data/platonic.json
+// (checked there by tools/check-solids.py): the lists the fill nests need, the cycle factors, the corner and edge counts, Kepler's order and the planets.
+const FB = {
+  'cubeStacks.n': [1, 2, 3, 4, 5, 6, 7], 'starTetrahedra.f': [2, 4, 6, 8, 10, 12], cycle: { length: 'Φ³', area: 'Φ⁶', volume: 'Φ⁹', note: 'Φ³ = 2 + √5' },
+  'counts.corners.dodecahedron': 20, 'counts.edges.dodecahedron': 30, 'counts.corners.icosahedron': 12, 'counts.edges.icosahedron': 30,
+  'kepler.order': ['cube', 'tetrahedron', 'dodecahedron', 'icosahedron', 'octahedron'],
+  'kepler.planets': [['Saturn', 9.537], ['Jupiter', 5.203], ['Mars', 1.524], ['Earth', 1.0], ['Venus', 0.723], ['Mercury', 0.387]],
+};
+const dvf = (path) => dv(path) ?? FB[path];
+const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty'];
+const faceWord = (name) => { const n = dvf('counts.edges.' + name) - dvf('counts.corners.' + name) + 2; return WORDS[n] || String(n); };   // faces by Euler, F = E − V + 2
 const exactNum = (t) => { const v = (x) => { const m = x.replace(/−/g, '-').match(/^(-?)(√?)(\d+)$/); if (!m) throw new Error('exact text ' + t); return (m[1] ? -1 : 1) * (m[2] ? Math.sqrt(+m[3]) : +m[3]); }; const q = t.split('/'); return q.length === 2 ? v(q[0]) / v(q[1]) : v(q[0]); };   // "−1/√5", "−√5/3", "1/3", "0"
 const solidCounts = (k) => {   // corners, edges, faces of one solid: from the data (faces by Euler: F = E − V + 2), else counted on the drawn solid
   const n = SOLID_NAME[k], V = dv('counts.corners.' + n), E = dv('counts.edges.' + n);
@@ -351,6 +362,7 @@ function spikes(s, lat, keep) {
 const S0 = { icosa: solidOf(BASE.icosa, 'icosa'), octa: solidOf(BASE.octa, 'octa'), tetA: solidOf(BASE.tetA, 'tetra'), tetB: solidOf(BASE.tetB, 'tetra'), cube: solidOf(BASE.cube, 'cube'), dode: solidOf(BASE.dode, 'dodeca') };
 
 // sphere formulas per edge a: [corners, edges, faces]
+const SOLID_S0 = { tetra: 'tetA', cube: 'cube', octa: 'octa', dodeca: 'dode', icosa: 'icosa' };
 const SPH = {
   tetra: { name: 'tetrahedron', f: [S2 * S3 / 4, S2 / 4, S2 * S3 / 12], t: ['a√6/4', 'a√2/4', 'a√6/12'] },
   octa: { name: 'octahedron', f: [S2 / 2, 0.5, S2 * S3 / 6], t: ['a√2/2', 'a/2', 'a√6/6'] },
@@ -361,6 +373,7 @@ const SPH = {
 
 // ---------- colors: Plato's elements, fire · earth · air · water · aether ----------
 const COL = { icosa: '#2f78c4', octa: '#d99a2b', tetra: '#cf4b31', cube: '#8c6239', dodeca: '#7a58c8', ssd: '#c9a24a', gsd: '#b07a2a', ico2: '#4f97d8', dod2: '#9a7ee0', star: '#f6b08f', rect: '#d4a64a' };
+for (const v of Object.values(SPH)) if (dv('spheres.' + v.name)) v.t = dv('spheres.' + v.name);   // the formula texts come from the data when it loads
 const SPHC = ['#c99a3c', '#8f9aa6', '#3456c9'];
 
 // ---------- renderer ----------
@@ -511,12 +524,12 @@ const NESTS = {
   'golden-rectangles': { name: 'Golden rectangles', sub: 'Three at right angles inside the icosahedron' },
   kepler: { name: 'Kepler, 1596', sub: 'The solids between the planets\' spheres' },
   'fill-cubes': { name: 'Cubes make a cube', sub: '2×2×2, 3×3×3 and on: odd or even', fill: true },
-  'fill-tetra': { name: 'Star tetrahedra', sub: 'Tetrahedra and octahedra, 8 · 64 · 216 · 512 · 1000 and on', fill: true },
-  'fill-dodeca': { name: 'Dodecahedra', sub: 'Twelve around one, and where it stops', fill: true },
-  'fill-icosa': { name: 'Icosahedra', sub: 'Twenty around one, and where they overlap', fill: true },
+  'fill-tetra': { name: 'Star tetrahedra', sub: dvf('starTetrahedra.f').slice(0, 5).map((f) => f ** 3).join(' · ') + ' and on', fill: true },
+  'fill-dodeca': { name: 'Dodecahedra', sub: faceWord('dodecahedron') + ' around one, and where it stops', fill: true },
+  'fill-icosa': { name: 'Icosahedra', sub: faceWord('icosahedron') + ' around one, and where they overlap', fill: true },
 };
-const KEPLER = [['Saturn', 9.537], ['Jupiter', 5.203], ['Mars', 1.524], ['Earth', 1.0], ['Venus', 0.723], ['Mercury', 0.387]];
-const KEPLER_SOLIDS = [['cube', S0.cube, COL.cube], ['tetra', S0.tetA, COL.tetra], ['dodeca', S0.dode, COL.dodeca], ['icosa', S0.icosa, COL.icosa], ['octa', S0.octa, COL.octa]];
+const KEPLER = dvf('kepler.planets');   // [name, mean distance in AU], Saturn inward
+const KEPLER_SOLIDS = dvf('kepler.order').map((name) => { const k = Object.keys(SOLID_NAME).find((q) => SOLID_NAME[q] === name); return [k, S0[SOLID_S0[k]], COL[k]]; });   // the solids from the outside in
 function keplerRadii() { const r = [1]; for (const [k] of KEPLER_SOLIDS) r.push(r[r.length - 1] * SPH[k].f[2] / SPH[k].f[0]); return r; }
 let labelObjs = [];
 
@@ -555,7 +568,8 @@ function dedupeSegs(segs) {
 function cubeFacts(n) {
   const nr = Math.ceil(n / 2), cnt = Array(nr).fill(0), cubes = [], ringOf = (c) => Math.round(Math.max(Math.abs(c[0]), Math.abs(c[1]), Math.abs(c[2])) - (n % 2 ? 0 : 0.5));
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) { const c = [i - (n - 1) / 2, j - (n - 1) / 2, k - (n - 1) / 2], r = ringOf(c); cnt[r]++; cubes.push({ c, r }); }
-  return { n, nr, cnt, cubes, total: n * n * n, odd: n % 2 === 1, next: Math.pow(n + 2, 3) - n * n * n };
+  const at = (dv('cubeStacks.n') || []).indexOf(n), sh = dv('cubeStacks.shells'), nx = dv('cubeStacks.nextShell'), tt = dv('cubeStacks.total');   // counts from the data where it has this n; else those just counted
+  return { n, nr: at >= 0 && sh ? sh[at].length : nr, cnt: at >= 0 && sh ? sh[at] : cnt, cubes, total: at >= 0 && tt ? tt[at] : n * n * n, odd: n % 2 === 1, next: at >= 0 && nx ? nx[at] : Math.pow(n + 2, 3) - n * n * n };
 }
 function buildCubeStack(n) {
   const F = cubeFacts(n), rings = Array.from({ length: F.nr }, () => ({ tris: [] })), edges = new Map(), pts = new Map(), key = (p) => p.map((v) => Math.round(v * 2)).join(',');
@@ -586,7 +600,8 @@ function tetraFacts(f) {
     const nb = six.map(([a, b, c]) => [i + a, j + b, k + c]);
     if (nb.every((q) => inA(...q))) { O++; if (nb.every((q) => inB(...q))) Oc++; }
   }
-  const vol = f * f * f;
+  const vol = f * f * f, at = (dv('starTetrahedra.f') || []).indexOf(f), Td = dv('starTetrahedra.T'), Od = dv('starTetrahedra.O'), sd = dv('starTetrahedra.shared');   // counts from the data where it has this f; else those just enumerated
+  if (at >= 0 && Td && Od && sd) return { f, m, odd, inA, inB, lat, O: Od[at], T: Td[at], Oc: sd[at][1], Tc: sd[at][0], vol, star: vol * 1.5 };
   return { f, m, odd, inA, inB, lat, O, T: vol - 4 * O, Oc, Tc: vol / 2 - 4 * Oc, vol, star: vol * 1.5 };
 }
 function buildTetraStack(f) {
@@ -669,7 +684,7 @@ function buildDodecaFill(stage) {
   if (!ring) return;
   const segs = [], tris = [];
   for (const N of G.nbr) { segs.push(...N.E.map(([a, b]) => [N.V[a], N.V[b]])); tris.push(...fan(N)); }
-  makeLayer({ key: 'ring', label: 'Twelve around it, one on each face', color: COL.dod2, edgeText: eT(EX.dode), segs: dedupeSegs(segs), jointsPts: uniq(G.nbr.flatMap((N) => N.V)), tris, R: 3.7, rad: 0.021 * 1.401, faceOpacity: 0.12 });
+  makeLayer({ key: 'ring', label: faceWord('dodecahedron') + ' around it, one on each face', color: COL.dod2, edgeText: eT(EX.dode), segs: dedupeSegs(segs), jointsPts: uniq(G.nbr.flatMap((N) => N.V)), tris, R: 3.7, rad: 0.021 * 1.401, faceOpacity: 0.12 });
   if (stage === 'gaps') {
     const gs = [], gt = [];
     for (const q of G.gapFaces) { q.forEach((p, i) => gs.push([p, q[(i + 1) % q.length]])); for (let i = 1; i < q.length - 1; i++) gt.push([q[0], q[i], q[i + 1]]); }
@@ -716,7 +731,7 @@ function buildIcosaFill(stage) {
   if (stage === 'ring') {
     const segs = [], tris = [];
     for (const N of G.nbr) { segs.push(...N.E.map(([a, b]) => [N.V[a], N.V[b]])); tris.push(...fan(N)); }
-    makeLayer({ key: 'ring', label: 'Twenty around it, one on each face', color: COL.ico2, edgeText: eT(EX.icosa), segs: dedupeSegs(segs), jointsPts: uniq(G.nbr.flatMap((N) => N.V)), tris, R, rad: 0.014 * maxR(G.I.V), faceOpacity: 0.1 });
+    makeLayer({ key: 'ring', label: faceWord('icosahedron') + ' around it, one on each face', color: COL.ico2, edgeText: eT(EX.icosa), segs: dedupeSegs(segs), jointsPts: uniq(G.nbr.flatMap((N) => N.V)), tris, R, rad: 0.014 * maxR(G.I.V), faceOpacity: 0.1 });
     return;
   }
   const A = G.nbr[G.pr.i], B = G.nbr[G.pr.j];
@@ -929,7 +944,7 @@ function presetCard(name) {
   if (name === 'kepler') { val = 'sphere, cube, sphere, tetrahedron, …'; body = 'In Mysterium Cosmographicum (1596) Johannes Kepler proposed that the five solids, nested with a sphere between each pair, set the spacing of the six planets then known: Saturn, cube, Jupiter, tetrahedron, Mars, dodecahedron, Earth, icosahedron, Venus, octahedron, Mercury. That was his claim; his later laws replaced it. The Numbers tab compares these spheres with the planets\' mean distances.'; }
   if (name === 'fill-cubes') {
     const n = +sv, F = cubeFacts(n), cube = (v) => [v, v + '×' + v + '×' + v];
-    const cn = dv('cubeStacks.n') || [1, 2, 3, 4, 5, 6, 7];
+    const cn = dvf('cubeStacks.n');
     extra = rows(name, [['Odd: the center is a cube, a space', cn.filter((v) => v % 2).map(cube)], ['Even: the center is a point where eight cubes meet', cn.filter((v) => !(v % 2)).map(cube)]]);
     val = n + '³ = ' + F.total + (F.total === 1 ? ' cube' : ' cubes');
     body = (F.odd ? 'Built shell by shell around a cube at the center, like a Rubik\'s cube of ' + n + '×' + n + '×' + n + '. The odd counts ' + cn.filter((v) => v % 2).join(', ') + ' give ' + cn.filter((v) => v % 2).map((v) => v ** 3).join(', ') + ' cubes, and the middle is a space.' : 'Built shell by shell around a point: the eight middle cubes meet there. The even counts ' + cn.filter((v) => !(v % 2)).join(', ') + ' give ' + cn.filter((v) => !(v % 2)).map((v) => v ** 3).join(', ') + ' cubes, and the middle is a point.') + ' A 3×3×3 Rubik\'s cube has a center piece; a 2×2×2 has none.';
@@ -938,7 +953,7 @@ function presetCard(name) {
   if (name === 'fill-tetra') {
     const serTxt = (k) => (dv('starTetrahedra.series.' + k + '.cubes') || []).slice(0, 3).join(', '), serF = (k) => (dv('starTetrahedra.series.' + k + '.f') || []).slice(0, 3).join(', ');
     const f = +sv, T = tetraFacts(f), ed = (v) => [v, 'edge ' + v];
-    const tf = dv('starTetrahedra.f') || [2, 4, 6, 8, 10, 12];
+    const tf = dvf('starTetrahedra.f');
     extra = rows(name, [['Center space: a regular octahedron', tf.filter((v) => (v / 2) % 2).map(ed)], ['Center point: a vector equilibrium', tf.filter((v) => !((v / 2) % 2)).map(ed)]]);
     val = 'edge ' + f + ' · ' + T.vol + ' small tetrahedra';
     body = 'Two tetrahedra of edge ' + f + ' interlaced make a star tetrahedron. Its eight points are tetrahedra of edge ' + f / 2 + ', ' + (f === 2 ? 'one small tetrahedron each' : 'worth ' + Math.pow(f / 2, 3) + ' small ones each') + ', ' + T.vol + ' in all; the octahedron where the two cross sits between them. ' + (T.odd ? 'The center of the whole falls in the middle of a regular octahedron: a space. This is the series ' + serTxt('odd') + ' and on (edge ' + serF('odd') + ' …).' : 'The center of the whole falls on a lattice point: its twelve nearest neighbors make a cuboctahedron, Buckminster Fuller\'s vector equilibrium, eight tetrahedra and six half-octahedra meeting at the point. This is the series ' + serTxt('even') + ' and on (edge ' + serF('even') + ' …).');
@@ -946,7 +961,7 @@ function presetCard(name) {
   }
   if (name === 'fill-dodeca') {
     const G = dodecaFill(), deg = (r) => (r / DEG).toFixed(3), dc = solidCounts('dodeca'), touch = dv('dodecahedra.touching') ?? dc.F + 1, need = dv('dihedral.cell120.needed') ?? 120;
-    extra = chips(name, [['one', 'One'], ['ring', 'Twelve around it'], ['gaps', 'The gaps'], ['close', 'Close one']]);
+    extra = chips(name, [['one', 'One'], ['ring', faceWord('dodecahedron') + ' around it'], ['gaps', 'The gaps'], ['close', 'Close one']]);
     if (sv === 'one') { val = 'edge ' + eT(EX.dode) + ' · dihedral angle ' + deg(G.dihedral) + '°'; body = 'One dodecahedron. At each edge two pentagons meet at ' + deg(G.dihedral) + '°. To fill the space around an edge, whole copies have to add up to 360°.'; }
     else if (sv === 'ring') { val = '1 + ' + dc.F + ' = ' + touch + ', no overlap'; body = 'A dodecahedron on each of the ' + dc.F + ' pentagons, sharing the whole face: each is the first one mirrored in that face. The ' + touch + ' overlap nowhere (the largest overlap found between any two is ' + G.worst.toExponential(0) + ', which is rounding). Each touches the first across a whole face; neighbors touch one another only along edges and at corners.'; }
     else if (sv === 'gaps') { val = '3 × ' + deg(G.dihedral) + '° = ' + deg(3 * G.dihedral) + '° · ' + deg(G.gap) + '° short'; body = 'Around each of the ' + dc.E + ' edges the first dodecahedron and the two beside it take 3 × ' + deg(G.dihedral) + '° = ' + deg(3 * G.dihedral) + '°. The last ' + deg(G.gap) + '° stays open as a thin wedge. The red faces are the ' + 2 * dc.E + ' that bound these ' + dc.E + ' gaps; each meets its partner only along the shared edge. Cubes need 4 × 90° = 360°, which is why they fill space and dodecahedra do not.'; }
@@ -955,7 +970,7 @@ function presetCard(name) {
   }
   if (name === 'fill-icosa') {
     const G = icosaFill(), ic = solidCounts('icosa'), touchI = dv('icosahedra.touching') ?? ic.F + 1, deg = (r) => (r / DEG).toFixed(3), pct = (x) => fx(x * 100, 1) + '%';
-    extra = chips(name, [['one', 'One'], ['ring', 'Twenty around it'], ['overlap', 'Where two overlap'], ['gap', 'Two at an edge'], ['more', 'More places']]);
+    extra = chips(name, [['one', 'One'], ['ring', faceWord('icosahedron') + ' around it'], ['overlap', 'Where two overlap'], ['gap', 'Two at an edge'], ['more', 'More places']]);
     if (sv === 'one') { val = 'edge ' + eT(EX.icosa) + ' · dihedral angle ' + deg(G.dihedral) + '°'; body = 'One icosahedron. At each edge two triangles meet at ' + deg(G.dihedral) + '°. Copies around an edge close up when their angles add to 360°.'; }
     else if (sv === 'ring') { val = '1 + ' + ic.F + ' = ' + touchI + ' · ' + G.pairs.length + ' overlaps'; body = 'An icosahedron on each of the ' + ic.F + ' triangles, sharing the whole face: each is the first one mirrored in that face. None of the ' + ic.F + ' overlaps the first (largest overlap found ' + G.worst0.toExponential(0) + ', rounding). But neighbors beside each other do: at each of the ' + ic.E + ' edges the two neighbors across the two faces overlap, ' + G.pairs.length + ' pairs in all, each by ' + pct(G.pairs[0].hit) + ' of an icosahedron.'; }
     else if (sv === 'overlap') { val = 'overlap ' + pct(G.pr.hit) + ' of an icosahedron'; body = 'Around one edge the first icosahedron and the two neighbors across its two faces take 3 × ' + deg(G.dihedral) + '° = ' + deg(3 * G.dihedral) + '°, which is ' + deg(G.excess) + '° more than a full turn. The two neighbors share that extra wedge: ' + pct(G.pr.hit) + ' of one icosahedron. This is the other way round from the dodecahedra, where three take 3 × ' + deg(dodecaFill().dihedral) + '° and leave a gap.'; }
@@ -1112,7 +1127,7 @@ function renderNumbers() {
   const sph = [['Icosahedron ' + eT(EX.icosa), S0.icosa], ['Octahedron ' + eT(EX.octa), S0.octa], ['Tetrahedron ' + eT(EX.tetra), S0.tetA], ['Cube ' + eT(EX.cube), S0.cube], ['Dodecahedron ' + eT(EX.dode), S0.dode], ['Icosahedron ' + eT(P3(2)), tips.ico], ['Dodecahedron ' + eT(P3(3)), tips.d2]];
   const kr = keplerRadii(), rd = (e) => eT(e) + ' ≈ ' + fx(eV(e), 3);
   const di = [['Tetrahedron', 'tetra'], ['Cube', 'cube'], ['Octahedron', 'octa'], ['Dodecahedron', 'dodeca'], ['Icosahedron', 'icosa']].map(([n, key]) => { const t = DIH[key] / DEG, k = Math.floor(360 / t + 1e-9), left = 360 - k * t; return [n, t, k, left]; });
-  const dT = di[0][1], dO = di[2][1], cyc = dv('cycle') || { length: 'Φ³', area: 'Φ⁶', volume: 'Φ⁹', note: 'Φ³ = 2 + √5' };
+  const dT = di[0][1], dO = di[2][1], cyc = dvf('cycle');
   const cubeRows = (dv('cubeStacks.n') || []).map((n) => cubeFacts(n)), tetRows = (dv('starTetrahedra.f') || []).map((f) => tetraFacts(f)), ser = dv('starTetrahedra.series'), sj = (a) => a.join(', ');
   $('#pane-numbers').innerHTML =
     '<h2>The nine steps</h2><p class="fine">Lengths in units of ' + esc(UNITS[S.meas].what) + ' (change it under Explore). For a stellation, the length of a spike\'s side.</p>'
@@ -1134,7 +1149,7 @@ function renderNumbers() {
     + '<div class="scroll"><table><thead><tr><th class="num">f</th><th class="num">f³</th><th class="num">Tetra</th><th class="num">Octa</th><th>The center</th></tr></thead><tbody>' + tetRows.map((t) => '<tr><td class="num">' + t.f + '</td><td class="num">' + t.vol + '</td><td class="num">' + t.T + '</td><td class="num">' + t.O + '</td><td>' + (t.odd ? 'regular octahedron' : 'vector equilibrium') + '</td></tr>').join('') + '</tbody></table></div>'
     + (ser ? '<p>Center space (a regular octahedron): ' + sj(ser.odd.cubes) + ' … for edge ' + sj(ser.odd.f) + '. Center point (a vector equilibrium): ' + sj(ser.even.cubes) + ' … for edge ' + sj(ser.even.f) + '. Doubling the edge, ' + sj(ser.doubling.f) + ', gives ' + sj(ser.doubling.cubes) + ': the first has a space at its center, the rest a point.</p>' : '<p class="fine">The series need data/platonic.json.</p>')
     + '<h2>Kepler\'s nest and the planets</h2><p class="fine">Thin spheres, each touching the faces of the solid outside it and the corners of the one inside, against today\'s mean distances from the Sun (semi-major axes, Earth = 1). Kepler used thick shells for each orbit, so his own fit was closer than this.</p>'
-    + '<div class="scroll"><table><thead><tr><th>Pair</th><th>Solid between</th><th class="num">Spheres</th><th class="num">Planets</th></tr></thead><tbody>' + KEPLER.slice(0, 5).map((p, i) => { const m = kr[i] / kr[i + 1], a = p[1] / KEPLER[i + 1][1]; return '<tr><td>' + p[0] + ' : ' + KEPLER[i + 1][0] + '</td><td>' + SPH[KEPLER_SOLIDS[i][0]].name + '</td><td class="num">' + fx(m, 3) + '</td><td class="num">' + fx(a, 3) + '</td></tr>'; }).join('') + '</tbody></table></div>'
+    + '<div class="scroll"><table><thead><tr><th>Pair</th><th>Solid between</th><th class="num">Spheres</th><th class="num">Planets</th></tr></thead><tbody>' + KEPLER.slice(0, 5).map((p, i) => { const kv = dv('kepler.ratios'), m = kv ? kv[i] : kr[i] / kr[i + 1], a = p[1] / KEPLER[i + 1][1]; return '<tr><td>' + p[0] + ' : ' + KEPLER[i + 1][0] + '</td><td>' + SPH[KEPLER_SOLIDS[i][0]].name + '</td><td class="num">' + fx(m, 3) + '</td><td class="num">' + fx(a, 3) + '</td></tr>'; }).join('') + '</tbody></table></div>'
     + '<p class="foot">By Giacomo Aureo</p>';
 }
 
@@ -1155,7 +1170,6 @@ function nets() {
   return [['icosa', 'Icosahedron', ico, EX.icosa, 20], ['octa', 'Octahedron', oct, EX.octa, 8], ['tetra', 'Tetrahedron', tet, EX.tetra, 4], ['cube', 'Cube', cubeWide, EX.cube, 6], ['dodeca', 'Dodecahedron', dod, EX.dode, 12]];
 }
 // Which boundary edges meet when the net is folded: fold it in 3D (each face turned by the solid's dihedral angle about the edge it hangs from) and match edges whose ends land on the same two points.
-const SOLID_S0 = { tetra: 'tetA', cube: 'cube', octa: 'octa', dodeca: 'dode', icosa: 'icosa' };
 function dihedralsFrom(data) {   // each solid's dihedral angle: from the exact cosine in the data, else measured from the drawn faces
   const o = {}; for (const k of Object.keys(SOLID_NAME)) o[k] = data ? Math.acos(exactNum(data.dihedral[SOLID_NAME[k]].cos)) : dihedralOf(S0[SOLID_S0[k]]);
   return o;
