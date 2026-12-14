@@ -113,6 +113,12 @@ for (const page of hub?.pages || []) {
   for (const k of HUB_KEYS) if (page[k] === undefined || page[k] === '') problems.push(`${name}: needs "${k}".`);
   if (!['live', 'draft'].includes(page.status)) problems.push(`${name}: "status" must be "live" or "draft".`);
   if (!/^[a-z0-9-]+\/$/.test(page.path || '')) problems.push(`${name}: "path" must be a folder name ending in "/", e.g. "triangle/".`);
+  if (page.standalone) { // its own single file: no figure.json; the folder, its card image and its share card must be there
+    await checkFolder(page.path);
+    if (page.status === 'live' && !page.card?.image) problems.push(`${name}: a live standalone page needs "card.image" for the hub.`);
+    if (page.card?.image) { try { await readFile(join(root, page.card.image)); } catch { problems.push(`${name}: card.image "${page.card.image}" is missing.`); } }
+    continue;
+  }
   const rel = `${page.path}figure.json`;
   const data = await json(rel);
   if (!data) continue;

@@ -72,6 +72,7 @@ if (!only || only === 'hub') {
 }
 for (const p of hub.pages) {
   if (only && only !== p.id) continue;
+  if (p.standalone) continue; // its share card is made by hand
   jobs.push({ out: `${p.path}og-image.png`, figure: `/${p.path}figure.json`, html: cardHtml('page', `<div class="og">
     <div><p class="eyebrow">Golden Section</p><h1>${esc(p.title)}</h1><p class="line">${esc(p.card?.line || p.summary)}</p></div>
     <svg class="fig" role="img"></svg></div>`) });

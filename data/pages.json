@@ -41,6 +41,21 @@
       "card": {
         "line": "Each diagonal is cut by two others in the golden ratio, and more cuts appear in the star around it, along with a golden spiral."
       }
+    },
+    {
+      "id": "platonic",
+      "path": "platonic/",
+      "title": "Platonic Solids, nested by the golden ratio",
+      "summary": "The five Platonic solids drawn in 3D, each nested inside the next by the golden ratio, with the star solids that carry the nest on, other nestings, and how cubes, tetrahedra and dodecahedra fill space.",
+      "source": "Euclid, Elements XIII, as usually cited; the Nested Polyhedra model on Thingiverse",
+      "status": "live",
+      "added": "2026-12-14",
+      "standalone": true,
+      "card": {
+        "line": "Five solids nested by the golden ratio, in 3D, with a tour, exact values and models to print.",
+        "image": "platonic/card.png",
+        "alt": "The nested Platonic solids drawn as colored struts."
+      }
     }
   ],
   "sisters": [

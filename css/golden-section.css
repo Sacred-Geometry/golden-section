@@ -232,6 +232,7 @@ main > section.phi + section { border-top: 0; }
 .page-card:hover { border-color: var(--gold); transform: translateY(-2px); }
 .page-card:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
 .page-card .card-figure { display: block; width: 100%; aspect-ratio: 4 / 3; padding: 1rem; background: var(--bg); border-bottom: 1px solid var(--line); }
+.page-card img.card-figure { height: auto; object-fit: contain; box-sizing: border-box; } /* a standalone page's card image */
 .page-card .card-body { padding: 0.9rem 1.1rem 1.1rem; display: grid; gap: 0.45rem; align-content: start; }
 .page-card h3 { font-size: 1.3rem; }
 .page-card h3 a { color: var(--ink); text-decoration: none; }

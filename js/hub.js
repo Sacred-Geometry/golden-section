@@ -39,7 +39,9 @@ async function main() {
   const list = $('page-cards');
   list.innerHTML = live.map((p) => `
     <li class="page-card" data-page="${esc(p.id)}">
-      <svg class="card-figure" role="img" aria-label="The finished figure of ${esc(p.title)}"></svg>
+      ${p.standalone && p.card?.image
+        ? `<img class="card-figure" src="${esc(p.card.image)}" alt="${esc(p.card.alt || p.title)}" width="800" height="600" loading="lazy">`
+        : `<svg class="card-figure" role="img" aria-label="The finished figure of ${esc(p.title)}"></svg>`}
       <div class="card-body">
         <h3><a href="${esc(p.path)}">${esc(p.title)}</a></h3>
         <p>${esc(p.summary)}</p>
@@ -47,7 +49,7 @@ async function main() {
       </div>
     </li>`).join('');
   // Each card's drawing comes from the page's own data. The card shows no counts (steps, cuts), so a new construction never makes them drift.
-  await Promise.all(live.map(async (p) => {
+  await Promise.all(live.filter((p) => !p.standalone).map(async (p) => { // a standalone page (its own script, no figure.json) shows its card image
     const card = list.querySelector(`[data-page="${CSS.escape(p.id)}"]`);
     try {
       const r = await fetch(`${p.path}figure.json`);
