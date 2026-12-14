@@ -29,3 +29,10 @@ Updated 14 Dec 2026, after S7 (nets check, page reads data/platonic.json).
 
 ## Next
 Port the page to read its numbers from `data/platonic.json` (typed in the page's script today), or the next ps step in the ledger.
+
+## S9, outside audit run 1 (14 Dec 2026)
+Sent: `data/platonic.json`, `tools/check-nets.mjs` and the page diff (public content only).
+- **OpenRouter** (`nvidia/nemotron-3-ultra-550b-a55b:free`): answered. **NVIDIA** (`integrate.api.nvidia.com`): reachable, but `mistral-large-4`, `minimax-m3.1-flash` and `nemotron-3-ultra` timed out at 150 to 280 s on the full prompt, `nemotron-3.5-lightning` returned only reasoning, `gemma-3-12b-it` gave 404, and `kimi-k2-instruct` is retired (410, use `kimi-k3.1-pro`). No NVIDIA reading this run; retry with a smaller prompt or a non-reasoning model.
+- **Fixed:** `tetrahedronInIcosahedron.volume` is the whole icosahedron's volume (5Φ²/6), not one tetrahedron's; the note in the data now says so (the checker already tests it as 20 squat tetrahedra filling the icosahedron).
+- **Dismissed:** "spike length 1 should be Φ": recomputed, legs are 1 (icosahedron edge φ, dodecahedron edge 1). "Star tetrahedra T, O inconsistent": an octahedron is 4 unit tetrahedra, so 4 + 4·1 = 8 = 2³ for f = 2. "138.19 has fewer decimals": same JSON number as 138.190, shown to 3 places by the page. `cell120.needed` naming: the 4D dihedral, the note says so. Insphere, shared sphere, 0.0607, 0.9511, 132/60/72 and 30 pairs: it verified them itself as correct. Line numbers it gave were guesses.
+- Checks after the fix: `check-solids.py`, `check-nets.mjs`, `validate.mjs` pass.
