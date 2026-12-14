@@ -1,6 +1,6 @@
 # Handoff · ps (Platonic Solids, Stage 2)
 
-Updated 14 Dec 2026, after S7 (nets check, page reads data/platonic.json).
+Updated 14 Dec 2026, after S10 (typed numbers moved into data/platonic.json); S7 before it (nets check, page reads the data).
 
 ## State
 `platonic/index.html` is the live standalone 3D page; `data/platonic.json` holds every claim as exact text and `tools/check-solids.py` checks it (in CI, about 10 seconds). `stage2` was rebased on `main` at the start of S6 (D11), so it now holds the live page.
@@ -21,7 +21,7 @@ Updated 14 Dec 2026, after S7 (nets check, page reads data/platonic.json).
 - If the fetch fails a red line under the title says so; the dihedral angles are then measured from the faces and the lists fall back to built-in defaults. Tested with Playwright (page.route serving the repo, with and without the data file): no console errors apart from the expected 404.
 
 ## Known problems
-- Numbers still typed in the page: text such as "Twelve around it", chip labels, the Kepler table and nest sub-lines ("8 · 64 · 216 …"), the `tetraFacts` and `cubeFacts` counts (computed, not read), the hard-coded fallback lists used only when the data fails. The data's cube stacks run n = 1 to 7; the Numbers table showed 8 before, now 7 (the n = 8 row is not claimed in the data).
+- The data's cube stacks run n = 1 to 7; the Numbers table showed 8 before S7, now 7 (the n = 8 row is not claimed in the data).
 - At the default size the cube's wide net is about 237 mm across (landscape only); the page says so.
 - Print pagination puts one net per block, so the tetrahedron can drop to a second page.
 - A wrong claim sometimes stops `check-solids.py` with a traceback instead of a `FAIL` line (still exit 1).
@@ -42,3 +42,10 @@ Sent: `data/platonic.json`, `tools/check-nets.mjs` and the page diff (public con
 - **NVIDIA models now (14 Dec):** `poolside/laguna-xs-2.1` answers in about 35 s with no reasoning: use it. `inkling-2-mini`, `kimi-k3.1-pro`, `nemotron-3.5-lightning` and `glm-5.3-flash` think first and gave no answer text within 120 s (raise `--max` to 8000+ if wanted). `gemma-3-4b-it` 404, `nemotron-3.5-bolt-e4b` degraded.
 - **Reading (laguna):** it flagged the step edges and the cycle length Φ³. Dismissed: it worked from a wrong "step 5 = icosahedron" scaling and contradicted itself; the data is consistent (step 1 icosahedron φ × Φ³ = step 7 Φ²; step 5 dodecahedron 1 × Φ³ = step 9 Φ³; `check-solids.py` tests the cycle). Nothing to fix.
 - **OpenRouter** (`nemotron-3-ultra:free`): 124 s, reasoning only, no answer.
+
+## S10, typed numbers into the data (14 Dec 2026)
+- New data: `cubeStacks.total`, `shells` (center first), `nextShell`; `kepler` (`order`, `ratios` outer : inner, `planets`). `cubeFacts` and `tetraFacts` read their counts from the data where it has that n or f (`starTetrahedra` T, O, `shared`), and count only when it does not (the drawing still uses the enumerated cubes and lattice). Face words ("Twelve around one", chip and layer labels) come from `counts` by Euler (`faceWord`); the star nest's sub-line from `starTetrahedra.f` cubed; the sphere formula texts from `spheres`; Kepler's order, ratios and planets from `kepler`.
+- Fallbacks for a failed fetch are one object, `FB`, in the page, each key named after the data field it copies; `dvf(path)` reads data first, then `FB`.
+- `tools/check-solids.py` gained claims for the shells and the Kepler data. Checked with Playwright (page.route from disk): every nest and sub-choice, the Numbers pane and the two facts functions give the same text before and after, with and without the data file; no console errors apart from the expected 404.
+- Kept typed on purpose: `SPH` numeric formulas (the data holds only their text), the number-word table `WORDS`.
+- Not fixed (out of scope): print pagination, the wide cube net, the `check-solids.py` traceback on a wrong claim.
