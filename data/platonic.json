@@ -223,7 +223,7 @@
   }
  },
  "tetrahedronInIcosahedron": {
-  "note": "a regular tetrahedron on an icosahedron face (edge 1): its tip passes the center; the squat one has its tip at the center",
+  "note": "a regular tetrahedron on an icosahedron face (edge 1): its tip passes the center; the squat one has its tip at the center; \"volume\" is the whole icosahedron's (edge 1), which the twenty squat ones fill",
   "overshoot": "(4√6 − (3+√5)√3)/12",
   "overshootValue": 0.0607,
   "tetrahedronHeightValue": 0.8165,
