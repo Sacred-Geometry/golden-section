@@ -1,21 +1,22 @@
 # Handoff · ps (Platonic Solids, Stage 2)
 
-Updated 14 Dec 2026, after S5.
+Updated 14 Dec 2026, after S6.
 
 ## State
-`data/platonic.json` holds every claim as exact text; `tools/check-solids.py` reads it (`--data`, `--time`) and checks each against solids built from the data's `coordinates`. It runs in `.github/workflows/validate.yml` after the spiral and circle checks and takes about 10 seconds (it took about 5.5 minutes: the cost was `sp.simplify` on nested radicals; the checks now evaluate the exact expressions to 30 digits and compare at 1e-25, and the lattice and dodecahedra parts are unchanged).
+`platonic/index.html` is the live standalone 3D page; `data/platonic.json` holds every claim as exact text and `tools/check-solids.py` checks it (in CI, about 10 seconds). `stage2` was rebased on `main` at the start of S6 (D11), so it now holds the live page.
 
-## S5, what changed
-- The checker's own constants (edges, sphere formulas, dihedral cosines, counts, series) moved into the data; new blocks: `coordinates`, `counts`, `dihedral`, `tetrahedronInIcosahedron`, `cubeStacks`, `starTetrahedra`, `dodecahedra`, `duals`, `fiveCubes`, `fiveTetrahedra`, `goldenRectangles`, `shortcutSpike`.
-- New claims: the three dual pairs (shared midpoints on one middle sphere, right-angle crossings, corners along the partner's face normals); exactly five cubes of edge Φ in the dodecahedron (each corner in two, each cube edge a pentagon diagonal, one edge per pentagon, the five a 72° turn about a five-fold axis); their five tetrahedra (a partition of the 20 corners, the mirror set another, ten with two per corner); three golden rectangles (corners = the icosahedron's, φ and 1, short sides icosahedron edges, two dodecahedron edges parallel to each long side).
-- Stronger than before: the spheres touching the edges and faces and the dihedral cosines are now measured on the coordinates (before, only the corner sphere was).
-- 20 one-at-a-time changes to the data were each caught (failed build).
-- Format documented at the end of `CONTRIBUTING.md`.
+## S6, what changed
+- Make it tab: the five nets (`netList`) are drawn at true size in the chosen unit and size. `netPairs` folds each net in 3D (each face turned by the solid's dihedral angle) and matches boundary edges whose ends land together; the count is E − F + 1 for all five. `netTabs` puts a numbered trapezoid glue tab on one edge of each pair, steepening the tab (55°, 40°, 30°, 20°) or switching to the mate edge so no tab lies over a face or another tab (the dodecahedron's 36° corner gaps need it). The tab's edge is dashed (a fold); the mate edge carries the same number inside the net.
+- Print sheet (`#print-sheet`, `buildNetSheet`, also on Ctrl+P): the five nets one block each at true size, with a 5 cm / 2 in scale line. A note says whether the widest net fits a portrait page (about 190 mm).
+- Copy SVG and Download SVG for each net and for all five in one SVG (`sheetSvg`, packed rows up to 190 mm or the widest net, with the scale line). Downloads use a normal link on Pages; the viewer's save service is still used inside the artifact.
+- Tested with Playwright (no console errors, downloads, print to PDF) and `node tools/validate.mjs`.
 
 ## Known problems
-- A wrong claim sometimes stops the checker with a Python traceback instead of a `FAIL` line (still exit 1).
+- Nets are not validated in CI: the pairing and tab clearance were checked by hand with a scratch script. A small `tools/check-nets.mjs` would keep them honest.
+- At the default size the cube's wide net is about 237 mm across (landscape only); the page says so.
+- Print pagination puts one net per block, so the tetrahedron can drop to a second page.
+- A wrong claim sometimes stops `check-solids.py` with a traceback instead of a `FAIL` line (still exit 1).
 - `docs/stage2/AGENTS-3D.md` was not in the repo, so it was not read.
-- `stage2` does not hold the live page (`platonic/`); `main` does.
 
 ## Next
-Port the page to read its numbers from `data/platonic.json` (they are typed in the page's script today), or the next ps step in the ledger.
+Port the page to read its numbers from `data/platonic.json` (typed in the page's script today), or the next ps step in the ledger.
