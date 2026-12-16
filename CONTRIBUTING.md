@@ -27,7 +27,7 @@ All text is plain Unicode: √, Φ, φ, superscripts, ÷, −. There is no maths
 | `pages[].standalone` | Optional, `true` for a page that is its own single file (`platonic/`, which now forwards to the Forms repo): no `figure.json`, so the validator checks only that `index.html`, `card.image` and `og-image.png` exist, the hub shows `card.image` (with `card.alt`) in place of a drawing, and `tools/make-cards.mjs` skips it. |
 | `pages[].card.line` | The one line on the page's share card (title from `title`). |
 | `card` | The hub's share card: `{eyebrow, title, line}`. |
-| `sisters[]` | `{title, url, summary}` for the Sacred Geometry pages in other repositories. |
+| `sisters[]` | `{title, url, summary}` for the Sacred Geometry pages in other repositories, optionally with `image` (an 800 × 600 card image kept in `cards/`, shown above the text) and `alt`. |
 
 The hub draws each card's figure from the page's own `figure.json` and counts its steps and golden cuts, so nothing else needs updating.
 

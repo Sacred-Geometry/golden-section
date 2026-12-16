@@ -28,6 +28,7 @@
 // It runs the same code as the pages (js/geometry.js, js/figure-data.js).
 
 import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { buildConstruction, exactValue } from '../js/geometry.js';
@@ -389,7 +390,11 @@ if (hub) {
   await checkFolder('');
   const ids = (hub.pages || []).map((p) => p.id);
   if (new Set(ids).size !== ids.length) problems.push('data/pages.json: two pages share an id.');
-  for (const s of hub.sisters || []) if (!/^https:\/\//.test(s.url || '')) problems.push(`data/pages.json, sibling "${s.title}": use an https:// link.`);
+  for (const s of hub.sisters || []) {
+    if (!/^https:\/\//.test(s.url || '')) problems.push(`data/pages.json, sibling "${s.title}": use an https:// link.`);
+    if (s.image && !existsSync(new URL(`../${s.image}`, import.meta.url))) problems.push(`data/pages.json, sibling "${s.title}": card image ${s.image} is missing.`);
+    if (s.image && !s.alt) problems.push(`data/pages.json, sibling "${s.title}": a card image needs "alt".`);
+  }
 }
 void exactValue; // the engine's reader is exercised through evalExact
 
