@@ -69,6 +69,7 @@ async function main() {
 
   $('sister-cards').innerHTML = (hub.sisters || []).map((s) => `
     <li class="page-card">
+      ${s.image ? `<img class="card-figure" src="${esc(s.image)}" alt="${esc(s.alt || s.title)}" width="800" height="600" loading="lazy">` : ''}
       <div class="card-body">
         <span class="card-tag">Sibling page ↗</span>
         <h3><a href="${esc(s.url)}">${esc(s.title)}</a></h3>

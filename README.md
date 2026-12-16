@@ -13,7 +13,7 @@ Live: https://sacred-geometry.github.io/golden-section/
 | [The pentagram: golden cuts in a regular pentagon](https://sacred-geometry.github.io/golden-section/pentagon/) | A regular pentagon with its pentagram. Stage 1 places the five corners in one of three ways (compass, a golden cut then the diagonal, or measured from a clock face or protractor); Stage 2 draws the figure: each diagonal is cut by two others in the golden ratio, and the inner pentagon, a larger star, the axes and the chords give more golden cuts (the right-hand half is listed; the left is its mirror image). Each is worked out exactly and recomputed as a check. |
 | [Platonic Solids, nested by the golden ratio](https://sacred-geometry.github.io/forms/platonic-solids/) | The five Platonic solids in 3D, each nested in the next by the golden ratio, with the star solids, other nestings, how cubes, tetrahedra and dodecahedra fill space, exact numbers, and an STL download. Now in the [Forms](https://github.com/Sacred-Geometry/forms) repo; `platonic/` here forwards to it. |
 
-Sibling pages: [Golden Angle](https://sacred-geometry.github.io/golden-angle/) · [A Golden Ruler: nine squares, one circle](https://sacred-geometry.github.io/nine-square/).
+Sibling pages: [Golden Angle](https://sacred-geometry.github.io/golden-angle/) · [A Golden Ruler: nine squares, one circle](https://sacred-geometry.github.io/nine-square/) · [Phi Checker: golden calipers for any screen](https://sacred-geometry.github.io/phi-checker/).
 
 ## How it works
 

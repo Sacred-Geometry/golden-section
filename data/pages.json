@@ -68,6 +68,13 @@
       "title": "A Golden Ruler: nine squares, one circle",
       "url": "https://sacred-geometry.github.io/nine-square/",
       "summary": "One circle, x² + y² = 10, over a 3×3 grid of squares, with abundant golden cuts."
+    },
+    {
+      "title": "Phi Checker: golden calipers for any screen",
+      "url": "https://sacred-geometry.github.io/phi-checker/",
+      "summary": "A golden frame you lay over a drawing, a photo or a web page, marked in powers of the golden ratio. A demo page, a browser extension and a desktop overlay; free, with no signup, no ads and no tracking.",
+      "image": "cards/phi-checker.png",
+      "alt": "A golden rectangle cut at the golden section, marked Φ and 1 along its width and φ and 1 along its height."
     }
   ]
 }
