@@ -62,12 +62,23 @@
     {
       "title": "Golden Angle",
       "url": "https://sacred-geometry.github.io/golden-angle/",
-      "summary": "Compass-and-straightedge constructions of the golden angle, 360° ÷ Φ² ≈ 137.5078°, ranked by accuracy."
+      "summary": "Compass-and-straightedge constructions of the golden angle, 360° ÷ Φ² ≈ 137.5078°, ranked by accuracy.",
+      "image": "cards/golden-angle.jpg",
+      "alt": "A seed pattern turned by the golden angle."
     },
     {
       "title": "A Golden Ruler: nine squares, one circle",
       "url": "https://sacred-geometry.github.io/nine-square/",
-      "summary": "One circle, x² + y² = 10, over a 3×3 grid of squares, with abundant golden cuts."
+      "summary": "One circle, x² + y² = 10, over a 3×3 grid of squares, with abundant golden cuts.",
+      "image": "cards/nine-square.jpg",
+      "alt": "A circle over a 3×3 grid of squares, with a colored ruler along two edges."
+    },
+    {
+      "title": "Forms: solids and tori in 3D",
+      "url": "https://sacred-geometry.github.io/forms/",
+      "summary": "Pages with a 3D viewer: the Platonic solids nested by the golden ratio, and the torus with its circles and knots.",
+      "image": "cards/forms.jpg",
+      "alt": "A torus with a knot wound round it."
     },
     {
       "title": "Phi Checker: golden calipers for any screen",
@@ -75,6 +86,27 @@
       "summary": "A golden frame you lay over a drawing, a photo or a web page, marked in powers of the golden ratio. A demo page, a browser extension and a desktop overlay; free, with no signup, no ads and no tracking.",
       "image": "cards/phi-checker.png",
       "alt": "A golden rectangle cut at the golden section, marked Φ and 1 along its width and φ and 1 along its height."
+    },
+    {
+      "title": "Yin Yang Generator",
+      "url": "https://sacred-geometry.github.io/YinYangGenerator/",
+      "summary": "A yin yang symbol you can set by ratio, with golden-ratio presets for the eyes, palettes, measurements and export.",
+      "image": "cards/yin-yang.jpg",
+      "alt": "A black and white yin yang symbol."
+    },
+    {
+      "title": "Circular Labyrinth",
+      "url": "https://sacred-geometry.github.io/circular-labyrinth/",
+      "summary": "A 3D visualizer of a round park monument, 89 feet across, laid out on the golden ratio.",
+      "image": "cards/circular-labyrinth.jpg",
+      "alt": "Rings of tall stone columns around a round labyrinth in a park."
+    },
+    {
+      "title": "Square Labyrinth",
+      "url": "https://sacred-geometry.github.io/square-labyrinth/",
+      "summary": "A 3D visualizer of a square park monument, 144 feet to a side and 89 feet high, laid out on the golden ratio.",
+      "image": "cards/square-labyrinth.jpg",
+      "alt": "A square labyrinth in a park, with colonnades that step up to a spire."
     }
   ]
 }
