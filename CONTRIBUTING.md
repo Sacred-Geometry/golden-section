@@ -6,7 +6,7 @@ Every construction is a folder with a data file. Adding one needs no change to t
 2. In the new `index.html`, change only the lines marked `EDIT` (title, description, canonical and Open Graph URL, share image and its alt text, the static `h1`). Each page has its own share card, `<page>/og-image.png`, 2400 × 1260 (1200 × 630 at twice the size): the page's title drawing beside its title and one line (`card.line` in `data/pages.json`), with no byline. `node tools/make-cards.mjs <id>` draws it from the page itself (Playwright); raise the `?v=` on `og:image` and `twitter:image` whenever the card changes. Each page also has its own logo, `<page>/favicon.svg`, which is its tab icon and stands beside the name in the header, with `favicon.png` and `apple-touch-icon.png` drawn from it; the shell links them by those names, so the lines are the same in every folder. Add the page's drawing to `REPOS` in `tools/make-icons.py` and run `python3 tools/make-icons.py` (Playwright). The validator checks the card's size, the tags and that the icon differs from every other page's.
 3. Rewrite `figure.json` (format below).
 4. Add the page to `data/pages.json` (format below). Use `"status": "draft"` to keep it off the hub while you work.
-5. Run `node tools/validate.mjs`. It also runs on every pull request. To look for golden cuts you have not listed, run `node tools/find-cuts.mjs pentagon` (your folder name): it prints every three collinear points whose parts are in the ratio Φ, Φ², Φ³ or Φ⁴. For a symmetric figure, list only the top-right portion (the right half for a left–right mirror, the top half for an up–down mirror, the top-right quarter for both) and say so on the page, as the pentagon page does; the rest is its mirror image. Circles, arcs and spirals are drawn clockwise: order a step's draw items so a figure that goes round goes round clockwise.
+5. Run `node tools/validate.mjs` and, for a page with a `figure.json`, `python3 tools/check-cuts.py <page>`. Both run on every pull request; add a new page to the list in `.github/workflows/validate.yml`. To look for golden cuts you have not listed, run `node tools/find-cuts.mjs pentagon` (your folder name): it prints every three collinear points whose parts are in the ratio Φ, Φ², Φ³ or Φ⁴. For a symmetric figure, list only the top-right portion (the right half for a left–right mirror, the top half for an up–down mirror, the top-right quarter for both) and say so on the page, as the pentagon page does; the rest is its mirror image. Circles, arcs and spirals are drawn clockwise: order a step's draw items so a figure that goes round goes round clockwise.
 6. Preview: `python3 -m http.server 8000`, then open `http://localhost:8000/pentagon/`. The pages fetch JSON and use ES modules, so they need a server.
 
 Not comfortable editing JSON? Open an [issue](https://github.com/Sacred-Geometry/golden-section/issues) with the steps in plain words, the golden cuts you claim, a drawing and the credit you want.
@@ -41,7 +41,7 @@ Top level: `{version, id, title, short, lede, summary, unit, sources, checks, le
 | `short`, `summary` | Short name and one-line summary. |
 | `unit` | One or two sentences on the coordinates: where the center is, the radius, which unit lengths use. It sits beside the heading "The figure and its coordinates", so it starts with the drawing, not with the word "Coordinates". |
 | `sources` | `{label, text, url, link}`: who found the construction and where, as the source reports it. |
-| `checks` | Paragraphs for "What was checked": what holds, what was corrected or dropped, what was found. |
+| `checks` | "What was checked": what holds, what was corrected or dropped, what was found. A list of `{title, text}`; each folds open under its title, the first one open. A plain string still works and shows as a paragraph. |
 | `legend` | `{intro, was}`: the lettering rule shown above the points table, and the heading of its last column. |
 
 ### `construction`
@@ -104,7 +104,7 @@ Segment name (two letters) → exact text, e.g. `"AK": "4√3 φ"`. Either order
 | `work` | The exact working, shown as written. |
 | `note` | Optional remark under the card. |
 
-The page computes each ratio from the coordinates and shows its gap from the claim. The validator fails if a cut point is off its segment or the ratio misses its claim by more than 1e-12. Verify a claim before adding it; if a source's claim fails, correct it and say so in `checks` and the cut's `note`.
+The page computes each ratio from the coordinates and shows its gap from the claim. The validator fails if a cut point is off its segment or the ratio misses its claim by more than 1e-12. `python3 tools/check-cuts.py <page>` (needs `pip install sympy`) checks the points, lengths, cuts and `compare` rows in exact arithmetic and runs on every pull request. Verify a claim before adding it; if a source's claim fails, correct it and say so in `checks` and the cut's `note`.
 
 ### `layers` (optional)
 

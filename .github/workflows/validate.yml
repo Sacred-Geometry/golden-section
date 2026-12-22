@@ -22,3 +22,6 @@ jobs:
       - run: pip install sympy==1.14.0
       - run: python3 tools/check-spirals.py pentagon
       - run: python3 tools/check-circles.py pentagon
+      - run: python3 tools/check-cuts.py triangle
+      - run: python3 tools/check-cuts.py pentagon
+      - run: python3 tools/check-cuts.py spiral

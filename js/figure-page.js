@@ -50,10 +50,27 @@ if (location.hash === '#phi') setPhi(true);
 initCalipers($('calipers'), $('calipers-open'), $('calipers-readout'));
 initReplay();
 
+// The other constructions, from the hub's list, at the end of the page: the one before and the one after.
+async function moreConstructions(id) {
+  const res = await fetch('../data/pages.json');
+  if (!res.ok) return; // the header still links back to the hub
+  const live = (await res.json()).pages.filter((p) => p.status === 'live');
+  const k = live.findIndex((p) => p.id === id);
+  if (k < 0 || live.length < 2) return;
+  const link = (p, word, cls) => (p ? `<a class="more-link ${cls}" href="../${esc(p.path)}"><span class="more-word">${word}</span><span class="more-title">${esc(p.title)}</span></a>` : '');
+  const nav = document.createElement('nav');
+  nav.className = 'more-pages';
+  nav.setAttribute('aria-label', 'More constructions');
+  nav.innerHTML = `${link(live[k - 1], '← Previous construction', 'more-prev')}${link(live[k + 1], 'Next construction →', 'more-next')}
+    <a class="more-all" href="../#constructions">All constructions</a>`;
+  document.querySelector('main').append(nav);
+}
+
 async function main() {
   const res = await fetch('figure.json');
   if (!res.ok) throw new Error(`Could not load figure.json (${res.status}).`);
   const data = await res.json();
+  moreConstructions(data.id).catch(() => {});
   // The figure now shown: the data's own, or its mirror image when the page's mirror switch is on.
   // A page with `construction.stages` (the pentagon page) joins them, with the default way of the stage that has ways.
   const stages = data.construction.stages || null;
@@ -83,7 +100,9 @@ async function main() {
   applyLayers(heroC, layers, titleLayers);
   setHelpersHidden(heroC, true);
   drawThumb($('hero-figure'), heroC, { pad: 0.04, clockwise: data.construction.arcsClockwise !== false });
-  $('checks').innerHTML = (data.checks || []).map((t) => `<li>${esc(t)}</li>`).join('');
+  // "What was checked": a titled check folds under its title, the first one open; a plain string is a paragraph.
+  $('checks').innerHTML = (data.checks || []).map((t, k) => (typeof t === 'string' ? `<li>${esc(t)}</li>`
+    : `<li><details${k === 0 ? ' open' : ''}><summary>${esc(t.title)}</summary><p>${esc(t.text)}</p></details></li>`)).join('');
   $('sources-list').innerHTML = (data.sources || []).map((s) => `
     <li><h3>${esc(s.label)}</h3><p>${esc(s.text)}</p>${s.url ? `<p><a href="${esc(s.url)}">${esc(s.link || s.url)} ↗</a></p>` : ''}</li>`).join('');
   $('points-intro').textContent = data.legend?.intro || '';
@@ -805,7 +824,7 @@ async function main() {
         : cutDetail(cutNow)}</div>
       ${cutNow === null ? '' : '<button type="button" class="link" id="cut-clear">Clear the highlight</button>'}
       ${data.groups.map((g) => `
-        <h4 class="cut-group">${esc(g.title)}</h4>
+        <h3 class="cut-group">${esc(g.title)}</h3>
         ${g.intro ? `<p class="cut-group-intro muted small">${esc(g.intro)}</p>` : ''}
         <ul class="cut-list">${rows(g)}</ul>`).join('')}`;
     cutsBox.querySelectorAll('.cut-row').forEach((b) => b.addEventListener('click', () => selectCut(Number(b.dataset.cut))));
@@ -877,7 +896,7 @@ async function main() {
         : spiralDetail(spiralNow)}</div>
       ${spiralNow === null ? '' : '<button type="button" class="link" id="spiral-clear">Clear the spiral</button>'}
       ${(data.spiralGroups || []).map((g) => `
-        <h4 class="cut-group">${esc(g.title)}</h4>
+        <h3 class="cut-group">${esc(g.title)}</h3>
         ${g.intro ? `<p class="cut-group-intro muted small">${esc(g.intro)}</p>` : ''}
         <ul class="cut-list">${rows(g)}</ul>`).join('')}`;
     spiralsBox.querySelectorAll('.cut-row').forEach((b) => b.addEventListener('click', () => selectSpiral(Number(b.dataset.spiral))));
@@ -942,7 +961,7 @@ async function main() {
         : circleDetail(circleNow)}</div>
       ${circleNow === null ? '' : '<button type="button" class="link" id="circle-clear">Clear the circles</button>'}
       ${(data.circleGroups || []).map((g) => `
-        <h4 class="cut-group">${esc(g.title)}</h4>
+        <h3 class="cut-group">${esc(g.title)}</h3>
         ${g.intro ? `<p class="cut-group-intro muted small">${esc(g.intro)}</p>` : ''}
         <ul class="cut-list">${rows(g)}</ul>`).join('')}`;
     circlesBox.querySelectorAll('.cut-row').forEach((b) => b.addEventListener('click', () => selectCircle(Number(b.dataset.circle))));
