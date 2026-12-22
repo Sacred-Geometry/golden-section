@@ -23,6 +23,7 @@ const hub = JSON.parse(await readFile(join(root, 'data/pages.json'), 'utf8'));
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const problems = [];
 for (const page of hub.pages) {
+  if (page.standalone) continue; // its own page elsewhere: no figure.json, no step player here
   const data = JSON.parse(await readFile(join(root, page.path, 'figure.json'), 'utf8'));
   const wayStage = (data.construction.stages || []).find((st) => st.ways);
   const ways = wayStage ? wayStage.ways.map((w, k) => (k === 0 ? '' : `-${w.id}`)) : [''];

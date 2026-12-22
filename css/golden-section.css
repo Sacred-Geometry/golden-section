@@ -94,8 +94,8 @@ main > section.phi + section { border-top: 0; }
 .explorer-layout { scroll-margin-top: 60px; display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 33vw, 420px); gap: 1.1rem; align-items: start; }
 .stage .figure { height: clamp(400px, calc(100vh - 235px), 720px); }
 .side { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); min-width: 0; }
-.layers { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; padding: 0.65rem 0.9rem 0.3rem; font: 0.88rem var(--sans); }
-.layers .switch { display: inline-flex; gap: 0.4rem; margin: 0; align-items: center; cursor: pointer; }
+.layers { display: flex; flex-wrap: wrap; gap: 0 1.2rem; padding: 0.5rem 0.9rem 0.3rem; font: 0.88rem var(--sans); }
+.layers .switch { display: inline-flex; gap: 0.4rem; margin: 0; min-height: 28px; align-items: center; cursor: pointer; }
 .layers .switch input { margin: 0; accent-color: var(--gold); }
 .side .stage-hint { border-bottom: 1px solid var(--line); padding: 0.1rem 0.9rem 0.6rem; font-size: 0.8rem; line-height: 1.4; }
 .tabs { display: flex; gap: 0.3rem; padding: 0.6rem 0.9rem 0; border-bottom: 1px solid var(--line); }
@@ -290,7 +290,7 @@ main > section.phi + section { border-top: 0; }
 .cmp-block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem 1.1rem; min-width: 0; }
 .cmp-block h3 { font-size: 1.2rem; margin: 0 0 0.3rem; }
 .cmp-block > p { margin: 0 0 0.6rem; font-size: 0.92rem; }
-.cmp-table-wrap { overflow-x: auto; margin-top: 0.6rem; }
+.cmp-table-wrap { position: relative; overflow-x: auto; margin-top: 0.6rem; } /* relative: keeps the visually hidden words inside the scroller */
 .cmp-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .cmp-table th, .cmp-table td { padding: 0.3rem 0.45rem; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .cmp-table thead th { font: 600 0.74rem/1.25 var(--sans); color: var(--muted); vertical-align: bottom; white-space: normal; }
@@ -339,3 +339,24 @@ main > section.phi + section { border-top: 0; }
 .circle-badge { display: inline-block; margin-left: 0.4rem; padding: 0.05rem 0.5rem; border-radius: 999px; font: 600 0.75rem var(--sans); border: 1px solid var(--line); color: var(--ink-soft); vertical-align: middle; }
 .circle-badge.golden { border-color: var(--gold); background: var(--gold-soft); color: var(--gold-strong); }
 .layer-note { margin: 0 0 0.8rem; padding: 0.4rem 0.7rem; border-left: 3px solid var(--gold); background: var(--gold-soft); color: var(--ink-soft); border-radius: 0 8px 8px 0; }
+
+/* ---------- "What was checked": each check folds under its title ---------- */
+.checks:has(details) { list-style: none; padding-left: 0; gap: 0; }
+.checks details { border-bottom: 1px solid var(--line); }
+.checks summary { padding: 0.7rem 0.2rem; font: 600 1.02rem/1.35 var(--serif); color: var(--ink); cursor: pointer; }
+.checks summary:hover { color: var(--gold-strong); }
+.checks summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.checks details p { margin: 0; padding: 0 0.2rem 0.9rem 1.2rem; }
+
+/* ---------- the end of a construction page: the one before, the one after ---------- */
+.more-pages { max-width: 1280px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem) 2.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.more-link { display: grid; gap: 0.2rem; padding: 0.9rem 1.1rem; color: var(--ink); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.more-link:hover, .more-link:focus-visible { border-color: var(--gold); }
+.more-next { grid-column: 2; text-align: right; }
+.more-word { font: 600 0.8rem var(--sans); color: var(--gold-strong); }
+.more-title { font: 1.05rem/1.3 var(--serif); }
+.more-all { grid-column: 1 / -1; justify-self: center; font: 0.9rem var(--sans); color: var(--gold-strong); }
+@media (max-width: 560px) { .more-pages { grid-template-columns: 1fr; } .more-next { grid-column: 1; } }
+
+@media (max-width: 420px) { .tabs { gap: 0.1rem; padding-inline: 0.5rem; } .tabs button { padding-inline: 0.4rem; font-size: 0.85rem; min-width: 0; } } /* four tabs fit at 320 px */
+@media print { .more-pages { display: none; } }
