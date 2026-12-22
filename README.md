@@ -1,3 +1,5 @@
+<img src="favicon.svg" width="72" height="72" alt="">
+
 # Golden Section
 
 Interactive constructions that display the golden ratio, Φ ≈ 1.618, inside classic drawings. Each page illustrates its figure step by step, highlights golden aspects, and computes before displaying: their exact values are expressed mathematically, then recomputed from the figure. By Giacomo Aureo, part of [Sacred Geometry](https://github.com/Sacred-Geometry).
