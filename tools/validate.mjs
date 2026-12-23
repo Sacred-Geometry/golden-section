@@ -85,7 +85,7 @@ async function checkFolder(dir) {
     if (!/^<svg xmlns='http:\/\/www\.w3\.org\/2000\/svg'/.test(svg) || !/<title>[^<]+<\/title>/.test(svg)) problems.push(`${dir}favicon.svg: an SVG with a <title>.`);
     if (icons.has(svg)) problems.push(`${dir}favicon.svg: the same as ${icons.get(svg)}'s; each page has its own icon.`);
     icons.set(svg, at);
-  } catch { problems.push(`${dir}favicon.svg: missing (the page's logo, drawn by tools/make-icons.py).`); }
+  } catch { problems.push(`${dir}favicon.svg: missing (the page's icon, drawn from its share card).`); }
 }
 const problems = [];
 const say = (...a) => { if (!quiet) console.log(...a); };
