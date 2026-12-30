@@ -479,7 +479,7 @@ async function main() {
       <h2>Steps</h2>
       ${steps}
       ${cutList}
-      <p class="ps-foot">Golden Section by Giacomo Aureo · ${esc(location.origin + location.pathname)}</p>`;
+      <p class="ps-foot">Golden Section by Giacomo Aureo · Made with AI · ${esc(location.origin + location.pathname)}</p>`;
   }
   window.addEventListener('beforeprint', buildPrintSheet);
   $('export-print').addEventListener('click', () => { buildPrintSheet(); window.print(); });
