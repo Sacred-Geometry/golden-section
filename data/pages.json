@@ -76,9 +76,16 @@
     {
       "title": "Forms: solids and tori in 3D",
       "url": "https://sacred-geometry.github.io/forms/",
-      "summary": "Pages with a 3D viewer: the Platonic solids nested by the golden ratio, and the torus with its circles and knots.",
+      "summary": "Pages with a 3D viewer: the Platonic solids nested by the golden ratio, the Archimedean solids, and the torus with its circles and knots.",
       "image": "cards/forms.jpg",
       "alt": "A torus with a knot wound round it."
+    },
+    {
+      "title": "Archimedean Solids: the 13 in 3D",
+      "url": "https://sacred-geometry.github.io/forms/archimedean-solids/",
+      "summary": "The 13 Archimedean solids in 3D, with sliders that cut, expand and twist a Platonic solid into each, golden ratios, fillings of space, paper nets and an STL to print.",
+      "image": "cards/archimedean-solids.jpg",
+      "alt": "The 13 Archimedean solids in three rows, their faces colored by number of sides."
     },
     {
       "title": "Phi Checker: golden calipers for any screen",
@@ -99,14 +106,14 @@
       "url": "https://sacred-geometry.github.io/circular-labyrinth/",
       "summary": "A 3D visualizer of a round park monument, 89 feet across, laid out on the golden ratio.",
       "image": "cards/circular-labyrinth.jpg",
-      "alt": "Rings of tall stone columns around a round labyrinth in a park."
+      "alt": "Four rings of stone columns, stepping down toward the center of a round labyrinth, with two curved fountains at the entrance."
     },
     {
       "title": "Square Labyrinth",
       "url": "https://sacred-geometry.github.io/square-labyrinth/",
       "summary": "A 3D visualizer of a square park monument, 144 feet to a side and 89 feet high, laid out on the golden ratio.",
       "image": "cards/square-labyrinth.jpg",
-      "alt": "A square labyrinth in a park, with colonnades that step up to a spire."
+      "alt": "A square labyrinth in a park, with white marble colonnades and low hedges that step up to a spire."
     }
   ]
 }
